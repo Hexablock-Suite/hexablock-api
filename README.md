@@ -379,11 +379,11 @@ the fast command: it also runs the integration tests and the gates.
 
 The times below are from the Vitest JSON reporter and the wall clock of two runs of each command, one
 run at a time. They were measured on 2026-11-28, Node v26.13.1, with the 1-minute load before each run, before #255
-removed isolated tests, so their test counts are older than the counts above:
+removed isolated tests, so the counts of the other rows are the counts of that run:
 
 | Command                                                | Tests              | Run 1              | Run 2              |
 | ------------------------------------------------------ | ------------------ | ------------------ | ------------------ |
-| `pnpm test:fast`                                       | 881                | 6.3 s (load 16.0)  | 5.6 s (load 16.1)  |
+| `pnpm test:fast`                                       | 760                | 6.3 s (load 16.0)  | 5.6 s (load 16.1)  |
 | `pnpm test:gates`                                      | 102 + 2 skipped    | 8.3 s (load 14.9)  | 8.4 s (load 14.5)  |
 | `pnpm test:unit`                                       | 1,149 + 16 skipped | 31.4 s (load 12.7) | 33.2 s (load 13.3) |
 | `pnpm exec vitest run --config ./vitest.config.e2e.ts` | 208                | 84.3 s (load 13.5) | 107.5 s (load 9.1) |
