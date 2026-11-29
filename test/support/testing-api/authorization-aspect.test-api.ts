@@ -10,6 +10,8 @@ import type { LevelEditors } from '../../../src/domain/user/level-editors.js';
 import { levelJson } from '../level-format.js';
 import { incomingLevel } from '../level-update.js';
 import { UserMother } from '../object-mother/user-mother.js';
+import { receiveValueOf } from '../../../src/adapters/received.js';
+import { testUserId } from '../user-ids.js';
 import { invalidLevelsOf, type LevelProblemRow } from './update-levels.test-api.js';
 import { WhenOutcome } from './when-outcome.js';
 
@@ -27,6 +29,7 @@ type UpdateAnswer = Result<void, UpdateLevelsError>;
 export class AuthorizationAspectTestApi {
   private editors: LevelEditors = UserMother.levelEditors([]);
   private innerAnswer: UpdateAnswer = ok(undefined);
+  private user: number | undefined;
   private readonly innerRequests: UpdateLevelsRequest[] = [];
   private readonly inner: UpdateLevels = {
     execute: (request) => {
@@ -54,12 +57,36 @@ export class AuthorizationAspectTestApi {
     const request = { userId: UserMother.id(user), levels: [incomingLevel(levelJson('hexa-fit'))] };
     this.aspect = aspect;
     this.request = request;
+    this.user = user;
     await this.outcome.record(() => aspect.execute(request));
     return this;
   }
 
   thenTheUpdateFailsWithNotALevelEditor(): void {
-    expect(this.outcome.value()).toEqual({ ok: false, error: { kind: 'not-a-level-editor' } });
+    expect(this.outcome.value()).toEqual({
+      ok: false,
+      error: { kind: 'not-a-level-editor', userId: UserMother.id(this.rejectedUser()) },
+    });
+  }
+
+  // The failed Result carries the id of the rejected account (#295), as the
+  // UserId delivers it.
+  thenTheFailureCarriesTheIdOfUser(n: number): void {
+    const answer = this.outcome.value();
+    expect(
+      !answer.ok && answer.error.kind === 'not-a-level-editor'
+        ? receiveValueOf(answer.error.userId)
+        : undefined,
+    ).toBe(testUserId(n));
+  }
+
+  // The account of the last when step. A then step of a rejection runs after
+  // a when step, so the number is set.
+  private rejectedUser(): number {
+    if (this.user === undefined) {
+      throw new Error('No when step named an account.');
+    }
+    return this.user;
   }
 
   // The aspect gives the very answer of the inner update.

@@ -10,6 +10,7 @@ import { LoginTestApi } from '../../support/testing-api/login.test-api.js';
 import { RegisterTestApi } from '../../support/testing-api/register.test-api.js';
 import { SyncProgressTestApi } from '../../support/testing-api/sync-progress.test-api.js';
 import { UpdateLevelsTestApi } from '../../support/testing-api/update-levels.test-api.js';
+import { UserMother } from '../../support/object-mother/user-mother.js';
 
 // An error class with its own name, as a database driver throws.
 class DriverError extends Error {
@@ -531,18 +532,25 @@ describe('LoggingAspect', () => {
   });
 
   // #180: AppModule puts LoggingAspect outside AuthorizationAspect, so the
-  // log sees each rejected attempt to update the levels. The entry holds
-  // the kind and no user id, and the API saves nothing.
-  it('should_log_one_failure_entry_with_kind_not_a_level_editor_and_save_nothing_when_logging_aspect_wraps_authorization_aspect_and_the_account_is_not_a_level_editor', async () => {
+  // log sees each rejected attempt to update the levels. The entry holds the
+  // kind and the id of the rejected account (#295), and the API saves
+  // nothing.
+  it('should_log_one_failure_entry_with_the_rejected_account_id_and_save_nothing_when_logging_aspect_wraps_authorization_aspect_and_the_account_is_not_a_level_editor', async () => {
     const update = new UpdateLevelsTestApi().givenTheLevelEditors([1]);
 
     await update.whenUserUpdatesThroughTheAspects(2, [levelJson('hexa-fit')]);
 
     update.thenTheUpdateFailsWithNotALevelEditor();
     update.thenTheLogEntriesAre([
-      { useCase: 'UpdateLevels', outcome: 'failure', kind: 'not-a-level-editor', elapsedMs: 0 },
+      {
+        useCase: 'UpdateLevels',
+        outcome: 'failure',
+        kind: 'not-a-level-editor',
+        userId: UserMother.id(2),
+        elapsedMs: 0,
+      },
     ]);
-    update.thenNoLogEntryHoldsTheIdOfUser(2);
+    update.thenTheLogEntryHoldsTheIdOfUser(2);
     update.thenTheStoredLevelsAre([]);
   });
 
