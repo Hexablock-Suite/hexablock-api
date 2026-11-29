@@ -20,6 +20,7 @@ flowchart TB
 
   subgraph INFRA["4. Frameworks and drivers: src/infrastructure"]
     APPMOD["AppModule<br/>composition root"]
+    THROTTLER["ThrottlerModule<br/>rate limit of sign-up and sign-in"]
     HTTPAPP["http-app.ts<br/>Swagger and OpenAPI document"]
     DB["database/: DatabaseModule, connection.ts"]
   end
@@ -27,7 +28,7 @@ flowchart TB
   subgraph ADAPTERS["3. Interface adapters: src/adapters"]
     HEALTH["http/: HealthController, HealthResponse"]
     CONTROLLERS["http/: Auth, Progress, Leaderboard and<br/>Levels controllers with their DTOs<br/>and DTO mappers"]
-    GUARD["http/: JwtAuthGuard and<br/>HttpErrorFilter"]
+    GUARD["http/: JwtAuthGuard, ThrottlerGuard and<br/>HttpErrorFilter"]
     REPOS["persistence/: Drizzle repositories,<br/>DrizzleLeaderboardReader and row mappers"]
     SCHEMA["persistence/schema.ts: Drizzle schema<br/>of users, progress, level_results, levels"]
     SYSCLOCK["clock/SystemClock"]
@@ -96,7 +97,7 @@ flowchart TB
 
   classDef real fill:#ffffff,stroke:#222222,color:#111111
   classDef planned fill:#ffffff,stroke:#777777,stroke-dasharray:5 5,color:#444444
-  class MAIN,APPMOD,HTTPAPP,DB,SYSCLOCK,PERFSW,NESTLOGGER,HEALTH,SCHEMA,CLOCK,STOPPORT,ASPECTS,LOGPORT real
+  class MAIN,APPMOD,THROTTLER,HTTPAPP,DB,SYSCLOCK,PERFSW,NESTLOGGER,HEALTH,SCHEMA,CLOCK,STOPPORT,ASPECTS,LOGPORT real
   class SECURITY,CONTROLLERS,GUARD,REPOS,UC,INPORTS,ENT,REPOPORTS,SECPORTS real
   class KEYPORT,KEYIMPL real
   class KEYPLANNED planned
@@ -171,7 +172,7 @@ The folders `http` and `persistence` of layer 3 never import each other. A contr
 - **DTOs and DTO mappers:** `src/adapters/http`, next to their controllers. A DTO describes the JSON of a request or an answer for the OpenAPI document, and checks nothing. The DTO mapper checks the shape of the body and builds the domain values, because the app has no validation pipe. The domain checks its own rules, such as the Fit level check of assumption A5, and the validator registered for a `gameId` checks the section.
 - **Drizzle schema:** `src/adapters/persistence/schema.ts`, next to the repositories that query its tables. `drizzle-kit` reads it to write the migrations in `drizzle/`, and `src/infrastructure/database/connection.ts` passes it to Drizzle. See Q11.
 - **Drizzle repositories and row mappers:** `src/adapters/persistence`. The mappers turn rows into entities and back.
-- **JWT guard:** `src/adapters/http`. It calls the `AuthenticateToken` input port, as a controller calls its input ports, and never calls `TokenIssuer`. `AuthenticateTokenUseCase` verifies the token through the `TokenIssuer` port, asks the `UserRepository` port if its user is still stored ([#137](https://github.com/Hexablock-Suite/hexablock-api/issues/137)), and returns the `UserId` or a failed `Result`. The docs named two options, a separate `TokenVerifier` port or an `AuthenticateToken` input port. This draft takes the input port, as an assumption for team review: decision 14 of [classes.md](classes.md).
+- **JWT guard:** `src/adapters/http`. It calls the `AuthenticateToken` input port, as a controller calls its input ports, and never calls `TokenIssuer`. `AuthenticateTokenUseCase` verifies the token through the `TokenIssuer` port, asks the `UserRepository` port if its user is still stored ([#137](https://github.com/Hexablock-Suite/hexablock-api/issues/137)), and returns the `UserId` or a failed `Result`. The docs named two options, a separate `TokenVerifier` port or an `AuthenticateToken` input port. The API takes the input port, as decision 14 of [classes.md](classes.md) records.
 - **Adapters of the system services:** layer 3, one folder per library (#212, option C). `JwtTokenIssuer` is in `src/adapters/jwt`, `ScryptPasswordHasher` and `RandomUserIdGenerator` are in `src/adapters/crypto`, `SystemClock` and `PerformanceStopwatch` are in `src/adapters/clock` and `NestLogger` is in `src/adapters/logging`. `auth-config.ts` stays in `src/infrastructure/auth`: it reads the environment and builds the `JwtService` of `JwtTokenIssuer`.
 - **AOP aspects over use cases:** `src/application/aspects`, as custom decorators, never Nest interceptors (rule `application-imports-only-domain`). `UseCaseAspect` implements `UseCase`, the generic interface that each input port binds, and each aspect extends it. `LoggingAspect` writes each call to the `Logger` port, and `AuthorizationAspect` lets only a level editor reach `UpdateLevels` ([#180](https://github.com/Hexablock-Suite/hexablock-api/issues/180)); `AppModule` puts `AuthorizationAspect` inside `LoggingAspect`, so the log sees each rejected attempt. See Q12.
 - **Logging:** the `Logger` port lives in `src/application/ports/logger.ts`. It takes a typed entry (use case name, outcome, and the `kind` of a failure, or the name, string `code` and stack frames of a thrown error, never its message, or the `gameId`, `levelId` and reason code of a stored level row that breaks a rule). `NestLogger` in `src/adapters/logging` implements it and writes the text (decision 10 of [classes.md](classes.md)). A failure logs only its `kind`, so a value that the client sent never reaches the log. Only the aspects write to the port: rule `only-aspects-import-logger-port` lets only `src/application/aspects` import `ports/logger.ts`. Each entry of a call also gives `elapsedMs`, the duration of the call, which `LoggingAspect` reads from the `Stopwatch` port in `src/application/ports/stopwatch.ts` before and after the call; `PerformanceStopwatch` in `src/adapters/clock` implements it (#181). `LoggingAspect` also writes the entry of each stored level row that breaks a rule: `AppModule` wraps `GetLevels` in it and gives it `unavailableLevelEntries()`, and `GetLevelsUseCase` holds no logger (#219).
