@@ -137,9 +137,9 @@ describe('level endpoints (API-FR-04, API-FR-06)', () => {
 
   // #180: LoggingAspect wraps AuthorizationAspect, so a rejected attempt
   // leaves one entry under the name UpdateLevels. The entry holds the kind
-  // and no user id. The spy starts after the sign-ups, so it sees only the
-  // entries of the update.
-  it('should_log_one_failure_entry_with_kind_not_a_level_editor_when_an_account_outside_the_list_tries_to_update', async () => {
+  // and the id of the rejected account (#295). The spy starts after the
+  // sign-ups, so it sees only the entries of the update.
+  it('should_log_one_failure_entry_with_the_rejected_account_id_when_an_account_outside_the_list_tries_to_update', async () => {
     await tokenOf('ada');
     const other = await tokenOf('eve');
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
@@ -148,7 +148,7 @@ describe('level endpoints (API-FR-04, API-FR-06)', () => {
 
     expect(rejected.status).toBe(403);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
-      'useCase=UpdateLevels outcome=failure kind=not-a-level-editor elapsedMs=0',
+      'useCase=UpdateLevels outcome=failure kind=not-a-level-editor userId=00000000-0000-4000-8000-000000000002 elapsedMs=0',
     );
     expect(warn.mock.contexts[0]).toMatchObject({ context: 'LoggingAspect' });
   });

@@ -225,10 +225,13 @@ describe('AppModule account wiring', () => {
     });
 
     expect(updateLevels).toBeInstanceOf(LoggingAspect);
-    expect(rejected).toEqual({ ok: false, error: { kind: 'not-a-level-editor' } });
+    expect(rejected).toEqual({
+      ok: false,
+      error: { kind: 'not-a-level-editor', userId: valueOf(UserId.from(testUserId(2))) },
+    });
     expect(storedAfterRejection).toEqual([]);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
-      'useCase=UpdateLevels outcome=failure kind=not-a-level-editor elapsedMs=25',
+      `useCase=UpdateLevels outcome=failure kind=not-a-level-editor userId=${testUserId(2)} elapsedMs=25`,
     );
     expect(accepted).toEqual({ ok: true, value: undefined });
     expect(log).toHaveBeenCalledExactlyOnceWith(

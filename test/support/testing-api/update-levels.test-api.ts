@@ -21,6 +21,7 @@ import { brokenRow, listedJson, storeLevel } from '../level-repository.contract.
 import { incomingLevel } from '../level-update.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
+import { receiveValueOf } from '../../../src/adapters/received.js';
 import { valueOf } from '../result.js';
 import { testUserId } from '../user-ids.js';
 import { Arrangements } from './arrangements.js';
@@ -65,6 +66,7 @@ export class UpdateLevelsTestApi {
   private readonly outcome = new WhenOutcome<UpdateAnswer>();
   private storedJson: unknown[] = [];
   private unavailable: readonly UnavailableLevel[] = [];
+  private user: number | undefined;
 
   // Stores each level through the update of the level store, in order.
   givenTheStoredLevels(levels: readonly LevelJson[]): this {
@@ -165,7 +167,19 @@ export class UpdateLevelsTestApi {
   }
 
   thenTheUpdateFailsWithNotALevelEditor(): void {
-    expect(this.outcome.value()).toEqual({ ok: false, error: { kind: 'not-a-level-editor' } });
+    expect(this.outcome.value()).toEqual({
+      ok: false,
+      error: { kind: 'not-a-level-editor', userId: UserMother.id(this.rejectedUser()) },
+    });
+  }
+
+  // The account of the last when step. A then step of a rejection runs after
+  // a when step, so the number is set.
+  private rejectedUser(): number {
+    if (this.user === undefined) {
+      throw new Error('No when step named an account.');
+    }
+    return this.user;
   }
 
   // A save that throws reaches the caller as it is.
@@ -200,8 +214,14 @@ export class UpdateLevelsTestApi {
     expect(JSON.stringify(this.logger.entries)).not.toContain(text);
   }
 
-  thenNoLogEntryHoldsTheIdOfUser(n: number): void {
-    this.thenNoLogEntryHolds(testUserId(n));
+  thenTheLogEntryHoldsTheIdOfUser(n: number): void {
+    this.outcome.ran();
+    const failure = this.logger.entries.find((entry) => entry.outcome === 'failure');
+    expect(
+      failure !== undefined && 'userId' in failure && failure.userId !== undefined
+        ? receiveValueOf(failure.userId)
+        : undefined,
+    ).toBe(testUserId(n));
   }
 
   // Runs the given steps, then sends the request. The calls of the level
@@ -217,6 +237,7 @@ export class UpdateLevelsTestApi {
     await this.outcome.record(() => update.execute(this.requestOf(user, levels)));
     this.storedJson = await listedJson(this.levels);
     this.unavailable = (await this.levels.list()).unavailable;
+    this.user = user;
     return this;
   }
 
