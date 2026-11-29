@@ -1,7 +1,11 @@
+import type { UserId } from '../../domain/user/user-id.js';
+
 // Port. The aspects write one entry per use case call here. The entry holds
 // data, not text: the adapter in src/adapters/logging writes the text
-// (decision 10 of docs/architecture/classes.md). A failure gives only its
-// kind, because the rest of a failure can hold values that the client sent.
+// (decision 10 of docs/architecture/classes.md). A failure gives its kind,
+// because the rest of a failure can hold values that the client sent. It may
+// also carry the UserId of a rejected account (#295): a value that the API
+// assigned, passed as an object, and opened only by the adapter of the port.
 // A thrown error gives its name, its code when the code is a string, and the
 // frames of its stack. It never gives its message: a message is free text,
 // and it can quote a value that the client sent. The frames exclude the
@@ -17,6 +21,7 @@ export type UseCaseLogEntry =
       readonly useCase: string;
       readonly outcome: 'failure';
       readonly kind: string;
+      readonly userId?: UserId;
       readonly elapsedMs: number;
     }
   | {
