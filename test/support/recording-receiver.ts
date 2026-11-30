@@ -3,7 +3,6 @@ import type { PlayerProgress } from '../../src/domain/progress/player-progress.j
 import type { ProgressKey } from '../../src/domain/progress/progress-key.js';
 import type { Score } from '../../src/domain/progress/score.js';
 import type { SyncInstant } from '../../src/domain/progress/sync-instant.js';
-import type { BoundsReceiver } from '../../src/domain/shared/bounds-receiver.js';
 import type { ValueReceiver } from '../../src/domain/shared/value-receiver.js';
 import type { PasswordHash } from '../../src/domain/user/password-hash.js';
 import type { User } from '../../src/domain/user/user.js';
@@ -20,15 +19,6 @@ export class RecordingReceiver<T> implements ValueReceiver<T> {
   }
 }
 
-// Test double for a BoundsReceiver. It keeps each pair of bounds.
-export class RecordingBoundsReceiver<T> implements BoundsReceiver<T> {
-  readonly received: (readonly [T, T])[] = [];
-
-  receive(min: T, max: T): void {
-    this.received.push([min, max]);
-  }
-}
-
 // Runs one delivery and gives every value that the receiver got.
 export function deliveredBy<T>(source: { deliverTo(receiver: ValueReceiver<T>): void }): T[] {
   const receiver = new RecordingReceiver<T>();
@@ -40,15 +30,6 @@ export function deliveredBy<T>(source: { deliverTo(receiver: ValueReceiver<T>): 
 export function keyDeliveredBy<T>(source: { deliverKeyTo(receiver: ValueReceiver<T>): void }): T[] {
   const receiver = new RecordingReceiver<T>();
   source.deliverKeyTo(receiver);
-  return receiver.received;
-}
-
-// The same for the bounds of a Range.
-export function boundsDeliveredBy<T>(source: {
-  deliverBoundsTo(receiver: BoundsReceiver<T>): void;
-}): (readonly [T, T])[] {
-  const receiver = new RecordingBoundsReceiver<T>();
-  source.deliverBoundsTo(receiver);
   return receiver.received;
 }
 
