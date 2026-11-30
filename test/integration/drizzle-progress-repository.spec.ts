@@ -405,6 +405,29 @@ describe('DrizzleProgressRepository', () => {
     },
   );
 
+  // A stored row keeps what it holds, so the factories of the domain keep no
+  // length or character bound for a stored value (#135). The mapper rebuilds
+  // a gameId of any length and a levelId of any length with a newline.
+  it('should_build_the_stored_values_over_the_bounds_when_a_row_keeps_a_long_game_id_or_level_id', () => {
+    const row = { userId: ADA_VALUE, gameId: 'a'.repeat(200), highScore: null, updatedAt: AT_TIME };
+    const long = {
+      userId: ADA_VALUE,
+      gameId: 'a'.repeat(200),
+      levelId: 'f'.repeat(10_000),
+      stars: 3,
+      moves: 12,
+      elapsedMs: 45_000,
+    };
+    const newline = { ...long, levelId: 'fit\n01' };
+
+    expect(ProgressRowMapper.toLevelResultRows(ProgressRowMapper.toAggregate(row, [long]))).toEqual(
+      [long],
+    );
+    expect(
+      ProgressRowMapper.toLevelResultRows(ProgressRowMapper.toAggregate(row, [newline])),
+    ).toEqual([newline]);
+  });
+
   // The row keeps a number: the high_score column does not change.
   it('should_write_the_high_score_as_a_number_or_null_when_aggregate_becomes_a_row', () => {
     const scored = PlayerProgress.start(ADA_FIT, AT);
