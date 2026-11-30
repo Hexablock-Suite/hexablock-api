@@ -66,14 +66,38 @@ describe('LevelDtoMapper', () => {
 
   // Each problem names its level by its gameId and levelId, so a client can
   // show it. The values of one level are built in the order of the format,
-  // and the first broken rule gives the problem of that level.
+  // and the first broken rule gives the problem of that level. The raw
+  // values are the failure values of the factories of the common part, so
+  // the rule of each factory enters through this border (#294).
   it('should_report_each_broken_level_by_game_and_level_id_when_a_common_value_breaks_its_rule', () => {
+    const badOrders = [
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      2 ** 53,
+      '1' as unknown as number,
+    ];
+    const badVersions = [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53];
+    const badTopologies = ['', 'hex grid', '3d', '-hex', 7 as unknown as string];
     const body = {
       levels: [
         { ...levelJson('hexa-fit'), order: 0 },
+        ...badOrders.map((order, place) => ({
+          ...levelJson('hexa-fit', `fit-order-${place}`),
+          order,
+        })),
         levelJson('hexa-fit', 'fit-02'),
         { ...levelJson('hexa-sort'), version: '2', topology: 'Hex' },
+        ...badVersions.map((version, place) => ({
+          ...levelJson('hexa-sort', `sort-version-${place}`),
+          version,
+        })),
         { ...levelJson('hexa-fit', 'fit-03'), topology: 'Hex' },
+        ...badTopologies.map((topology, place) => ({
+          ...levelJson('hexa-fit', `fit-topology-${place}`),
+          topology,
+        })),
         { ...levelJson('hexa-fit', 'fit-04'), extra: true },
         withoutSection(levelJson('hexa-fit', 'fit "05"')),
       ],
@@ -85,8 +109,17 @@ describe('LevelDtoMapper', () => {
       ok: false,
       error: [
         'gameId "hexa-fit", levelId "fit-01": invalid-order',
+        ...badOrders.map(
+          (_, place) => `gameId "hexa-fit", levelId "fit-order-${place}": invalid-order`,
+        ),
         'gameId "hexa-sort", levelId "sort-01": invalid-version',
+        ...badVersions.map(
+          (_, place) => `gameId "hexa-sort", levelId "sort-version-${place}": invalid-version`,
+        ),
         'gameId "hexa-fit", levelId "fit-03": invalid-topology',
+        ...badTopologies.map(
+          (_, place) => `gameId "hexa-fit", levelId "fit-topology-${place}": invalid-topology`,
+        ),
         `gameId "hexa-fit", levelId "fit-04": ${FIELDS_PROBLEM}`,
         `gameId "hexa-fit", levelId "fit \\"05\\"": ${FIELDS_PROBLEM}`,
       ],
