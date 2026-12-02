@@ -366,9 +366,9 @@ selects every other test of `pnpm test`. `pnpm test` runs both suites, so `pnpm 
 of `pnpm test` is in no suite. Each suite reports the tests of `test/health.e2e-spec.ts` that belong
 to the other suite as skipped.
 
-On 2026-11-28 the Vitest JSON reporter counts 1,330 tests in `pnpm test`: 1,211 behavior tests and
-119 gate tests. The 16 tests of the two advisory-lock suites are behavior tests, and they skip
-unless `HB_TEST_PG_URL` is set (rule R-database-harness).
+On 2026-12-02 the Vitest JSON reporter counts 1,188 tests that run in `pnpm test`: 1,070 behavior
+tests and 118 gate tests. Each suite also reports as skipped the tests of `test/health.e2e-spec.ts`
+that belong to the other suite: 1 in the behavior suite and 2 in the gate suite.
 
 `pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the 760 tests of
 `test/unit/` and `test/domain/`, which start no database and no HTTP application. One gate is among
@@ -387,6 +387,8 @@ removed isolated tests, so the counts of the other rows are the counts of that r
 | `pnpm test:gates`                                      | 102 + 2 skipped    | 8.3 s (load 14.9)  | 8.4 s (load 14.5)  |
 | `pnpm test:unit`                                       | 1,149 + 16 skipped | 31.4 s (load 12.7) | 33.2 s (load 13.3) |
 | `pnpm exec vitest run --config ./vitest.config.e2e.ts` | 208                | 84.3 s (load 13.5) | 107.5 s (load 9.1) |
+
+The 16 skipped tests of `pnpm test:unit` were the two advisory-lock suites, which #301 removed.
 
 The gate suite alone takes longer than the unit and domain tests, so `pnpm test:fast` leaves it out.
 In 13 of the 14 e2e files, `beforeEach` starts a new Nest application on a new PGlite database for
@@ -433,7 +435,8 @@ next, and run `pnpm test` after each:
 
 Integration tests in `test/integration` run on Postgres in memory (PGlite) through
 `test/support/test-database.ts`, which applies the `drizzle/` migrations. They need no Docker.
-Never test on a shared Postgres.
+Never test on a shared Postgres. PGlite runs one session, so no test shows that a second session
+waits on the advisory lock of the progress or the level repository (#301).
 
 After every HTTP change, run `pnpm openapi:export` and commit `openapi/openapi.json`. The client
 generates its API types from it, and `pnpm openapi:check` fails when the file drifts.
