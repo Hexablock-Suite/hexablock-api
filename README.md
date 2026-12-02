@@ -343,9 +343,7 @@ hexablock-app gives the options of both commands.
 ## Running Tests
 
 ```bash
-pnpm test           # both suites: unit, integration and gate tests, then e2e tests
-pnpm test:behavior  # behavior suite: unit, integration and e2e tests, without the gates
-pnpm test:gates     # gate suite only
+pnpm test           # unit, integration and gate tests, then e2e tests
 pnpm test:unit      # unit, integration and gate tests only
 pnpm test:fast      # fast feedback: the unit and domain tests only, in seconds
 pnpm test:e2e       # HTTP end-to-end tests only
@@ -354,28 +352,12 @@ pnpm openapi:check  # fails when openapi/openapi.json differs from the built app
 pnpm openapi:export # rewrites openapi/openapi.json after an HTTP change
 ```
 
-The tests form two suites. A behavior test runs the code and checks what it does. A gate test reads
-the code, the documents or the configuration to hold a rule of design or of process. The gate suite
-holds the files of `test/gates/` and three gates that live with behavior tests:
-`test/integration/in-memory-database.spec.ts` (rule R-database-harness),
-`test/domain/level/level-problem.spec.ts` (it compares `docs/level-format.md` and
-`openapi/openapi.json` with the code) and the OpenAPI drift test of `test/health.e2e-spec.ts` (rule
-R-openapi-drift). `vitest.gates.config.ts` lists the gates, and `vitest.behavior.config.ts`
-selects every other test of `pnpm test`. `pnpm test` runs both suites, so `pnpm verify` and the CI
-`verify` job run every gate. The gate `test/gates/test-suites.gate.spec.ts` fails when a test file
-of `pnpm test` is in no suite. Each suite reports the tests of `test/health.e2e-spec.ts` that belong
-to the other suite as skipped.
-
-On 2026-12-02 the Vitest JSON reporter counts 1,188 tests that run in `pnpm test`: 1,070 behavior
-tests and 118 gate tests. Each suite also reports as skipped the tests of `test/health.e2e-spec.ts`
-that belong to the other suite: 1 in the behavior suite and 2 in the gate suite.
-
-`pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the 760 tests of
-`test/unit/` and `test/domain/`, which start no database and no HTTP application. One gate is among
-them: `test/domain/level/level-problem.spec.ts`. The command skips the integration tests of
-`test/integration/`, the e2e tests and the other gates. `pnpm test`, `pnpm verify` and the CI
-`verify` job still run every test, so run `pnpm verify` before you push. `pnpm test:unit` is not
-the fast command: it also runs the integration tests and the gates.
+`pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the tests of
+`test/unit/` and `test/domain/`, which start no database and no HTTP application. The command
+skips the integration tests of `test/integration/`, the e2e tests and the gates of `test/gates/`.
+`pnpm test`, `pnpm verify` and the CI `verify` job still run every test, so run `pnpm verify`
+before you push. `pnpm test:unit` is not the fast command: it also runs the integration tests and
+the gates.
 
 The times below are from the Vitest JSON reporter and the wall clock of two runs of each command, one
 run at a time. They were measured on 2026-11-28, Node v26.13.1, with the 1-minute load before each run, before #255
@@ -384,13 +366,11 @@ removed isolated tests, so the counts of the other rows are the counts of that r
 | Command                                                | Tests              | Run 1              | Run 2              |
 | ------------------------------------------------------ | ------------------ | ------------------ | ------------------ |
 | `pnpm test:fast`                                       | 760                | 6.3 s (load 16.0)  | 5.6 s (load 16.1)  |
-| `pnpm test:gates`                                      | 102 + 2 skipped    | 8.3 s (load 14.9)  | 8.4 s (load 14.5)  |
 | `pnpm test:unit`                                       | 1,149 + 16 skipped | 31.4 s (load 12.7) | 33.2 s (load 13.3) |
 | `pnpm exec vitest run --config ./vitest.config.e2e.ts` | 208                | 84.3 s (load 13.5) | 107.5 s (load 9.1) |
 
 The 16 skipped tests of `pnpm test:unit` were the two advisory-lock suites, which #301 removed.
 
-The gate suite alone takes longer than the unit and domain tests, so `pnpm test:fast` leaves it out.
 In 13 of the 14 e2e files, `beforeEach` starts a new Nest application on a new PGlite database for
 each test. Each such test takes at least 1.2 s, and a sign-in test of `test/auth-sign-in.e2e-spec.ts`,
 which starts one application for its file, takes about 40 ms. In `pnpm test:fast`,
@@ -417,9 +397,8 @@ service `LevelValidators` in `test/domain/level/`: its `when…` steps are `asyn
 
 The review demo (#257) shows that the tests hold the behavior, not the shape of the code. Run it on a
 scratch branch and never push that branch: a push starts CI and leaves a branch that nobody merges.
-First count the two suites with `pnpm test:behavior` and `pnpm test:gates`: the behavior and gate
-counts above. Then make two changes, one at a time, undo each one before the
-next, and run `pnpm test` after each:
+Make two changes, one at a time, undo each one before the next, and run
+`pnpm test` after each:
 
 1. A refactor that keeps the behavior. Add the `Clock` port to the constructor of `LoginUseCase`,
    inject `CLOCK` in the `LOGIN` factory of `AppModule`, and give `LoginTestApi` a `FixedClock`.
