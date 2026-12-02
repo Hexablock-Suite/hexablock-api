@@ -57,10 +57,19 @@ export class RegisterTestApi {
   private readonly outcome = new WhenOutcome<Result<UserId, RegisterProblem | CredentialProblem>>();
   private request: RegisterUserRequest | undefined;
   private madeHashes: PromiseSettledResult<PasswordHash>[] = [];
+  private lookupMisses = false;
 
   // The account signs up through the use case, before the when step.
   givenARegisteredUser(username: string, password: string): this {
     this.arrangements.add(() => this.register.execute(registerRequest(username, password)));
+    return this;
+  }
+
+  // The lookup of the use case misses every stored name, as when two
+  // sign-ups race. The add() of the store still refuses a taken name, as the
+  // unique index does.
+  givenTheLookupMissesTheStoredNames(): this {
+    this.lookupMisses = true;
     return this;
   }
 
@@ -175,6 +184,9 @@ export class RegisterTestApi {
     await this.arrangements.run();
     this.hash.mockClear();
     this.taken.mockClear();
+    if (this.lookupMisses) {
+      this.taken.mockResolvedValueOnce(false);
+    }
     const built = registerRequestOf(username, password);
     this.request = built.ok ? built.value : undefined;
     await this.outcome.record(() =>
