@@ -81,7 +81,7 @@ points toward the domain.
   layer 3 imports only the library that it adapts, and the HTTP and persistence adapters never
   import each other. No file of `src/domain` reaches itself through its imports, and a shared file
   of a domain folder never imports a subfolder of that folder (#221).
-  `test/gates/architecture.gate.spec.ts` tests them.
+  `pnpm arch` checks them.
 
 Full layer diagram and the place of each piece: [docs/architecture/layers.md](docs/architecture/layers.md).
 Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The type, the owner
@@ -377,8 +377,7 @@ which starts one application for its file, takes about 40 ms. In `pnpm test:fast
 `test/unit/infrastructure/database-pool-shutdown.child.spec.ts` takes 4.8 s of the run alone, because it
 builds the app with `pnpm build` and starts `dist/main.js` in a child process.
 
-Name each test `should_<expected_result>_when_<condition>`. The gate
-`test/gates/test-name.gate.spec.ts` fails on any other name.
+Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
 A use case test of `test/unit/application/` has three layers (API-NFR-01, #254). The test case
 reads Given / When / Then in the words of the domain and names no test double. It calls the
