@@ -27,6 +27,16 @@ describe('GetLevelsUseCase (API-FR-04)', () => {
     getLevels.thenTheUnavailableLevelsAre([]);
   });
 
+  // SES-11: the read takes no request, so a call with no session gives the
+  // stored levels.
+  it('should_give_the_stored_levels_when_the_call_carries_no_session', async () => {
+    getLevels.givenTheStoredLevels([levelJson('hexa-sort')]);
+
+    await getLevels.whenGettingTheLevels();
+
+    getLevels.thenTheLevelsAre([levelJson('hexa-sort')]);
+  });
+
   it('should_give_no_level_when_no_level_is_stored', async () => {
     await getLevels.whenGettingTheLevels();
 
