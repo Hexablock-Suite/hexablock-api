@@ -5,7 +5,7 @@ import {
   GetGlobalLeaderboardUseCase,
   type GlobalLeaderboard,
 } from '../../../src/application/leaderboard/get-global-leaderboard.use-case.js';
-import type { GameId } from '../../../src/domain/progress/game-id.js';
+import type { GameId } from '../../../src/domain/shared/game-id.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import {
   BoardMother,

@@ -8,8 +8,8 @@ import {
   type LevelLeaderboard,
   type UnknownLevel,
 } from '../../../src/application/leaderboard/get-level-leaderboard.use-case.js';
-import { GameId } from '../../../src/domain/progress/game-id.js';
-import { LevelId } from '../../../src/domain/progress/level-id.js';
+import { GameId } from '../../../src/domain/shared/game-id.js';
+import { LevelId } from '../../../src/domain/shared/level-id.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { levelJson, levelValidators } from '../level-format.js';
 import { storeLevel } from '../level-repository.contract.js';

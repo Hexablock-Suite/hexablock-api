@@ -6,7 +6,7 @@ import {
 import { levelResults, levels, progress, users } from '../../src/adapters/persistence/schema.js';
 import { PasswordHash } from '../../src/domain/user/password-hash.js';
 import { User } from '../../src/domain/user/user.js';
-import { Username } from '../../src/domain/user/username.js';
+import { Username } from '../../src/domain/shared/username.js';
 import { BoardMother } from './object-mother/board-mother.js';
 import { ProgressMother } from './object-mother/progress-mother.js';
 import { UserMother } from './object-mother/user-mother.js';

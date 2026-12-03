@@ -63,6 +63,7 @@ export class GetLevelsTestApi {
     return this;
   }
 
+  // Calls the read with no request, so the call carries no session.
   async whenGettingTheLevels(): Promise<this> {
     return this.when(new GetLevelsUseCase(this.lister));
   }

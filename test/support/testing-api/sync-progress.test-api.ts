@@ -13,7 +13,7 @@ import {
 } from '../../../src/application/progress/sync-progress.use-case.js';
 import type { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
 import { Score } from '../../../src/domain/progress/score.js';
-import { Stars } from '../../../src/domain/progress/stars.js';
+import { Stars } from '../../../src/domain/shared/stars.js';
 import type { SyncInstant } from '../../../src/domain/progress/sync-instant.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import type { MockInstance } from 'vitest';
@@ -34,7 +34,9 @@ import { WhenOutcome } from './when-outcome.js';
 // One sync as a test names it: the gameId, the score and the level results,
 // as plain values. A sync with no gameId syncs hexa-lines, and a sync with no
 // score key sends a score of 120. A score key with undefined sends no score.
+// A sync with no user is of user 1.
 export interface SyncValues {
+  readonly user?: number;
   readonly gameId?: string;
   readonly score?: number;
   readonly results?: readonly LevelResultValues[];
@@ -59,7 +61,8 @@ type SyncAnswer = Result<PlayerProgress, ProgressProblem>;
 // Testing API of SyncProgressUseCase (API-FR-02, DS-6). It builds the use case
 // and its test doubles, and the doubles stay private: a test names no
 // double. The progress store, the clock and the LevelFinder role of the
-// level store (#193) are the ports of the use case. Every sync is of user 1.
+// level store (#193) are the ports of the use case. A sync is of user 1
+// unless it names another user.
 // The given steps run their syncs before the next when step, in order. A
 // then step reads the answers of the last when step and the progress that
 // the store held after it. A then step fails when no when step ran.
@@ -74,7 +77,8 @@ export class SyncProgressTestApi {
   private loggingAspect: SyncProgress | undefined;
   private readonly arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<readonly SyncAnswer[]>();
-  private readonly gameIds = new Set<string>();
+  // The user and the gameId of each sync of the scenario, as JSON text.
+  private readonly progressKeys = new Set<string>();
   private stored = new Map<string, PlayerProgress | null>();
 
   givenASync(values: SyncValues = {}): this {
@@ -84,6 +88,12 @@ export class SyncProgressTestApi {
 
   givenFiveMinutesPass(): this {
     this.arrangements.add(() => this.fixedClock.advanceBy(ProgressMother.FIVE_MINUTES_MS));
+    return this;
+  }
+
+  // The clock moves back five minutes, as a server clock can after a reset.
+  givenTheClockGoesBackFiveMinutes(): this {
+    this.arrangements.add(() => this.fixedClock.advanceBy(-ProgressMother.FIVE_MINUTES_MS));
     return this;
   }
 
@@ -233,8 +243,12 @@ export class SyncProgressTestApi {
   }
 
   thenTheStoredProgressIs(gameId: string, expected: StoredProgress): void {
+    this.thenTheStoredProgressOfUserIs(1, gameId, expected);
+  }
+
+  thenTheStoredProgressOfUserIs(user: number, gameId: string, expected: StoredProgress): void {
     this.outcome.ran();
-    const stored = this.storedProgressOf(gameId);
+    const stored = this.storedProgressOf(gameId, user);
     expect(stored).not.toBeNull();
     const parts = progressPartsOf(stored);
     if (expected.highScore === null) {
@@ -252,15 +266,21 @@ export class SyncProgressTestApi {
     }
   }
 
-  // Every part of the stored progress, the key of user 1 included.
+  // Every part of the stored progress, the key of user 1 included. A
+  // progress with no highScore has none.
   thenTheStoredProgressIsExactly(
     gameId: string,
-    expected: { readonly updatedAt: SyncInstant; readonly results: readonly LevelResultValues[] },
+    expected: {
+      readonly highScore?: number;
+      readonly updatedAt: SyncInstant;
+      readonly results: readonly LevelResultValues[];
+    },
   ): void {
     this.outcome.ran();
+    const { highScore } = expected;
     expect(progressPartsOf(this.storedProgressOf(gameId))).toEqual({
       key: ProgressMother.key(1, gameId),
-      highScore: null,
+      highScore: highScore === undefined ? null : valueOf(Score.of(highScore)),
       updatedAt: expected.updatedAt,
       results: expected.results.map((values) => ProgressMother.levelResult(values)),
     });
@@ -317,11 +337,11 @@ export class SyncProgressTestApi {
   // Builds the request as the mapper of the border does: the use case gets
   // domain values.
   private requestOf(values: SyncValues): SyncProgressRequest {
-    const { gameId = 'hexa-lines', results = [] } = values;
+    const { user = 1, gameId = 'hexa-lines', results = [] } = values;
     const score = 'score' in values ? values.score : 120;
-    this.gameIds.add(gameId);
+    this.progressKeys.add(keyTextOf(user, gameId));
     return {
-      userId: UserMother.id(1),
+      userId: UserMother.id(user),
       gameId: ProgressMother.gameId(gameId),
       score: score === undefined ? undefined : valueOf(Score.of(score)),
       results: results.map((values) => ProgressMother.levelResult(values)),
@@ -329,8 +349,8 @@ export class SyncProgressTestApi {
   }
 
   private remember(...syncs: readonly SyncValues[]): void {
-    for (const { gameId = 'hexa-lines' } of syncs) {
-      this.gameIds.add(gameId);
+    for (const { user = 1, gameId = 'hexa-lines' } of syncs) {
+      this.progressKeys.add(keyTextOf(user, gameId));
     }
   }
 
@@ -338,21 +358,22 @@ export class SyncProgressTestApi {
     this.findFor ??= vi.spyOn(this.levels, 'findFor');
   }
 
-  // Keeps the progress that the store holds for each game of the scenario.
+  // Keeps the progress that the store holds for each user and game of the
+  // scenario.
   private async readTheStore(): Promise<void> {
     const entries = await Promise.all(
-      [...this.gameIds].map(
-        async (gameId) =>
-          [gameId, await this.progress.find(ProgressMother.key(1, gameId))] as const,
-      ),
+      [...this.progressKeys].map(async (text) => {
+        const [user, gameId] = JSON.parse(text) as [number, string];
+        return [text, await this.progress.find(ProgressMother.key(user, gameId))] as const;
+      }),
     );
     this.stored = new Map(entries);
   }
 
-  private storedProgressOf(gameId: string): PlayerProgress | null {
-    const stored = this.stored.get(gameId);
+  private storedProgressOf(gameId: string, user = 1): PlayerProgress | null {
+    const stored = this.stored.get(keyTextOf(user, gameId));
     if (stored === undefined) {
-      throw new Error(`No sync of the scenario names the game ${gameId}.`);
+      throw new Error(`No sync of the scenario names user ${user} and the game ${gameId}.`);
     }
     return stored;
   }
@@ -365,6 +386,11 @@ export class SyncProgressTestApi {
     }
     return last;
   }
+}
+
+// The text of a user and a gameId. JSON keeps the two values apart.
+function keyTextOf(user: number, gameId: string): string {
+  return JSON.stringify([user, gameId]);
 }
 
 function problemOf(failure: SyncFailure): ProgressProblem {
