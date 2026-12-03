@@ -19,10 +19,10 @@ import type { Result } from '../../../src/domain/shared/result.js';
 import type { MockInstance } from 'vitest';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { FixedClock } from '../fixed-clock.js';
-import { type HeldGame, heldLevels } from '../held-levels.js';
+import { type HeldGame, heldLevel, heldLevels } from '../held-levels.js';
 import { InMemoryLevelRepository } from '../in-memory-level-repository.js';
 import { InMemoryProgressRepository } from '../in-memory-progress-repository.js';
-import { levelValidators } from '../level-format.js';
+import { levelJson, levelValidators } from '../level-format.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
 import { progressPartsOf } from '../recording-receiver.js';
@@ -116,6 +116,26 @@ export class SyncProgressTestApi {
   // star thresholds.
   givenTheLevelStoreHolds(games: readonly HeldGame[]): this {
     this.levels = heldLevels(games);
+    return this;
+  }
+
+  // The level finder gives this level for every read, whatever gameId the
+  // read names. So a test sees what the use case does with a level of
+  // another game (DS-6).
+  givenTheLevelFinderGivesOnlyTheLevel(gameId: string, levelId: string): this {
+    const level = heldLevel(gameId, levelId);
+    this.levels = { findFor: () => Promise.resolve([level]) };
+    return this;
+  }
+
+  // The level store holds one Sort level: the example of the level format,
+  // cut to its first star thresholds. The Sort strategy restores it (DS-6).
+  givenTheLevelStoreHoldsASortLevel(levelId: string, starThresholds: number): this {
+    const json = levelJson('hexa-sort', levelId);
+    const stars = (json.section.stars as unknown[]).slice(0, starThresholds);
+    const levels = new InMemoryLevelRepository(levelValidators());
+    levels.storeRow({ ...json, section: { ...json.section, stars } });
+    this.levels = levels;
     return this;
   }
 

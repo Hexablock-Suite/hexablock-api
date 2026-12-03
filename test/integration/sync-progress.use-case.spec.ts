@@ -32,3 +32,28 @@ describe('SyncProgressUseCase on the real store (API-FR-02, decision 11)', () =>
     sync.thenTheStoreStillHolds(rows);
   });
 });
+
+// PRG-24: a stored level row that breaks a rule does not count as a level for
+// a sync (DS-6, #147). The filter lives in the real level store, so the use
+// case reads the row through it.
+describe('SyncProgressUseCase on a broken stored level (API-FR-02, DS-6)', () => {
+  let sync: SyncProgressStoreTestApi;
+
+  beforeEach(async () => {
+    sync = await new SyncProgressStoreTestApi().openTheStore();
+  });
+
+  afterEach(async () => {
+    await sync.closeTheStore();
+  });
+
+  it('should_fail_with_unknown_level_when_the_stored_level_row_is_broken', async () => {
+    const result = { levelId: 'fit-01', stars: 1, moves: 12, elapsedMs: 45000 };
+    sync.givenAStoredLevelRowWithABrokenSection('fit-01');
+
+    await sync.whenSyncingAResult('hexa-fit', result);
+
+    sync.thenTheSyncFailsWithAnUnknownLevel(result);
+    sync.thenTheStoreHoldsNoProgress();
+  });
+});

@@ -1,11 +1,19 @@
+import { DrizzleLevelRepository } from '../../../src/adapters/persistence/drizzle-level-repository.js';
 import { DrizzleProgressRepository } from '../../../src/adapters/persistence/drizzle-progress-repository.js';
+import { levels } from '../../../src/adapters/persistence/schema.js';
+import { type LevelResultValues, receiveValueOf } from '../../../src/adapters/received.js';
+import type { LevelFinder } from '../../../src/application/ports/level-repository.js';
 import type { ProgressProblem } from '../../../src/application/progress/progress-problem.js';
-import { SyncProgressUseCase } from '../../../src/application/progress/sync-progress.use-case.js';
+import {
+  type SyncProgressRequest,
+  SyncProgressUseCase,
+} from '../../../src/application/progress/sync-progress.use-case.js';
 import type { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
 import { Score } from '../../../src/domain/progress/score.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { FixedClock } from '../fixed-clock.js';
 import { heldLevels } from '../held-levels.js';
+import { levelJson, levelValidators } from '../level-format.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
 import { valueOf } from '../result.js';
@@ -18,16 +26,19 @@ import {
 import type { TestDatabase } from '../test-database.js';
 import { WhenOutcome } from './when-outcome.js';
 
-// Testing API of SyncProgressUseCase on the real store (API-FR-02, decision
-// 11). It builds the use case with DrizzleProgressRepository on an in-memory
-// PGlite store, which a hook of the test opens and closes. The when step
-// writes the given rows first. Every sync is of user 1, five minutes after
-// ProgressMother.START, and sends no level result, so it reads no level. A
-// then step reads the answer of the when step and the rows that the store
-// held after it. A then step fails when no when step ran.
+// Testing API of SyncProgressUseCase on the real store (API-FR-02, DS-6,
+// decision 11). It builds the use case with DrizzleProgressRepository on an
+// in-memory PGlite store, which a hook of the test opens and closes. A sync
+// of a level result also reads its level through DrizzleLevelRepository, with
+// the strategies that the composition root registers. A sync of a score reads
+// no level. The when step writes the given rows first. Every sync is of user
+// 1, five minutes after ProgressMother.START. A then step reads the answer of
+// the when step and the progress rows that the store held after it. A then
+// step fails when no when step ran.
 export class SyncProgressStoreTestApi {
   private database: TestDatabase | undefined;
   private readonly rows: StoredProgressRows[] = [];
+  private readonly levelRows: (typeof levels.$inferInsert)[] = [];
   private readonly outcome = new WhenOutcome<Result<PlayerProgress, ProgressProblem>>();
   private stored: StoredProgressRows | null = null;
 
@@ -47,24 +58,42 @@ export class SyncProgressStoreTestApi {
     return this;
   }
 
-  async whenSyncingAScore(gameId: string, score: number): Promise<this> {
-    const database = this.store();
-    await storeRows(database, this.rows);
-    const sync = new SyncProgressUseCase(
-      new DrizzleProgressRepository(database.db),
-      heldLevels([]),
-      new FixedClock(ProgressMother.FIVE_MINUTES_LATER),
-    );
-    await this.outcome.record(() =>
-      sync.execute({
-        userId: UserMother.id(1),
-        gameId: ProgressMother.gameId(gameId),
-        score: valueOf(Score.of(score)),
-        results: [],
-      }),
-    );
-    this.stored = await storedRowsOf(database, gameId);
+  // Writes the row of the format example of hexa-fit with an empty section
+  // and no check, as a manual change of the database can write it. The row
+  // breaks a section rule (#147).
+  givenAStoredLevelRowWithABrokenSection(levelId: string): this {
+    this.levelRows.push({ ...levelJson('hexa-fit', levelId), section: {} });
     return this;
+  }
+
+  async whenSyncingAScore(gameId: string, score: number): Promise<this> {
+    return this.when(heldLevels([]), {
+      userId: UserMother.id(1),
+      gameId: ProgressMother.gameId(gameId),
+      score: valueOf(Score.of(score)),
+      results: [],
+    });
+  }
+
+  // The sync reads the level of the result through the real level store.
+  async whenSyncingAResult(gameId: string, result: LevelResultValues): Promise<this> {
+    return this.when(new DrizzleLevelRepository(this.store().db, levelValidators()), {
+      userId: UserMother.id(1),
+      gameId: ProgressMother.gameId(gameId),
+      results: [ProgressMother.levelResult(result)],
+    });
+  }
+
+  thenTheSyncFailsWithAnUnknownLevel(result: LevelResultValues): void {
+    expect(this.outcome.value()).toEqual({
+      ok: false,
+      error: { kind: 'unknown-level', result: ProgressMother.levelResult(result) },
+    });
+  }
+
+  thenTheStoreHoldsNoProgress(): void {
+    this.outcome.ran();
+    expect(this.stored).toBeNull();
   }
 
   // A stored value that breaks its rule is a server fault, so the sync
@@ -76,6 +105,22 @@ export class SyncProgressStoreTestApi {
   thenTheStoreStillHolds(rows: StoredProgressRows): void {
     this.outcome.ran();
     expect(this.stored).toEqual(rows);
+  }
+
+  private async when(finder: LevelFinder, request: SyncProgressRequest): Promise<this> {
+    const database = this.store();
+    await storeRows(database, this.rows);
+    if (this.levelRows.length > 0) {
+      await database.db.insert(levels).values(this.levelRows);
+    }
+    const sync = new SyncProgressUseCase(
+      new DrizzleProgressRepository(database.db),
+      finder,
+      new FixedClock(ProgressMother.FIVE_MINUTES_LATER),
+    );
+    await this.outcome.record(() => sync.execute(request));
+    this.stored = await storedRowsOf(database, receiveValueOf(request.gameId));
+    return this;
   }
 
   private store(): TestDatabase {

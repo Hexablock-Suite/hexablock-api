@@ -10,9 +10,23 @@ import { ok } from '../../src/domain/shared/result.js';
 import { testSection } from './level-format.js';
 import { valueOf } from './result.js';
 
-// The levels of one game that a test needs: the gameId, the levelIds, and
-// the count of star thresholds of each level.
+// The levels of one game that a test needs: the gameId and the levelIds.
 export type HeldGame = readonly [gameId: string, levelIds: readonly string[]];
+
+// One level of a gameId and a levelId, with `stars` star thresholds. Its
+// section is a test section, so a game with no strategy has a level too.
+export function heldLevel(gameId: string, levelId: string, stars = 3): LevelDefinition {
+  return valueOf(
+    LevelDefinition.of(
+      valueOf(GameId.of(gameId)),
+      valueOf(LevelId.of(levelId)),
+      valueOf(LevelOrder.of(1)),
+      valueOf(LevelVersion.of(1)),
+      valueOf(TopologyId.of('hex')),
+      ok(testSection(`${gameId}/${levelId}`, stars)),
+    ),
+  );
+}
 
 // Test double for the LevelFinder role of the LevelRepository port, the one
 // role that a sync depends on (#193). A sync reads the levels of all its
@@ -23,18 +37,7 @@ export type HeldGame = readonly [gameId: string, levelIds: readonly string[]];
 // operation of the port, because a sync calls none.
 export function heldLevels(games: readonly HeldGame[], stars = 3): LevelFinder {
   const levels = games.flatMap(([gameId, levelIds]) =>
-    levelIds.map((levelId) =>
-      valueOf(
-        LevelDefinition.of(
-          valueOf(GameId.of(gameId)),
-          valueOf(LevelId.of(levelId)),
-          valueOf(LevelOrder.of(1)),
-          valueOf(LevelVersion.of(1)),
-          valueOf(TopologyId.of('hex')),
-          ok(testSection(`${gameId}/${levelId}`, stars)),
-        ),
-      ),
-    ),
+    levelIds.map((levelId) => heldLevel(gameId, levelId, stars)),
   );
   return {
     findFor: (gameId: GameId, results: readonly LevelResult[]) =>
