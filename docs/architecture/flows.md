@@ -1,6 +1,6 @@
 # Use case flows
 
-Status: draft for team review, 2026-11-04.
+Status: draft for team review, 2026-11-04. Still open until that review: the names of [classes.md](classes.md) that stay provisional and that this page draws, `ProgressKey` (decision 2), `PasswordAttempt` (decision 15), `LevelEditors` (decision 18), and `LevelLister`, `LevelHolder` and `LevelUpdater` (decision 23).
 
 This page shows how a use case crosses the four Clean layers of the API. It draws one pair of views for each path that shows something new, and the table [Other use cases](#other-use-cases) names the path that each other use case follows. In the class of 2026-11-03 the professor asked to see a pair of use cases and how the layers interact in each. He wanted to see how the product talks to the backend. Each use case here has two views with the same class names:
 
