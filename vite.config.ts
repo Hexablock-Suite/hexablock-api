@@ -6,8 +6,7 @@ const TEST_TITLE = '^should_[a-z0-9_]+_when_[a-z0-9_]+$';
 
 // The domain and the application stay deterministic (spec S6). They also
 // never call a delivery operation of a value object: only the border
-// receives its value (#90). The globs start with ** so the wrong examples in
-// test/fixtures/arch match too.
+// receives its value (#90).
 const CORE_FILES = ['**/src/domain/**', '**/src/application/**'];
 const USE_THE_PORT =
   'Take the instant as a parameter in src/domain or from the Clock port in src/application, and inject a seeded random source.';
@@ -22,8 +21,8 @@ const TESTING_API_FILES = ['test/support/testing-api/**'];
 
 export default defineConfig({
   lint: {
-    // test/fixtures holds wrong examples on purpose. The gate tests lint
-    // them with this config. The lint script skips them on the command line.
+    // test/fixtures holds wrong examples on purpose. The lint script skips
+    // them on the command line.
     ignorePatterns: ['dist/**', 'coverage/**'],
     plugins: ['typescript', 'unicorn', 'oxc', 'vitest'],
     jsPlugins: ['./scripts/lint/hexablock-plugin.js'],
