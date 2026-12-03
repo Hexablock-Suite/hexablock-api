@@ -13,18 +13,28 @@ export interface StoredProgressRows {
   readonly results: readonly LevelResultValues[];
 }
 
-// Opens an in-memory PGlite store with the account of user 1 and the given
-// rows (R-database-harness). A given row can hold what the API no longer
-// takes from a client: the store kept it before a rule or a bound existed.
-export async function openStoreWith(rows: readonly StoredProgressRows[]): Promise<TestDatabase> {
+// Opens an in-memory PGlite store with the account of user 1
+// (R-database-harness). The boot and the migrations take seconds on a
+// loaded machine, so a test opens the store in a hook.
+export async function openStoreOfUser1(): Promise<TestDatabase> {
   const database = await createTestDatabase();
-  const userId = testUserId(1);
   await database.db.insert(users).values({
-    id: userId,
+    id: testUserId(1),
     username: 'ada',
     usernameKey: 'ada',
     passwordHash: 'scrypt$hash',
   });
+  return database;
+}
+
+// Writes the given rows of user 1. A given row can hold what the API no
+// longer takes from a client: the store kept it before a rule or a bound
+// existed.
+export async function storeRows(
+  database: TestDatabase,
+  rows: readonly StoredProgressRows[],
+): Promise<void> {
+  const userId = testUserId(1);
   for (const { gameId, highScore, updatedAt, results } of rows) {
     await database.db.insert(progress).values({ userId, gameId, highScore, updatedAt });
     if (results.length > 0) {
@@ -33,7 +43,6 @@ export async function openStoreWith(rows: readonly StoredProgressRows[]): Promis
         .values(results.map((result) => ({ userId, gameId, ...result })));
     }
   }
-  return database;
 }
 
 // Reads the rows that the store holds for user 1 in one game, or null.

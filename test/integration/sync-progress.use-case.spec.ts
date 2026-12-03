@@ -5,6 +5,16 @@ import { testUserId } from '../support/user-ids.js';
 // row stays as it is (decision 11). The use case changes the progress
 // through the real repository, so the store shows that it saves nothing.
 describe('SyncProgressUseCase on the real store (API-FR-02, decision 11)', () => {
+  let sync: SyncProgressStoreTestApi;
+
+  beforeEach(async () => {
+    sync = await new SyncProgressStoreTestApi().openTheStore();
+  });
+
+  afterEach(async () => {
+    await sync.closeTheStore();
+  });
+
   it('should_reject_the_sync_and_keep_the_row_when_a_stored_high_score_breaks_its_rule', async () => {
     const rows = {
       gameId: 'hexa-lines',
@@ -12,7 +22,7 @@ describe('SyncProgressUseCase on the real store (API-FR-02, decision 11)', () =>
       updatedAt: new Date('2026-11-06T10:00:00.000Z'),
       results: [],
     };
-    const sync = new SyncProgressStoreTestApi().givenTheStoreHolds(rows);
+    sync.givenTheStoreHolds(rows);
 
     await sync.whenSyncingAScore('hexa-lines', 120);
 
