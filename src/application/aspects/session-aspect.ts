@@ -75,10 +75,8 @@ export class SessionAspect<TInput, TRequest, TValue, TError> implements SessionU
     private readonly requestOf: RequestBuilder<TInput, TRequest>,
   ) {}
 
-  async execute({
-    token,
-    input,
-  }: SessionRequest<TInput>): Promise<Result<TValue, TError | SessionFailure>> {
+  async execute(request: SessionRequest<TInput>): Promise<Result<TValue, TError | SessionFailure>> {
+    const { token, input } = request;
     if (token === undefined) {
       return err({ kind: 'missing-token' });
     }
