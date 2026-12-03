@@ -1,8 +1,7 @@
 const { join } = require('node:path');
 
 // Layer rules of the Clean architecture (spec S6). The paths are relative to
-// the folder where depcruise runs: the repository root, or a fixture tree in
-// test/fixtures/arch that the gate tests use.
+// the repository root, where depcruise runs.
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
