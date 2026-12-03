@@ -28,8 +28,8 @@ export class InMemoryUserRepository implements UserRepository {
     return this.users.find((user) => userPartsOf(user).username.collidesWith(username)) ?? null;
   }
 
-  // Asks the rule by its business name (#100). The UserRepository contract
-  // checks that the Drizzle adapter gives the same answer.
+  // Asks the rule by its business name (#100). No contract suite compares
+  // this fake with the Drizzle adapter.
   async isUsernameTaken(username: Username): Promise<boolean> {
     return this.users.some((user) => userPartsOf(user).username.collidesWith(username));
   }

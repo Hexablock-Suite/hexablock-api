@@ -78,7 +78,6 @@ export class Username {
 
   // Tells if two names collide: they differ at most in letter case. `Ada`
   // and `ada` collide, `Ada` and `Adb` do not, and a name collides with itself.
-  // The UserRepository contract checks that each repository agrees.
   collidesWith(other: Username): boolean {
     return this.key === other.key;
   }
