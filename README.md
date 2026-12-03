@@ -372,17 +372,18 @@ pnpm openapi:check  # fails when openapi/openapi.json differs from the built app
 pnpm openapi:export # rewrites openapi/openapi.json after an HTTP change
 ```
 
-`pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the tests of
-`test/unit/` and `test/domain/`, which start no database. The command
-skips the integration tests of `test/integration/`, the e2e tests and the gates of `test/gates/`.
-`pnpm test`, `pnpm verify` and the CI `verify` job still run every test, so run `pnpm verify`
-before you push. `pnpm test:unit` is not the fast command: it also runs the integration tests and
-the gates.
+The tests follow section 3.6 of the course statement. A rule test enters through a use case, an
+application service, an aspect, a domain service or the root of an aggregate. Integration tests in
+`test/integration/` run a use case with its Drizzle repository on in-memory PGlite; the one case of
+`app-module.spec.ts` is the exception, and checks the aspect chain that `AppModule` builds for the
+level update, with doubles of the stores. Endpoint tests call each route with an HTTP client, filter
+a leaderboard by `gameId`, save and load the progress of each variant, and hold the rules of the
+HTTP border. There are no unit tests of infrastructure, of repositories alone or of value objects
+alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
+incoming rules of the moves and of the time.
 
-In most e2e files, `beforeEach` starts a new Nest application on a new PGlite database for each
-test. On 2026-11-28 each such test took at least 1.2 s, and a sign-in test of
-`test/auth-sign-in.e2e-spec.ts`, a file that started one application for all its tests and that #332
-removed, took about 40 ms.
+On 2026-12-03, one run of `pnpm test` with Node v26.13.1 passed 436 tests in 41 files: 386 tests in
+30 files of unit, integration and gate tests, then 50 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
@@ -418,7 +419,7 @@ Make two changes, one at a time, undo each one before the next, and run
    of `test/unit/application/get-global-leaderboard.use-case.spec.ts`. The failure shows the expected
    and the received board.
 
-Integration tests in `test/integration` run on Postgres in memory (PGlite) through
+The stores of the integration and e2e tests are Postgres in memory (PGlite), from
 `test/support/test-database.ts`, which applies the `drizzle/` migrations. They need no Docker.
 Never test on a shared Postgres. PGlite runs one session, so no test shows that a second session
 waits on the advisory lock of the progress or the level repository (#301).
@@ -467,6 +468,46 @@ answers 400 with the status of the sign-in, such as `the sign-in of ada answered
 | `several accounts have results on a stored level`      | `gameId`, `levelId`; `ada`, `grace` and `linus` sync 10, 12 and 14 moves                                               | `accessToken` of `ada`, `gameId`, `levelId`                      | #47        |
 | `several accounts have high scores in a game`          | `gameId` (`hexa-lines`); `ada`, `grace` and `linus` sync the scores 300, 200 and 100 and no level result               | `accessToken` of `ada`, `gameId`                                 | #480       |
 | `a broken level is stored`                             | `gameId` (`hexa-fit` or `hexa-sort`; `hexa-fit`), `levelId` (`fit-01`); the row has a Fit section that breaks its rule | `gameId`, `levelId`, `reason` (`invalid-figure` for a Fit level) | #485       |
+
+### Source files with no unit test
+
+On 2026-12-03, this command measured the coverage of `src/` by the unit tests alone, the 338 tests in
+19 files of `test/unit/` and `test/domain/`:
+
+```bash
+pnpm exec vitest run --coverage --coverage.include='src/**/*.ts' --coverage.reportsDirectory=<scratch> test/unit test/domain
+```
+
+`<scratch>` is a directory for the report. The unit tests run 851 of the 1,548 statements of `src/`
+(54.97%). Of the 145 files of `src/`, the unit tests run at least one statement of 81. They run none
+of the 46 files below. Integration and endpoint tests are not part of this measure.
+
+| Folder                        | Files                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src`                         | `main.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `src/adapters/clock`          | `performance-stopwatch.ts`, `system-clock.ts`                                                                                                                                                                                                                                                                                                                                                                                            |
+| `src/adapters/crypto`         | `random-user-id-generator.ts`, `scrypt-password-hasher.ts`                                                                                                                                                                                                                                                                                                                                                                               |
+| `src/adapters/http`           | `auth-dto.mapper.ts`, `auth.controller.ts`, `bearer-token.ts`, `credentials.dto.ts`, `current-user.dto.ts`, `health.controller.ts`, `health.response.ts`, `http-error.filter.ts`, `leaderboard-dto.mapper.ts`, `leaderboard.controller.ts`, `leaderboard.dto.ts`, `level-dto.mapper.ts`, `level.dto.ts`, `levels.controller.ts`, `login.dto.ts`, `progress.controller.ts`, `progress.dto.ts`, `token.dto.ts`, `unauthorized.response.ts` |
+| `src/adapters/persistence`    | `drizzle-leaderboard-reader.ts`, `drizzle-level-repository.ts`, `drizzle-progress-repository.ts`, `drizzle-user-repository.ts`, `schema.ts`, `sql-state.ts`, `user-row.mapper.ts`                                                                                                                                                                                                                                                        |
+| `src/application/ports`       | `clock.ts`, `global-board-reader.ts`, `level-board-reader.ts`, `level-repository.ts`, `logger.ts`, `password-hasher.ts`, `progress-repository.ts`, `stopwatch.ts`, `token-issuer.ts`, `user-id-generator.ts`, `user-repository.ts`                                                                                                                                                                                                       |
+| `src/infrastructure`          | `app.module.ts`, `http-app.ts`                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `src/infrastructure/database` | `connection.ts`, `database.module.ts`                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+The other 18 files declare only types and interfaces, so they have no statement that a test can
+run:
+
+| Folder                     | Files                                                                      |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `src/application`          | `use-case.ts`                                                              |
+| `src/application/aspects`  | `protected-ports.ts`                                                       |
+| `src/application/auth`     | `credentials.ts`, `session-token.ts`                                       |
+| `src/application/levels`   | `invalid-levels.ts`, `listed-levels.ts`, `not-a-level-editor.ts`           |
+| `src/application/ports`    | `leaderboard-entry.ts`                                                     |
+| `src/application/progress` | `progress-problem.ts`                                                      |
+| `src/domain/level`         | `level-problem.ts`, `level-validator.ts`, `stored-level.ts`, `topology.ts` |
+| `src/domain/progress`      | `played-level.ts`                                                          |
+| `src/domain/shared`        | `bounds-receiver.ts`, `ordered.ts`, `value-receiver.ts`                    |
+| `src/domain/user`          | `password-verifier.ts`                                                     |
 
 ## AI Usage Documentation
 
