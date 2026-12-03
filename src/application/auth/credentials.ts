@@ -5,8 +5,8 @@ import type { UsernameAttempt } from '../../domain/user/username-attempt.js';
 
 // The inputs of the RegisterUser and Login input ports. They carry domain
 // values, not strings. AuthDtoMapper of the HTTP adapter builds them from
-// the body, so a use case never builds a domain value from a request field
-// (decision 12 of docs/architecture/classes.md, #105).
+// the body, so a use case gets no primitive from a request (decision 12 of
+// docs/architecture/classes.md, #105).
 
 // The credentials of a new account. Each value follows its rule.
 export interface RegisterUserRequest {
