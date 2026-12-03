@@ -206,7 +206,7 @@ pnpm install       # also installs the git hooks
 pnpm start:dev     # http://localhost:3000/v1/health, docs at /docs, JSON at /docs-json
 ```
 
-`.node-version` names the exact Node of the three CI jobs. `engines.node` of `package.json` accepts
+`.node-version` names the exact Node of the two CI jobs. `engines.node` of `package.json` accepts
 `>=26.13.1 <27`, so a newer Node 26 also works. `engineStrict: true` in `pnpm-workspace.yaml` makes
 `pnpm install` and every `pnpm` script stop on an older or another major version (#250):
 
