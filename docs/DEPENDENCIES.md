@@ -26,7 +26,7 @@ This file explains every entry of the `dependencies` and the `devDependencies` m
 - `@pact-foundation/pact` — the `Verifier` of `scripts/contract/verify-provider.js`, the provider side of the contract job in CI (rule R-contract).
 - `@types/express` — the request and response types that the `@nestjs/platform-express` typings consume indirectly; no source file imports `express` directly.
 - `@types/node` — the Node types that the compiler loads through the `types` entry of `tsconfig.json` (next to `vitest/globals`).
-- `@types/pg` — the types of the `pg` import in `src/infrastructure/database/connection.ts` and the tests.
+- `@types/pg` — the types of the `pg` import in `src/infrastructure/database/connection.ts`.
 - `@types/supertest` — the types of the `supertest` calls in the e2e specs and `test/support/http`.
 - `@vitest/coverage-v8` — the V8 coverage provider that the `test:cov` script resolves.
 - `dependency-cruiser` — the layer rules of `.dependency-cruiser.cjs`, enforced by the `arch` script.
