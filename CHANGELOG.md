@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- The table «Business rules» lists the best-result and level-of-a-result rules PRG-10 to PRG-13, PRG-15 and PRG-22 to PRG-25 with their test cases, and `SyncProgress` cases cover the order of two results, a level of another game, a broken stored level and the star limits ([#318](https://github.com/Hexablock-Suite/hexablock-api/issues/318)).
 - The table «Business rules» lists the level editor rules LVL-44 and LVL-46 to LVL-49 with their test cases: the aspect cases already check LVL-44, LVL-46 and LVL-47, and LVL-48 and LVL-49 stay border rules with their endpoint cases ([#325](https://github.com/Hexablock-Suite/hexablock-api/issues/325)).
 - The table «Business rules» lists the level list rules LVL-50 to LVL-53 and the operation rule LVL-62 with their test cases, and three `GetLevels` cases with the real level repository on PGlite cover the order of the list and the code of a broken row ([#324](https://github.com/Hexablock-Suite/hexablock-api/issues/324)).
 - The table «Business rules» lists the level update rules LVL-31 to LVL-43 with their test cases, and two `UpdateLevels` cases cover the higher-version replace of a stored level and of a broken row ([#323](https://github.com/Hexablock-Suite/hexablock-api/issues/323)).
