@@ -15,7 +15,10 @@ permissions:
 jobs:
   verify:
     name: verify
-    runs-on: ubuntu-latest
+    # The repository variable CI_RUNNER selects the runner. ["ubuntu-latest"]
+    # selects the GitHub runner. ["self-hosted","homelab","hexablock"] selects
+    # the homelab runners.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER) }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -36,11 +39,14 @@ jobs:
   # Verifies the pact from the client main branch against this commit (spec S9).
   contract:
     name: contract
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER) }}
     timeout-minutes: 15
+    # The homelab runners share one host network with jobs of other
+    # repositories. So the job uses host port 23000, which no other job on
+    # those hosts uses.
     env:
-      PORT: '3000'
-      BACKEND_URL: http://localhost:3000
+      PORT: '23000'
+      BACKEND_URL: http://localhost:23000
       PACT_DO_NOT_TRACK: 'true'
     steps:
       - uses: actions/checkout@v5
@@ -64,7 +70,28 @@ jobs:
           done
           cat api.log
           exit 1
+      # hexablock-app is private, so the raw URL of its pact answers 404.
+      # The GitHub App of the organization gives a token that reads the
+      # contents of hexablock-app and nothing else. PACT_FILE then points the
+      # verifier at the pact of the main branch of the client.
+      - name: create a token that reads hexablock-app
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.CI_READER_CLIENT_ID }}
+          private-key: ${{ secrets.CI_READER_PRIVATE_KEY }}
+          repositories: hexablock-app
+          permission-contents: read
+      - uses: actions/checkout@v5
+        with:
+          repository: Hexablock-Suite/hexablock-app
+          ref: main
+          path: hexablock-app
+          token: ${{ steps.app-token.outputs.token }}
+          sparse-checkout: pacts
       - run: pnpm contract:verify
+        env:
+          PACT_FILE: hexablock-app/pacts/hexablock-app-hexablock-api.json
       - name: show the API log
         if: failure()
         run: cat api.log
