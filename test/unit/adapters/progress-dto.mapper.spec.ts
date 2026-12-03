@@ -2,9 +2,10 @@ import { ProgressDtoMapper } from '../../../src/adapters/http/progress-dto.mappe
 
 const LEVEL = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
 
-// Held case (#335). Its two rows are the only checks of PRG-30 (negative
-// moves) and PRG-31 (negative time) in the table «Business rules» of
-// docs/architecture/classes.md (#319). No endpoint case sends these values.
+// The only unit tests of an adapter (#337). The two rows of the case below
+// are the only checks of PRG-30 (negative moves) and PRG-31 (negative time)
+// in the table «Business rules» of docs/architecture/classes.md (#319). No
+// endpoint case sends these values.
 
 // The mapper of the border builds the domain values of an input. A use case
 // gets them built and never builds one from a loose primitive.
