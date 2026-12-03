@@ -1,30 +1,31 @@
-import type { GetProgressRequest } from '../../application/progress/get-progress.use-case.js';
+import type {
+  GetProgressInput,
+  SyncProgressInput,
+} from '../../application/aspects/protected-ports.js';
+import type { InvalidInput } from '../../application/aspects/session-aspect.js';
 import type { ProgressProblem } from '../../application/progress/progress-problem.js';
-import type { SyncProgressRequest } from '../../application/progress/sync-progress.use-case.js';
 import type { LevelResult } from '../../domain/progress/level-result.js';
 import type { PlayerProgress } from '../../domain/progress/player-progress.js';
-import { err, ok, type Result } from '../../domain/shared/result.js';
-import type { UserId } from '../../domain/shared/user-id.js';
+import { ok, type Result } from '../../domain/shared/result.js';
 import { receiveLevelResultOf, receiveProgressOf, receiveValueOf } from '../received.js';
 import type { ProgressDto } from './progress.dto.js';
 import { gameIdFrom, levelResultFrom, scoreFrom } from './progress-values.js';
-
-// The domain values of a sync body, without the userId of the token.
-type SyncValues = Omit<SyncProgressRequest, 'userId'>;
+import { invalidInput } from './session-failure.js';
 
 // Translates between the progress DTOs and the progress entities
 // (decision 12). The controller holds no translation code. The mapper builds
-// the domain values of each request, so a use case gets them built. A value
-// that breaks its rule gives the text of the rule as the one problem: the
+// the domain values of each input, so a use case gets them built. The mapper
+// gets no userId: SessionAspect takes the user from the session (PRG-04). A
+// value that breaks its rule gives the text of the rule as the one problem: the
 // factory gives the code, and progress-values.ts writes the text. The
 // mapper also writes the text of each failed Result, and the controller
 // only picks the status (#215).
 export const ProgressDtoMapper = {
   // The app has no validation pipe, so the mapper checks the body shape. The
-  // domain checks the rules of each value. The userId comes from the token.
+  // domain checks the rules of each value. A userId in the body is not read.
   // The values are built in one order: the gameId, the results, the score.
   // So the first broken rule in that order gives the problem.
-  toRequest(body: unknown, userId: UserId): Result<SyncProgressRequest, string[]> {
+  toRequest(body: unknown): Result<SyncProgressInput, InvalidInput> {
     const fields = isObject(body) ? body : {};
     const { gameId, score, results = [] } = fields;
     const problems: string[] = [];
@@ -36,17 +37,17 @@ export const ProgressDtoMapper = {
       problems.push('results must be an array of objects');
     }
     if (problems.length > 0) {
-      return err(problems);
+      return invalidInput(problems);
     }
     // The shape check above makes each result an object.
     const values = syncValuesOf(gameId, results as Record<string, unknown>[], score);
-    return values.ok ? ok({ userId, ...values.value }) : err([values.error]);
+    return values.ok ? values : invalidInput([values.error]);
   },
 
   // The gameId of a read comes from the path.
-  toGetRequest(gameId: string, userId: UserId): Result<GetProgressRequest, string[]> {
+  toGetRequest(gameId: string): Result<GetProgressInput, InvalidInput> {
     const built = gameIdFrom(gameId);
-    return built.ok ? ok({ userId, gameId: built.value }) : err([built.error]);
+    return built.ok ? ok({ gameId: built.value }) : invalidInput([built.error]);
   },
 
   // The aggregate delivers its parts to the mapper. The mapper receives the
@@ -59,7 +60,7 @@ export const ProgressDtoMapper = {
 
   // The lines of the ErrorDto of a failed Result, one line per problem. The
   // gameId is the text of the request. A gone user gets the text of a bad
-  // token, the same text as JwtAuthGuard (#137). A result that its level
+  // token, the same text as a refused token (#137). A result that its level
   // does not admit names its levelId (#135).
   toProblemDetails(problem: ProgressProblem, gameId: string): string[] {
     switch (problem.kind) {
@@ -90,7 +91,7 @@ function syncValuesOf(
   gameId: unknown,
   results: readonly Record<string, unknown>[],
   score: unknown,
-): Result<SyncValues, string> {
+): Result<SyncProgressInput, string> {
   const builtGameId = gameIdFrom(gameId);
   if (!builtGameId.ok) return builtGameId;
   const builtResults: LevelResult[] = [];

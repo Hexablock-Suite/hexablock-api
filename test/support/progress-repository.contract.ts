@@ -273,7 +273,7 @@ export function describeProgressRepositoryContract(
       expect(progressPartsOf(found)?.results).toEqual([level('fit-01'), level('fit-02')]);
     });
 
-    // The user can go between the guard and the write. The write then
+    // The user can go between the session check and the write. The write then
     // fails with unknown-user, a named failure, not an error (#137). A
     // change that saves nothing writes nothing, so it does not fail.
     it('should_fail_with_unknown_user_and_store_nothing_when_no_user_has_the_id_of_the_key', async () => {

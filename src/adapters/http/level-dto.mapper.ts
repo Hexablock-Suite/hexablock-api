@@ -1,18 +1,17 @@
+import type { UpdateLevelsInput } from '../../application/aspects/protected-ports.js';
+import type { InvalidInput } from '../../application/aspects/session-aspect.js';
 import type { LevelProblemReport } from '../../application/levels/invalid-levels.js';
 import type { ListedLevels } from '../../application/levels/listed-levels.js';
-import type {
-  IncomingLevel,
-  UpdateLevelsRequest,
-} from '../../application/levels/update-levels.use-case.js';
+import type { IncomingLevel } from '../../application/levels/update-levels.use-case.js';
 import type { LevelDefinition } from '../../domain/level/level-definition.js';
 import { LevelOrder } from '../../domain/level/level-order.js';
 import { LevelVersion } from '../../domain/level/level-version.js';
 import { TopologyId } from '../../domain/level/topology-id.js';
 import { err, ok, type Result } from '../../domain/shared/result.js';
-import type { UserId } from '../../domain/shared/user-id.js';
 import { receiveJsonOf, receiveValueOf } from '../received.js';
 import type { LevelDto, LevelsDto } from './level.dto.js';
 import { gameIdFrom, levelIdFrom } from './progress-values.js';
+import { invalidInput } from './session-failure.js';
 
 const SHAPE_PROBLEM = 'levels must be an array of objects';
 
@@ -31,12 +30,12 @@ export const LevelDtoMapper = {
   // The app has no validation pipe, so the mapper checks the body shape.
   // The domain checks the rule of each value. A level that breaks a rule
   // gives one problem, and the mapper checks every level of the body. The
-  // request carries the UserId of the signed-in account, which
-  // AuthorizationAspect checks (#180).
-  toRequest(body: unknown, userId: UserId): Result<UpdateLevelsRequest, string[]> {
+  // mapper gets no userId: SessionAspect takes the account from the session,
+  // and AuthorizationAspect checks it (#180).
+  toRequest(body: unknown): Result<UpdateLevelsInput, InvalidInput> {
     const levels = isObject(body) ? body.levels : undefined;
     if (!Array.isArray(levels) || !levels.every(isObject)) {
-      return err([SHAPE_PROBLEM]);
+      return invalidInput([SHAPE_PROBLEM]);
     }
     const built: IncomingLevel[] = [];
     const problems: string[] = [];
@@ -48,7 +47,7 @@ export const LevelDtoMapper = {
         problems.push(incoming.error);
       }
     });
-    return problems.length === 0 ? ok({ userId, levels: built }) : err(problems);
+    return problems.length === 0 ? ok({ levels: built }) : invalidInput(problems);
   },
 
   // The level delivers its parts in the fields of the shared level format.

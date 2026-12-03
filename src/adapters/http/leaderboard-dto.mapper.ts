@@ -1,3 +1,4 @@
+import type { InvalidInput } from '../../application/aspects/session-aspect.js';
 import type { GlobalLeaderboard } from '../../application/leaderboard/get-global-leaderboard.use-case.js';
 import type {
   LevelBoardQuery,
@@ -9,7 +10,7 @@ import type { LevelResult } from '../../domain/progress/level-result.js';
 import type { RankedBoard } from '../../domain/progress/ranked-board.js';
 import type { Score } from '../../domain/progress/score.js';
 import type { Standing } from '../../domain/progress/standing.js';
-import { err, ok, type Result } from '../../domain/shared/result.js';
+import { ok, type Result } from '../../domain/shared/result.js';
 import { receiveLevelResultOf, receiveValueOf } from '../received.js';
 import type {
   GlobalLeaderboardDto,
@@ -19,6 +20,7 @@ import type {
   StandingEntryDto,
 } from './leaderboard.dto.js';
 import { gameIdFrom, levelIdFrom } from './progress-values.js';
+import { invalidInput } from './session-failure.js';
 
 // Translates between the leaderboard routes and the two input ports
 // GetGlobalLeaderboard and GetLevelLeaderboard (decision 12, #218). The
@@ -31,18 +33,18 @@ import { gameIdFrom, levelIdFrom } from './progress-values.js';
 export const LeaderboardDtoMapper = {
   // The gameId of a global board comes from the path. It is the whole
   // request of GetGlobalLeaderboard.
-  toGlobalQuery(gameId: string): Result<GameId, string[]> {
+  toGlobalQuery(gameId: string): Result<GameId, InvalidInput> {
     const built = gameIdFrom(gameId);
-    return built.ok ? ok(built.value) : err([built.error]);
+    return built.ok ? ok(built.value) : invalidInput([built.error]);
   },
 
   // The gameId and the levelId of a level board come from the path. The
   // values are built in one order: the gameId, then the levelId.
-  toLevelQuery(gameId: string, levelId: string): Result<LevelBoardQuery, string[]> {
+  toLevelQuery(gameId: string, levelId: string): Result<LevelBoardQuery, InvalidInput> {
     const builtGameId = gameIdFrom(gameId);
-    if (!builtGameId.ok) return err([builtGameId.error]);
+    if (!builtGameId.ok) return invalidInput([builtGameId.error]);
     const builtLevelId = levelIdFrom(levelId);
-    if (!builtLevelId.ok) return err([builtLevelId.error]);
+    if (!builtLevelId.ok) return invalidInput([builtLevelId.error]);
     return ok({ gameId: builtGameId.value, levelId: builtLevelId.value });
   },
 
@@ -68,13 +70,11 @@ export const LeaderboardDtoMapper = {
 
   // The lines of the ErrorDto of a failed read of a level board, one line
   // per problem. The one problem is a level that the definitions do not
-  // hold (#146), and its line names the levelId and the gameId of the query.
-  toProblemDetails(problem: UnknownLevel, query: LevelBoardQuery): string[] {
+  // hold (#146), and its line names the levelId and the gameId of the path.
+  toProblemDetails(problem: UnknownLevel, gameId: string, levelId: string): string[] {
     switch (problem.kind) {
       case 'unknown-level':
-        return [
-          `No level ${receiveValueOf(query.levelId)} for gameId ${receiveValueOf(query.gameId)}`,
-        ];
+        return [`No level ${levelId} for gameId ${gameId}`];
     }
   },
 };

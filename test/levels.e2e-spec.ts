@@ -11,9 +11,9 @@ import { a5FailingFitJson } from './support/level-update.js';
 import { testUserId } from './support/user-ids.js';
 
 // API-FR-04: read and update the level definitions of Fit and Sort. The read
-// has no guard. The update is behind JwtAuthGuard, and AuthorizationAspect
-// lets only a level editor reach UpdateLevels (Q4, #145, #180): an idempotent
-// batch that answers 204. API-FR-06: every error has the
+// needs no session. The update needs one, which SessionAspect checks, and
+// AuthorizationAspect lets only a level editor reach UpdateLevels (Q4, #145,
+// #180, #331): an idempotent batch that answers 204. API-FR-06: every error has the
 // shared ErrorDto body.
 const LEVELS_PATH = '/v1/levels';
 
@@ -111,10 +111,10 @@ describe('level endpoints (API-FR-04, API-FR-06)', () => {
     expect((await list()).body).toEqual({ levels: [] });
   });
 
-  // #180, option A of 2026-11-28: LevelDtoMapper checks the shape and the
-  // bounds of the body before AuthorizationAspect runs. So an account outside
-  // the list that sends a malformed body gets the 400 of the mapper. The
-  // format and its bounds are public in docs/level-format.md and OpenAPI.
+  // #180, option A of 2026-11-28: LevelDtoMapper checks the body, and
+  // SessionAspect gives its failure before AuthorizationAspect runs (#331). So
+  // an account outside the list gets the 400 of the mapper for a malformed body.
+  // The format and its bounds are public in docs/level-format.md and OpenAPI.
   it.each([
     [{ levels: 'fit-01' }, 'levels must be an array of objects'],
     [
@@ -363,23 +363,6 @@ describe('level endpoints (API-FR-04, API-FR-06)', () => {
       expect(read.body).toEqual({ levels: [] });
     },
   );
-
-  it('should_answer_unauthorized_and_save_nothing_when_the_update_has_no_token', async () => {
-    const rejected = await request(server())
-      .put(LEVELS_PATH)
-      .send({ levels: [levelJson('hexa-fit')] });
-    const read = await list();
-
-    expect(rejected.status).toBe(401);
-    expect(rejected.body).toEqual({
-      statusCode: 401,
-      error: 'Unauthorized',
-      message: 'Missing bearer token',
-      details: [],
-      path: LEVELS_PATH,
-    });
-    expect(read.body).toEqual({ levels: [] });
-  });
 
   // A token that another key signed is no token of this API.
   it('should_answer_unauthorized_and_save_nothing_when_the_token_is_signed_with_another_secret', async () => {

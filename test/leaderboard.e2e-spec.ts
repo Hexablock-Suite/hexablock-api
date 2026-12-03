@@ -7,7 +7,7 @@ import { createTestApp, type TestApp } from './support/http/test-app.js';
 import { levelJson } from './support/level-format.js';
 
 // API-FR-03: a global leaderboard per gameId and, for Fit and Sort, a
-// leaderboard per level. S3-09: both routes are behind JwtAuthGuard.
+// leaderboard per level. S3-09: both routes need an active session.
 // API-FR-06: every error has the shared ErrorDto body. The routes, the rank
 // and the page size come from the decision recorded on #83. The board of a
 // level answers 404 when the level definitions do not hold the level (#146),
@@ -298,28 +298,6 @@ describe('leaderboard endpoints (API-FR-03, API-FR-06)', () => {
       });
     },
   );
-
-  it('should_return_unauthorized_error_body_when_a_board_request_has_no_token', async () => {
-    const global = await request(server()).get('/v1/leaderboard/hexa-fit');
-    const level = await request(server()).get('/v1/leaderboard/hexa-fit/levels/fit-01');
-
-    expect(global.status).toBe(401);
-    expect(global.body).toEqual({
-      statusCode: 401,
-      error: 'Unauthorized',
-      message: 'Missing bearer token',
-      details: [],
-      path: '/v1/leaderboard/hexa-fit',
-    });
-    expect(level.status).toBe(401);
-    expect(level.body).toEqual({
-      statusCode: 401,
-      error: 'Unauthorized',
-      message: 'Missing bearer token',
-      details: [],
-      path: '/v1/leaderboard/hexa-fit/levels/fit-01',
-    });
-  });
 
   // The mapper of the border builds the GameId and the LevelId. A value that
   // breaks its rule stops there, so the request reaches no reader method.

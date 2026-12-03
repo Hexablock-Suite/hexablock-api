@@ -8,7 +8,6 @@ import {
   HttpStatus,
   Inject,
   Post,
-  Req,
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
@@ -23,30 +22,38 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import {
+  AUTHENTICATE_TOKEN,
+  type AuthenticateToken,
+} from '../../application/auth/authenticate-token.use-case.js';
 import { LOGIN, type Login } from '../../application/auth/login.use-case.js';
 import {
   REGISTER_USER,
   type RegisterProblem,
   type RegisterUser,
 } from '../../application/auth/register.use-case.js';
+import type { SessionToken } from '../../application/auth/session-token.js';
 import { AuthDtoMapper, type SignInProblem } from './auth-dto.mapper.js';
+import { BearerToken } from './bearer-token.js';
 import { CredentialsDto } from './credentials.dto.js';
 import { CurrentUserDto } from './current-user.dto.js';
 import { ErrorDto } from './error.dto.js';
-import { type AuthenticatedRequest, JwtAuthGuard } from './jwt-auth.guard.js';
 import { LoginDto } from './login.dto.js';
 import { RATE_LIMIT_HEADERS } from './rate-limit.headers.js';
+import { httpErrorOfSessionFailure } from './session-failure.js';
 import { TokenDto } from './token.dto.js';
 import { TOO_MANY_REQUESTS } from './too-many-requests.response.js';
 import { UNAUTHORIZED } from './unauthorized.response.js';
 
 // Sign-up, sign-in and the signed-in user (API-FR-01). Sign-up and sign-in
-// have no token guard, because the player has no token yet. GET /auth/me
-// has the guard. ThrottlerGuard limits the requests of each client to
-// sign-up and to sign-in, so a client cannot spend the CPU of the scrypt hash
-// without bound (#170). A request over the limit answers 429 before the
-// use case runs. AppModule reads the limit from the configuration. AuthDtoMapper builds the request of each use case and each
-// answer, so the controller holds no translation code (decision 12). A
+// need no token, because the player has no token yet. GET /auth/me calls
+// AuthenticateToken, which is the check of the session itself, and the
+// controller answers a request with no token (SES-06). ThrottlerGuard limits
+// the requests of each client to sign-up and to sign-in, so a client cannot
+// spend the CPU of the scrypt hash without bound (#170). A request over the
+// limit answers 429 before the use case runs. AppModule reads the limit from
+// the configuration. AuthDtoMapper builds the request of each use case and
+// each answer, so the controller holds no translation code (decision 12). A
 // request that the mapper rejects and a failed Result become an
 // HttpException, and HttpErrorFilter answers it with ErrorDto (API-FR-06).
 @ApiTags('auth')
@@ -55,6 +62,7 @@ export class AuthController {
   constructor(
     @Inject(REGISTER_USER) private readonly register: RegisterUser,
     @Inject(LOGIN) private readonly login: Login,
+    @Inject(AUTHENTICATE_TOKEN) private readonly authenticate: AuthenticateToken,
   ) {}
 
   @Post('register')
@@ -117,12 +125,18 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOkResponse({ type: CurrentUserDto, description: 'The token is valid.' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
-  me(@Req() request: AuthenticatedRequest): CurrentUserDto {
-    return AuthDtoMapper.toCurrentUserDto(request.userId);
+  async me(@BearerToken() token: SessionToken | undefined): Promise<CurrentUserDto> {
+    if (token === undefined) {
+      throw httpErrorOfSessionFailure({ kind: 'missing-token' });
+    }
+    const result = await this.authenticate.execute(token);
+    if (!result.ok) {
+      throw httpErrorOfSessionFailure(result.error);
+    }
+    return AuthDtoMapper.toCurrentUserDto(result.value);
   }
 }
 

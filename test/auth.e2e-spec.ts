@@ -193,9 +193,10 @@ describe('auth endpoints (API-FR-01)', () => {
   });
 
   // #170: each call of an account use case and of GetProgress leaves one
-  // entry under the name of its input port. The token check of the guard
-  // runs before GetProgress. A new player has no progress, so GetProgress
-  // fails with progress-not-found.
+  // entry under the name of its input port. SessionAspect behind GetProgress
+  // calls AuthenticateToken, so its entry comes before the entry of
+  // GetProgress. A new player has no progress, so GetProgress fails with
+  // progress-not-found.
   it('should_log_one_entry_per_use_case_under_its_port_name_when_a_player_signs_up_signs_in_and_reads_progress', async () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);

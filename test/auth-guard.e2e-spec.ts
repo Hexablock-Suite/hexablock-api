@@ -14,6 +14,11 @@ const USERNAME = 'ada';
 const PASSWORD = 'correct horse battery';
 const PROTECTED_PATH = '/v1/auth/me';
 const FOREIGN_SECRET = 'another-secret-that-this-api-never-uses';
+// A sync body whose stars value names toString, so String() throws on it.
+const VALUE_WITH_NO_TEXT = {
+  gameId: 'hexa-fit',
+  results: [{ levelId: 'fit-01', stars: { toString: 1 }, moves: 1, elapsedMs: 1 }],
+};
 
 function unauthorizedBody(message: string) {
   return { statusCode: 401, error: 'Unauthorized', message, details: [], path: PROTECTED_PATH };
@@ -25,7 +30,7 @@ function unsignedToken(payload: object): string {
   return `${encode({ alg: 'none', typ: 'JWT' })}.${encode(payload)}.`;
 }
 
-describe('token guard (API-FR-01, API-FR-06)', () => {
+describe('session token check (API-FR-01, API-FR-06)', () => {
   let testApp: TestApp;
 
   beforeEach(async () => {
@@ -169,7 +174,7 @@ describe('token guard (API-FR-01, API-FR-06)', () => {
 
   // A valid token whose user has no stored row is a bad token (#137,
   // decision of 2026-11-17). AuthenticateTokenUseCase looks the user up, so
-  // every guarded route gets the same 401, and the sync stores nothing.
+  // every protected route gets the same 401, and the sync stores nothing.
   it('should_return_unauthorized_error_body_and_store_nothing_when_user_is_deleted_after_sign_in', async () => {
     const { token } = await signIn(server(), USERNAME);
     await testApp.database.db.delete(users);
@@ -212,11 +217,11 @@ describe('token guard (API-FR-01, API-FR-06)', () => {
     expect(await testApp.database.db.select().from(progress)).toHaveLength(0);
   });
 
-  // The user can go between the check of the guard and the write. The
-  // stand-in check lets the request pass the guard, so the foreign key of
+  // The user can go between the session check and the write. The stand-in
+  // exists() lets the request pass the session check, so the foreign key of
   // progress.user_id rejects the write. The repository names the failure,
   // and the answer is the 401 of a bad token, not a 500 (#137).
-  it('should_return_unauthorized_error_body_and_store_nothing_when_user_goes_after_the_guard', async () => {
+  it('should_return_unauthorized_error_body_and_store_nothing_when_user_goes_after_the_session_check', async () => {
     const stranger = new JwtService({ secret: TEST_JWT_SECRET }).sign({ sub: randomUUID() });
     vi.spyOn(DrizzleUserRepository.prototype, 'exists').mockResolvedValue(true);
 
@@ -240,6 +245,33 @@ describe('token guard (API-FR-01, API-FR-06)', () => {
 
     expect(response.status).toBe(401);
     expect(response.body).toEqual(unauthorizedBody('Invalid or expired token'));
+  });
+
+  // The mapper reads the input before the session check (#331). So it must
+  // throw on no value: a call with no token still gets the 401.
+  it('should_return_unauthorized_error_body_when_a_call_with_no_token_brings_a_value_with_no_text', async () => {
+    const response = await request(server()).post('/v1/progress').send(VALUE_WITH_NO_TEXT);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      ...unauthorizedBody('Missing bearer token'),
+      path: '/v1/progress',
+    });
+  });
+
+  it('should_return_bad_request_error_body_and_store_nothing_when_a_signed_in_sync_brings_a_value_with_no_text', async () => {
+    const { token } = await signIn(server(), USERNAME);
+
+    const response = await request(server())
+      .post('/v1/progress')
+      .set('Authorization', `Bearer ${token}`)
+      .send(VALUE_WITH_NO_TEXT);
+
+    expect(response.status).toBe(400);
+    expect(response.body.details).toEqual([
+      'stars must be a non-negative integer of at most 2147483647, got a value with no text.',
+    ]);
+    expect(await testApp.database.db.select().from(progress)).toHaveLength(0);
   });
 
   it('should_return_internal_error_body_when_token_check_throws', async () => {
