@@ -80,7 +80,7 @@
           update() reads the AuthenticatedRequest and puts its UserId in the request of
           UpdateLevels, which AuthorizationAspect checks (#180), the LevelsDto that list() returns
           and update() takes, whose LevelDto rows each carry the section for the validator of its
-          gameId, and the HttpErrorFilter for unexpected errors.
+          gameId, and the HttpErrorFilter that builds the body of every exception.
         </desc>
         <defs>
           <marker
@@ -865,7 +865,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           AuthDtoMapper (view 5) and the other DTO mappers translate between DTOs and entities. A
-          controller turns a failed Result into the error body of API-FR-06.
+          controller turns a failed Result into an exception with its status.
         </text>
         <text
           x="24"
@@ -874,7 +874,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          HttpErrorFilter handles only unexpected errors, with the same body shape.
+          HttpErrorFilter builds the error body of API-FR-06 for every exception, each HttpException
+          too.
         </text>
         <text
           x="24"

@@ -33,7 +33,7 @@ import { UNAUTHORIZED } from './unauthorized.response.js';
 
 // The leaderboards of one gameId (API-FR-03): both global boards, and the
 // board of one level. Each route calls its own input port (#218). Both
-// routes are behind JwtAuthGuard (S3-09, a proposal on #76).
+// routes are behind JwtAuthGuard (S3-09).
 // LeaderboardDtoMapper builds each request and each answer. A path value
 // that the mapper rejects becomes a 400, and a level that the definitions
 // do not hold becomes a 404 (#146). HttpErrorFilter answers both with

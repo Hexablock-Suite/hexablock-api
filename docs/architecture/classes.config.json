@@ -19,6 +19,21 @@
     "UseCaseAspect->UseCase": "Decorator"
   },
   "stereotypeFor": { "AppModule": "module" },
+  "stereotypes": {
+    "LevelsCompleted": "value object",
+    "RankedBoard": "value object",
+    "Rank": "value object",
+    "UsernameCharacters": "value object",
+    "Placement": "value object",
+    "FitStarThreshold": "value object",
+    "PieceId": "value object",
+    "FitPiece": "value object",
+    "BoardRadius": "value object",
+    "GoalCount": "value object",
+    "StackSource": "value object",
+    "Seed": "value object",
+    "TileColor": "value object"
+  },
   "staleMembers": [
     { "type": "JwtTokenIssuer", "member": "secret", "equivalent": ["JwtTokenIssuer.jwt"] },
     {

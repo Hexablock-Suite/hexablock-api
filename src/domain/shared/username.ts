@@ -3,9 +3,9 @@ import { err, ok, type Result } from './result.js';
 import type { ValueReceiver } from './value-receiver.js';
 import { CharacterCount } from './character-count.js';
 
-// 3 to 32 letters, digits, dots, hyphens or underscores. A proposal for
-// team review: API-FR-01 sets no length or character rule. The range
-// delivers its bounds to the OpenAPI limits and the messages of the border.
+// 3 to 32 letters, digits, dots, hyphens or underscores (API-FR-01). The
+// range delivers its bounds to the OpenAPI limits and the messages of the
+// border.
 // USERNAME_CHARACTERS delivers the allowed characters to the OpenAPI pattern.
 // The HTTP adapter builds the pattern from both, so this module exports no
 // string (#99, #149).
