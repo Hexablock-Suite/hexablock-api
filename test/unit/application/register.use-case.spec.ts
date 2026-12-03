@@ -62,6 +62,17 @@ describe('RegisterUseCase', () => {
     register.thenThePortsAndTheUserGotTheValuesOfTheRequest();
   });
 
+  // When two sign-ups race, the lookup of the loser misses the name. The
+  // store refuses the second account, and the use case answers username-taken.
+  it('should_fail_with_username_taken_and_add_no_account_when_the_lookup_misses_a_stored_name', async () => {
+    register.givenARegisteredUser('ada', 'correct horse').givenTheLookupMissesTheStoredNames();
+
+    await register.whenRegistering('ada', 'other password');
+
+    register.thenTheRegistrationFailsWithUsernameTaken();
+    register.thenTheStoredAccountsAre([{ user: 1, username: 'ada', password: 'correct horse' }]);
+  });
+
   // The lookup runs before the hash, so a taken username costs no hash work.
   it('should_not_hash_password_when_username_is_taken', async () => {
     register.givenARegisteredUser('ada', 'correct horse');

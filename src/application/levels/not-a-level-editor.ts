@@ -1,4 +1,4 @@
-import type { UserId } from '../../domain/user/user-id.js';
+import type { UserId } from '../../domain/shared/user-id.js';
 
 // The problem of an account outside the list of level editors (#145).
 // AuthorizationAspect gives it before UpdateLevels runs (#180). It carries a

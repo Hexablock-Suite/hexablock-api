@@ -41,8 +41,6 @@ export class LevelResultDto {
 // token, so the body has no userId.
 export class SyncProgressDto {
   // GameId.of() checks the same characters in the domain.
-  // test/unit/adapters/id-patterns-dto.spec.ts checks that both accept the
-  // same names (#214).
   @ApiProperty({
     example: 'hexa-lines',
     pattern: '^[a-z][a-z0-9-]*$',

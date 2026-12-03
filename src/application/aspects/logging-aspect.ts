@@ -1,5 +1,5 @@
 import type { Result } from '../../domain/shared/result.js';
-import { UserId } from '../../domain/user/user-id.js';
+import { UserId } from '../../domain/shared/user-id.js';
 import type { Logger, UseCaseLogEntry } from '../ports/logger.js';
 import type { Stopwatch } from '../ports/stopwatch.js';
 import { describeThrown } from '../thrown-value.js';
