@@ -352,31 +352,15 @@ pnpm openapi:export # rewrites openapi/openapi.json after an HTTP change
 ```
 
 `pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the tests of
-`test/unit/` and `test/domain/`, which start no database. One of them starts the built API:
-`test/unit/infrastructure/database-pool-shutdown.child.spec.ts` builds the app and runs
-`dist/main.js` in a child process. The command
+`test/unit/` and `test/domain/`, which start no database. The command
 skips the integration tests of `test/integration/`, the e2e tests and the gates of `test/gates/`.
 `pnpm test`, `pnpm verify` and the CI `verify` job still run every test, so run `pnpm verify`
 before you push. `pnpm test:unit` is not the fast command: it also runs the integration tests and
 the gates.
 
-The times below are from the Vitest JSON reporter and the wall clock of two runs of each command, one
-run at a time. They were measured on 2026-11-28, Node v26.13.1, with the 1-minute load before each run, before #255
-removed isolated tests, so the counts of the other rows are the counts of that run:
-
-| Command                                                | Tests              | Run 1              | Run 2              |
-| ------------------------------------------------------ | ------------------ | ------------------ | ------------------ |
-| `pnpm test:fast`                                       | 760                | 6.3 s (load 16.0)  | 5.6 s (load 16.1)  |
-| `pnpm test:unit`                                       | 1,149 + 16 skipped | 31.4 s (load 12.7) | 33.2 s (load 13.3) |
-| `pnpm exec vitest run --config ./vitest.config.e2e.ts` | 208                | 84.3 s (load 13.5) | 107.5 s (load 9.1) |
-
-The 16 skipped tests of `pnpm test:unit` were the two advisory-lock suites, which #301 removed.
-
-In 13 of the 14 e2e files, `beforeEach` starts a new Nest application on a new PGlite database for
-each test. Each such test takes at least 1.2 s, and a sign-in test of `test/auth-sign-in.e2e-spec.ts`,
-which starts one application for its file, takes about 40 ms. In `pnpm test:fast`,
-`test/unit/infrastructure/database-pool-shutdown.child.spec.ts` takes 4.8 s of the run alone, because it
-builds the app with `pnpm build` and starts `dist/main.js` in a child process.
+In most e2e files, `beforeEach` starts a new Nest application on a new PGlite database for each
+test. On 2026-11-28 each such test took at least 1.2 s, and a sign-in test of
+`test/auth-sign-in.e2e-spec.ts`, which starts one application for its file, took about 40 ms.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 

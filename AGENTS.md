@@ -6,7 +6,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 
 - `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, in that order.
 - `pnpm test`: unit, integration and gate tests, then e2e tests.
-- `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database. One of them, `test/unit/infrastructure/database-pool-shutdown.child.spec.ts`, starts the built API in a child process.
+- `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database.
 - `pnpm arch`: dependency-cruiser layer rules.
 - `pnpm contract:verify`: verify the client pact against the API at `BACKEND_URL`. `PACT_FILE` picks a local pact. The API must be the provider composition: `node --env-file=.env.example scripts/contract/start-provider.js` starts it with the state-change endpoint of the pact provider states (#151).
 - `pnpm db:generate`: write a migration into `drizzle/` from the schema. `pnpm db:migrate` applies them to `DATABASE_URL`.
