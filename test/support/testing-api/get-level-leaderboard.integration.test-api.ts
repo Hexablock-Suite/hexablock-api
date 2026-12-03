@@ -2,6 +2,7 @@ import { receiveLevelResultOf } from '../../../src/adapters/received.js';
 import { DrizzleLeaderboardReader } from '../../../src/adapters/persistence/drizzle-leaderboard-reader.js';
 import { DrizzleLevelRepository } from '../../../src/adapters/persistence/drizzle-level-repository.js';
 import type { PersistenceDatabase } from '../../../src/adapters/persistence/drizzle-user-repository.js';
+import { levels } from '../../../src/adapters/persistence/schema.js';
 import {
   GetLevelLeaderboardUseCase,
   type LevelBoardQuery,
@@ -12,7 +13,7 @@ import { GameId } from '../../../src/domain/shared/game-id.js';
 import { LevelId } from '../../../src/domain/shared/level-id.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { levelJson, levelValidators } from '../level-format.js';
-import { storeLevel } from '../level-repository.contract.js';
+import { brokenRow, storeLevel } from '../level-repository.contract.js';
 import type { Ranked } from '../object-mother/board-mother.js';
 import { BoardMother } from '../object-mother/board-mother.js';
 import { valueOf } from '../result.js';
@@ -36,9 +37,10 @@ export type StoredLevelRow = Ranked<{
 // DrizzleLeaderboardReader and the real DrizzleLevelRepository over a
 // database of the test (API-FR-03). The filters of the board run in the
 // reader, so a double of the reader cannot show them. The level store holds
-// fit-01 of hexa-fit. Each given step stores a progress through its
-// repository, and the when step runs execute(). Each when step starts from
-// empty tables. A then step fails when no when step ran.
+// fit-01 of hexa-fit. A given step stores a progress through its repository,
+// or writes a broken level row straight into the database. The when step
+// runs execute(). Each when step starts from empty tables. A then step fails
+// when no when step ran.
 export class GetLevelLeaderboardIntegrationTestApi {
   private readonly stored: StoredProgress;
   private readonly arrangements = new Arrangements();
@@ -55,6 +57,16 @@ export class GetLevelLeaderboardIntegrationTestApi {
   // gets the account player<n> first.
   givenTheProgress(player: number, gameId: string, played: PlayedGame): this {
     this.arrangements.add(() => this.stored.addProgress(player, gameId, played));
+    return this;
+  }
+
+  // Writes the levels row of a level of hexa-fit with a section that breaks
+  // its rule, with no check, as a manual change of the database can write it
+  // (#147). The repository refuses to save a broken level.
+  givenAStoredLevelRowWithABrokenSection(levelId: string): this {
+    this.arrangements.add(() =>
+      this.db.insert(levels).values(brokenRow(levelJson('hexa-fit', levelId))),
+    );
     return this;
   }
 
