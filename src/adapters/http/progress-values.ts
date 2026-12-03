@@ -137,13 +137,14 @@ function incomingProblemOf({
   return undefined;
 }
 
-// The text of a value that a client sent. Some values of a JSON body have no
-// text, such as an object that names toString or a list that is too deep.
-// The mapper reads the input before SessionAspect checks the session (#331),
-// so the text of a rule must never throw.
-function textOf(value: unknown): string {
+// The text of a value that a client sent, as write() gives it. Some values of
+// a JSON body have no text, such as an object that names toString or a list
+// that is too deep for String() or JSON.stringify(). The mapper reads the
+// input before SessionAspect checks the session (#331), so the text of a rule
+// must never throw.
+function textOf(value: unknown, write: (value: unknown) => string | undefined = String): string {
   try {
-    return String(value);
+    return String(write(value));
   } catch {
     return 'a value with no text';
   }
@@ -157,7 +158,7 @@ function ruleText(
 ): string {
   switch (problem) {
     case 'invalid-game-id':
-      return `gameId must be a lowercase slug of ${INCOMING_ID_BOUNDS.min} to ${INCOMING_ID_BOUNDS.max} characters, got ${JSON.stringify(value)}.`;
+      return `gameId must be a lowercase slug of ${INCOMING_ID_BOUNDS.min} to ${INCOMING_ID_BOUNDS.max} characters, got ${textOf(value, (json) => JSON.stringify(json))}.`;
     case 'invalid-level-id':
       return `levelId must be a non-blank string of ${INCOMING_ID_BOUNDS.min} to ${INCOMING_ID_BOUNDS.max} characters with no control character.`;
     case 'invalid-score':

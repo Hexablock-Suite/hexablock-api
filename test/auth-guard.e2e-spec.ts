@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { DrizzleUserRepository } from '../src/adapters/persistence/drizzle-user-repository.js';
-import { progress, users } from '../src/adapters/persistence/schema.js';
+import { levels, progress, users } from '../src/adapters/persistence/schema.js';
 import { JwtTokenIssuer } from '../src/adapters/jwt/jwt-token-issuer.js';
+import { SequenceUserIdGenerator } from './support/auth/fakes.js';
 import { signIn } from './support/http/sign-in.js';
 import { createTestApp, TEST_JWT_SECRET, type TestApp } from './support/http/test-app.js';
 import { testUserId } from './support/user-ids.js';
@@ -19,6 +20,11 @@ const VALUE_WITH_NO_TEXT = {
   gameId: 'hexa-fit',
   results: [{ levelId: 'fit-01', stars: { toString: 1 }, moves: 1, elapsedMs: 1 }],
 };
+// A level body whose gameId holds a list nested 20000 deep, about 40 kB. The
+// list is in an object with a numeric key, so JSON.stringify() overflows the
+// stack on it. The test sends the JSON text, because the HTTP client of the
+// test cannot write that value either.
+const DEEP_GAME_ID_LEVELS = `{"levels":[{"gameId":{"0":0,"a":${'['.repeat(20_000)}${']'.repeat(20_000)}}}]}`;
 
 function unauthorizedBody(message: string) {
   return { statusCode: 401, error: 'Unauthorized', message, details: [], path: PROTECTED_PATH };
@@ -272,6 +278,41 @@ describe('session token check (API-FR-01, API-FR-06)', () => {
       'stars must be a non-negative integer of at most 2147483647, got a value with no text.',
     ]);
     expect(await testApp.database.db.select().from(progress)).toHaveLength(0);
+  });
+
+  it('should_return_unauthorized_error_body_when_a_level_update_with_no_token_brings_a_game_id_too_deep_for_text', async () => {
+    const response = await request(server())
+      .put('/v1/levels')
+      .set('Content-Type', 'application/json')
+      .send(DEEP_GAME_ID_LEVELS);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      ...unauthorizedBody('Missing bearer token'),
+      path: '/v1/levels',
+    });
+  });
+
+  it('should_return_bad_request_error_body_and_store_nothing_when_a_level_editor_update_brings_a_game_id_too_deep_for_text', async () => {
+    // The first account of this app is the only level editor.
+    await testApp.close();
+    testApp = await createTestApp([], {
+      userIds: new SequenceUserIdGenerator(),
+      levelEditorIds: [testUserId(1)],
+    });
+    const { token } = await signIn(server(), USERNAME);
+
+    const response = await request(server())
+      .put('/v1/levels')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', 'application/json')
+      .send(DEEP_GAME_ID_LEVELS);
+
+    expect(response.status).toBe(400);
+    expect(response.body.details).toEqual([
+      'levels[0]: gameId must be a lowercase slug of 1 to 64 characters, got a value with no text.',
+    ]);
+    expect(await testApp.database.db.select().from(levels)).toHaveLength(0);
   });
 
   it('should_return_internal_error_body_when_token_check_throws', async () => {
