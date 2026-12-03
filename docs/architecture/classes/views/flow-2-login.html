@@ -73,14 +73,15 @@
           Cross-layer class diagram of the login use case. In layer 3, ScryptPasswordHasher
           implements PasswordHasher and JwtTokenIssuer implements TokenIssuer, and AuthController
           holds the Login input port and uses AuthDtoMapper, which builds the LoginRequest from the
-          body: a Username and a PasswordAttempt, which the request holds through a use arrow
-          attempt 1. DrizzleUserRepository implements UserRepository. In layer 2, LoginUseCase
-          implements Login, takes the LoginRequest and holds the UserRepository, PasswordHasher and
-          TokenIssuer ports. In layer 1, the use case asks the PasswordAttempt if it is longer than
-          any password, and it asks the User aggregate root that the repository returns to check the
-          attempt. User.passwordMatches() asks the PasswordVerifier interface of the domain, which
-          the PasswordHasher port extends. A dashed frame labelled Aggregate marks the boundary of
-          User; view 3 of Part 1 draws its members.
+          body: a UsernameAttempt and a PasswordAttempt, which the request holds through the use
+          arrows username 1 and attempt 1. DrizzleUserRepository implements UserRepository. In layer
+          2, LoginUseCase implements Login, takes the LoginRequest and holds the UserRepository,
+          PasswordHasher and TokenIssuer ports. In layer 1, the use case asks the UsernameAttempt
+          for its Username, it asks the PasswordAttempt if it is longer than any password, and it
+          asks the User aggregate root that the repository returns to check the attempt.
+          User.passwordMatches() asks the PasswordVerifier interface of the domain, which the
+          PasswordHasher port extends. A dashed frame labelled Aggregate marks the boundary of User;
+          view 3 of Part 1 draws its members.
         </desc>
         <defs>
           <marker
@@ -303,7 +304,47 @@
           stroke="#5b6873"
           marker-end="url(#flow2login-open)"
         />
+        <!-- LoginRequest holds username: UsernameAttempt: use with role and multiplicity (decision 13) -->
+        <path
+          d="M1068 720 L1210 720 L1210 1260 L1160 1260"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flow2login-open)"
+        />
+        <!-- LoginUseCase asks the UsernameAttempt of the request for its Username: use (#332) -->
+        <path
+          d="M636 808 L636 1024 L856 1024 L856 1260 L920 1260"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flow2login-open)"
+        />
         <!-- Arrow labels and multiplicities -->
+        <rect x="1148" y="934" width="58" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="1177"
+          y="943"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          username 1
+        </text>
+        <rect x="820" y="1214" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="836"
+          y="1223"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          asks
+        </text>
         <rect x="764" y="282" width="32" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="780"
@@ -388,9 +429,9 @@
         >
           users 1
         </text>
-        <rect x="606" y="1022" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="604" y="1022" width="28" height="12" rx="2" fill="#f9f4dc" />
         <text
-          x="622"
+          x="618"
           y="1031"
           fill="#7d8a94"
           font-size="8"
@@ -750,7 +791,7 @@
           + toLoginRequest(body: unknown):
         </text>
         <text x="858" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;LoginRequest, SignInProblem&gt;
+          Result&lt;LoginRequest, string[]&gt;
         </text>
         <text x="836" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toTokenDto(token: SessionToken): TokenDto
@@ -940,7 +981,7 @@
         </text>
         <line x1="900" y1="700" x2="1068" y2="700" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="916" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + username: Username
+          + username: UsernameAttempt
         </text>
         <text x="916" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + attempt: PasswordAttempt
@@ -1334,6 +1375,110 @@
         >
           ValueReceiver&lt;string&gt;): void
         </text>
+        <!-- Class: UsernameAttempt («value object», #332) -->
+        <rect
+          x="920"
+          y="1180"
+          width="240"
+          height="160"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="1040"
+          y="1198"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="1040"
+          y="1216"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          UsernameAttempt
+        </text>
+        <line
+          x1="920"
+          y1="1228"
+          x2="1160"
+          y2="1228"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
+        <text
+          x="936"
+          y="1244"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - typed: string
+        </text>
+        <line
+          x1="920"
+          y1="1252"
+          x2="1160"
+          y2="1252"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
+        <text
+          x="936"
+          y="1268"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + of(typed: string): UsernameAttempt
+        </text>
+        <text
+          x="936"
+          y="1284"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + toUsername():
+        </text>
+        <text
+          x="958"
+          y="1300"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Result&lt;Username, UsernameProblem&gt;
+        </text>
+        <text
+          x="936"
+          y="1316"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo(receiver:
+        </text>
+        <text
+          x="958"
+          y="1332"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          ValueReceiver&lt;string&gt;): void
+        </text>
         <!-- Footnote -->
         <text
           x="24"
@@ -1352,8 +1497,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AuthController asks AuthDtoMapper for a LoginRequest: a Username and a PasswordAttempt
-          that the mapper builds from the body (#105).
+          AuthController asks AuthDtoMapper for a LoginRequest: a UsernameAttempt and a
+          PasswordAttempt that the mapper builds from the body (#105).
         </text>
         <text
           x="24"
@@ -1362,8 +1507,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A username that breaks its rule stops in the mapper with the 401 of a wrong password,
-          before any hash work: no stored user has such a name.
+          AuthController calls the Login input port. LoginUseCase asks the username attempt for the
+          Username with toUsername().
         </text>
         <text
           x="24"
@@ -1372,8 +1517,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AuthController calls the Login input port. LoginUseCase asks the attempt
-          isLongerThanAnyPassword() before any port call.
+          A name that breaks its rule, or a password attempt that isLongerThanAnyPassword(), gets
+          the 401 of a wrong password before any port call (#332).
         </text>
         <text
           x="24"
@@ -1453,8 +1598,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Login binds UseCase&lt;LoginRequest, Result&lt;SessionToken, LoginProblem&gt;&gt;
-          (decision 7), and LoginProblem is { kind: 'invalid-credentials' } for an unknown username
-          and a wrong password (#104).
+          (decision 7), and LoginProblem is { kind: 'invalid-credentials' } for a broken or unknown
+          username and a wrong password (#104, #332).
         </text>
         <text
           x="24"

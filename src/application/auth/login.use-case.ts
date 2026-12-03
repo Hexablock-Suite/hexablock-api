@@ -10,11 +10,10 @@ import type { UseCase } from '../use-case.js';
 import type { LoginRequest } from './credentials.js';
 import type { SessionToken } from './session-token.js';
 
-// One problem for an unknown username and for a wrong password, so the
-// answer does not tell which usernames exist. It carries a kind. AppModule
-// wraps this use case in LoggingAspect, so the aspect logs that kind and no
-// typed text (#170). AuthDtoMapper gives the same problem for a username that
-// breaks its rule (#105).
+// One problem for a username that breaks its rule, an unknown username and a
+// wrong password, so the answer does not tell which usernames exist. It
+// carries a kind. AppModule wraps this use case in LoggingAspect, so the
+// aspect logs that kind and no typed text (#170, #332).
 export type LoginProblem = { readonly kind: 'invalid-credentials' };
 
 // Input port of sign-in (API-FR-01). It binds UseCase, so one aspect can
@@ -38,8 +37,8 @@ function dummyPassword(): Password {
 }
 
 // Asks the user to check the password and issues a SessionToken. It reads
-// no field and no part of the user. It receives the Username and the
-// PasswordAttempt built, and builds no domain value from the request.
+// no field and no part of the user. It receives the UsernameAttempt and the
+// PasswordAttempt built, and it takes no primitive from the request.
 export class LoginUseCase implements Login {
   // The constructor starts the dummy hash, so no sign-in pays for it. A
   // failed hash does not throw here. Each unknown username gets the failure.
@@ -56,14 +55,18 @@ export class LoginUseCase implements Login {
   }
 
   async execute(request: LoginRequest): Promise<Result<SessionToken, LoginProblem>> {
-    const { username, attempt } = request;
-    // No stored password is longer than the maximum. This check runs before
-    // any port call. It bounds the hash work of one request and gives the
-    // same failure as a wrong password.
-    if (attempt.isLongerThanAnyPassword()) {
+    const { attempt } = request;
+    const username = request.username.toUsername();
+    // No stored user has a name that breaks the rule, and no stored password
+    // is longer than the maximum. Both checks run before any port call, so
+    // such a sign-in costs no lookup and no hash work. The check of the
+    // password bounds the hash work of one request. Each one gives the same
+    // failure as a wrong password. The answer time of a broken name tells
+    // nothing about the stored names (#105, #332).
+    if (!username.ok || attempt.isLongerThanAnyPassword()) {
       return err({ kind: 'invalid-credentials' });
     }
-    const user = await this.users.findByUsername(username);
+    const user = await this.users.findByUsername(username.value);
     // The check runs before the test of the user, so an unknown username costs it too.
     const matches = await this.passwordMatches(user, attempt);
     if (user === null || !matches) {

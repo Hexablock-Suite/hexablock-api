@@ -593,6 +593,20 @@ describe('LoggingAspect', () => {
     login.thenNoLogEntryHolds('typed-secret-07');
   });
 
+  // A sign-in with a username that breaks its rule reaches Login, so it leaves
+  // the one entry of its call (API-FR-01, #332).
+  it('should_log_the_invalid_credentials_failure_when_the_username_breaks_its_rule', async () => {
+    const login = new LoginTestApi().givenARegisteredUser('ada', 'correct horse');
+
+    await login.whenSigningInThroughTheLoggingAspect('typed secret 07', 'correct horse');
+
+    login.thenTheSignInFailsWithInvalidCredentials();
+    login.thenTheLogEntriesAre([
+      { useCase: 'Login', outcome: 'failure', kind: 'invalid-credentials', elapsedMs: 0 },
+    ]);
+    login.thenNoLogEntryHolds('typed secret 07');
+  });
+
   it('should_log_invalid_token_kind_and_no_token_when_aspect_wraps_authenticate_token_and_the_token_is_forged', async () => {
     const authenticate = new AuthenticateTokenTestApi();
 

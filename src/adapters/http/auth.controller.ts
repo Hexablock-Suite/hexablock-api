@@ -26,14 +26,14 @@ import {
   AUTHENTICATE_TOKEN,
   type AuthenticateToken,
 } from '../../application/auth/authenticate-token.use-case.js';
-import { LOGIN, type Login } from '../../application/auth/login.use-case.js';
+import { LOGIN, type Login, type LoginProblem } from '../../application/auth/login.use-case.js';
 import {
   REGISTER_USER,
   type RegisterProblem,
   type RegisterUser,
 } from '../../application/auth/register.use-case.js';
 import type { SessionToken } from '../../application/auth/session-token.js';
-import { AuthDtoMapper, type SignInProblem } from './auth-dto.mapper.js';
+import { AuthDtoMapper } from './auth-dto.mapper.js';
 import { BearerToken } from './bearer-token.js';
 import { CredentialsDto } from './credentials.dto.js';
 import { CurrentUserDto } from './current-user.dto.js';
@@ -115,7 +115,7 @@ export class AuthController {
   async signIn(@Body() body: LoginDto): Promise<TokenDto> {
     const request = AuthDtoMapper.toLoginRequest(body);
     if (!request.ok) {
-      throw signInErrorOf(request.error);
+      throw new BadRequestException(request.error);
     }
     const result = await this.login.execute(request.value);
     if (!result.ok) {
@@ -140,8 +140,8 @@ export class AuthController {
   }
 }
 
-// A value that breaks its rule stops in AuthDtoMapper, before any use case.
-// So the one expected failure of sign-up is a taken name.
+// A sign-up value that breaks its rule stops in AuthDtoMapper, before any use
+// case. So the one expected failure of sign-up is a taken name.
 function signUpErrorOf(problem: RegisterProblem): Error {
   switch (problem.kind) {
     case 'username-taken':
@@ -149,14 +149,11 @@ function signUpErrorOf(problem: RegisterProblem): Error {
   }
 }
 
-// Sign-in has one way to fail for bad credentials. The mapper gives it for
-// a username that breaks its rule, and LoginUseCase gives it for an unknown
-// username, a wrong password and a text longer than any password. Each one
-// gets the same 401.
-function signInErrorOf(problem: SignInProblem): Error {
+// Sign-in has one way to fail for bad credentials. LoginUseCase gives it for
+// a username that breaks its rule, an unknown username, a wrong password and
+// a text longer than any password. Each one gets the same 401.
+function signInErrorOf(problem: LoginProblem): Error {
   switch (problem.kind) {
-    case 'invalid-body':
-      return new BadRequestException(problem.problems);
     case 'invalid-credentials':
       return new UnauthorizedException('Invalid username or password');
   }

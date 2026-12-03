@@ -1,9 +1,9 @@
 import type { LoginRequest, RegisterUserRequest } from '../../application/auth/credentials.js';
-import type { LoginProblem } from '../../application/auth/login.use-case.js';
 import type { SessionToken } from '../../application/auth/session-token.js';
 import { err, ok, type Result } from '../../domain/shared/result.js';
 import { Password, PASSWORD_LENGTH, type PasswordProblem } from '../../domain/user/password.js';
 import { PasswordAttempt } from '../../domain/user/password-attempt.js';
+import { UsernameAttempt } from '../../domain/user/username-attempt.js';
 import type { UserId } from '../../domain/shared/user-id.js';
 import { USERNAME_LENGTH, Username, type UsernameProblem } from '../../domain/shared/username.js';
 import { receiveBoundValuesOf, receiveValueOf } from '../received.js';
@@ -28,13 +28,6 @@ interface TypedCredentials {
   readonly password: string;
 }
 
-// Why a sign-in body gives no LoginRequest. A body of the wrong shape gets
-// a 400 with its problems. A username that breaks its rule gets the problem
-// of a wrong password: no stored user has such a name.
-export type SignInProblem =
-  | { readonly kind: 'invalid-body'; readonly problems: string[] }
-  | LoginProblem;
-
 // Translates between the auth DTOs and the account use cases (decision 12).
 // AuthController holds no translation code: no shape check and no rule
 // message. The mapper builds the domain values of each request, so a use
@@ -58,22 +51,16 @@ export const AuthDtoMapper = {
     return ok({ username: username.value, password: password.value });
   },
 
-  // A PasswordAttempt has no length rule, so the mapper builds it from any
-  // text. LoginUseCase asks isLongerThanAnyPassword() before any hash work.
-  // A username that breaks its rule stops here and costs no hash work. No
-  // stored user has such a name, so the answer time tells nothing about
-  // the stored names (#105).
-  toLoginRequest(body: unknown): Result<LoginRequest, SignInProblem> {
+  // An attempt has no rule, so the mapper builds both from any text. The
+  // mapper checks only the JSON types. LoginUseCase answers for a username
+  // that breaks its rule and for a password that is too long (#332).
+  toLoginRequest(body: unknown): Result<LoginRequest, string[]> {
     const credentials = credentialsFrom(body);
     if (!credentials.ok) {
-      return err({ kind: 'invalid-body', problems: credentials.error });
-    }
-    const username = Username.create(credentials.value.username);
-    if (!username.ok) {
-      return err({ kind: 'invalid-credentials' });
+      return credentials;
     }
     return ok({
-      username: username.value,
+      username: UsernameAttempt.of(credentials.value.username),
       attempt: PasswordAttempt.of(credentials.value.password),
     });
   },
