@@ -11,7 +11,7 @@ import { BoardMother } from './object-mother/board-mother.js';
 import { ProgressMother } from './object-mother/progress-mother.js';
 import { UserMother } from './object-mother/user-mother.js';
 import { progressOf } from './played-progress.js';
-import { storeProgress } from './progress-repository.contract.js';
+import { progressPartsOf } from './recording-receiver.js';
 import { valueOf } from './result.js';
 import { testUserId } from './user-ids.js';
 
@@ -75,6 +75,7 @@ export class StoredProgress {
       },
       ProgressMother.START,
     );
-    valueOf(await storeProgress(new DrizzleProgressRepository(this.db), stored));
+    const repository = new DrizzleProgressRepository(this.db);
+    valueOf(await repository.update(progressPartsOf(stored).key, () => stored));
   }
 }
