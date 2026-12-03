@@ -13,7 +13,7 @@ import type {
 } from '../../../src/application/levels/listed-levels.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { type LevelJson, levelValidators } from '../level-format.js';
-import { storeLevel } from '../level-repository.contract.js';
+import { storeLevel } from '../level-store.js';
 import { Arrangements } from './arrangements.js';
 import { WhenOutcome } from './when-outcome.js';
 

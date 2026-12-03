@@ -3,7 +3,7 @@ import {
   type LevelRepository,
 } from '../../../src/application/ports/level-repository.js';
 import type { LevelJson } from '../level-format.js';
-import { storeLevel } from '../level-repository.contract.js';
+import { storeLevel } from '../level-store.js';
 import type { TestApp } from './test-app.js';
 
 // Stores each level through the LevelRepository of the test app. The board

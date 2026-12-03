@@ -16,7 +16,7 @@ import type { Mock } from 'vitest';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { InMemoryLevelRepository } from '../in-memory-level-repository.js';
 import { type LevelJson, levelValidators } from '../level-format.js';
-import { brokenRow, storeLevel } from '../level-repository.contract.js';
+import { brokenRow, storeLevel } from '../level-store.js';
 import { Arrangements } from './arrangements.js';
 import { RecordingLogger, failingLogger } from './recording-logger.js';
 import { WhenOutcome } from './when-outcome.js';

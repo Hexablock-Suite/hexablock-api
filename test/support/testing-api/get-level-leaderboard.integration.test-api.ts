@@ -13,7 +13,7 @@ import { GameId } from '../../../src/domain/shared/game-id.js';
 import { LevelId } from '../../../src/domain/shared/level-id.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { levelJson, levelValidators } from '../level-format.js';
-import { brokenRow, storeLevel } from '../level-repository.contract.js';
+import { brokenRow, storeLevel } from '../level-store.js';
 import type { Ranked } from '../object-mother/board-mother.js';
 import { BoardMother } from '../object-mother/board-mother.js';
 import { valueOf } from '../result.js';

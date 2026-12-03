@@ -18,7 +18,7 @@ import type { Mock } from 'vitest';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { InMemoryLevelRepository } from '../in-memory-level-repository.js';
 import { levelJson, levelValidators } from '../level-format.js';
-import { storeLevel } from '../level-repository.contract.js';
+import { storeLevel } from '../level-store.js';
 import { BoardMother, type LevelRow, type Ranked } from '../object-mother/board-mother.js';
 import { valueOf } from '../result.js';
 import { testUserId } from '../user-ids.js';

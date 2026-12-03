@@ -17,7 +17,7 @@ import type { LevelEditors } from '../../../src/domain/user/level-editors.js';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { InMemoryLevelRepository } from '../in-memory-level-repository.js';
 import { type LevelJson, levelValidators } from '../level-format.js';
-import { brokenRow, listedJson, storeLevel } from '../level-repository.contract.js';
+import { brokenRow, listedJson, storeLevel } from '../level-store.js';
 import { incomingLevel } from '../level-update.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
