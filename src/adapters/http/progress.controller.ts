@@ -9,9 +9,7 @@ import {
   NotFoundException,
   Param,
   Post,
-  Req,
   UnauthorizedException,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -21,34 +19,35 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import {
-  GET_PROGRESS,
-  type GetProgress,
-} from '../../application/progress/get-progress.use-case.js';
+import type {
+  ProtectedGetProgress,
+  ProtectedSyncProgress,
+} from '../../application/aspects/protected-ports.js';
+import type { SessionToken } from '../../application/auth/session-token.js';
+import { GET_PROGRESS } from '../../application/progress/get-progress.use-case.js';
 import type { ProgressProblem } from '../../application/progress/progress-problem.js';
-import {
-  SYNC_PROGRESS,
-  type SyncProgress,
-} from '../../application/progress/sync-progress.use-case.js';
+import { SYNC_PROGRESS } from '../../application/progress/sync-progress.use-case.js';
+import { BearerToken } from './bearer-token.js';
 import { ErrorDto } from './error.dto.js';
-import { type AuthenticatedRequest, JwtAuthGuard } from './jwt-auth.guard.js';
 import { ProgressDtoMapper } from './progress-dto.mapper.js';
 import { ProgressDto, SyncProgressDto } from './progress.dto.js';
+import { httpErrorOfSessionFailure, isSessionFailure } from './session-failure.js';
 import { UNAUTHORIZED } from './unauthorized.response.js';
 
 // Progress sync and read, one entry per user and gameId (API-FR-02). Both
-// routes are behind JwtAuthGuard, and the userId comes from the token.
-// ProgressDtoMapper builds the request of each use case. A request that the
-// mapper rejects and a failed Result become an HttpException, and
+// routes call a protected port: the controller reads the bearer token, and
+// ProgressDtoMapper reads the input. SessionAspect behind the port checks the
+// session before it looks at the input, and it takes the user from the
+// session (SES-06, PRG-04). The controller calls the port also with an input
+// that the mapper refused. A failed Result becomes an HttpException, and
 // HttpErrorFilter answers it with ErrorDto (API-FR-06).
 @ApiTags('progress')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('progress')
 export class ProgressController {
   constructor(
-    @Inject(SYNC_PROGRESS) private readonly syncProgress: SyncProgress,
-    @Inject(GET_PROGRESS) private readonly getProgress: GetProgress,
+    @Inject(SYNC_PROGRESS) private readonly syncProgress: ProtectedSyncProgress,
+    @Inject(GET_PROGRESS) private readonly getProgress: ProtectedGetProgress,
   ) {}
 
   @Post()
@@ -62,15 +61,16 @@ export class ProgressController {
   @ApiUnauthorizedResponse(UNAUTHORIZED)
   async sync(
     @Body() body: SyncProgressDto,
-    @Req() request: AuthenticatedRequest,
+    @BearerToken() token: SessionToken | undefined,
   ): Promise<ProgressDto> {
-    const syncRequest = ProgressDtoMapper.toRequest(body, request.userId);
-    if (!syncRequest.ok) {
-      throw new BadRequestException(syncRequest.error);
-    }
-    const result = await this.syncProgress.execute(syncRequest.value);
+    const input = ProgressDtoMapper.toRequest(body);
+    const result = await this.syncProgress.execute({ token, input });
     if (!result.ok) {
-      throw httpErrorOf(result.error, body.gameId);
+      // A request with no body has a refused input, so only a failure of the
+      // operation reads the gameId of the body.
+      throw isSessionFailure(result.error)
+        ? httpErrorOfSessionFailure(result.error)
+        : httpErrorOf(result.error, body.gameId);
     }
     return ProgressDtoMapper.toDto(result.value);
   }
@@ -82,25 +82,24 @@ export class ProgressController {
   @ApiNotFoundResponse({ type: ErrorDto, description: 'The user has no progress for the gameId.' })
   async read(
     @Param('gameId') gameId: string,
-    @Req() request: AuthenticatedRequest,
+    @BearerToken() token: SessionToken | undefined,
   ): Promise<ProgressDto> {
-    const getRequest = ProgressDtoMapper.toGetRequest(gameId, request.userId);
-    if (!getRequest.ok) {
-      throw new BadRequestException(getRequest.error);
-    }
-    const result = await this.getProgress.execute(getRequest.value);
+    const input = ProgressDtoMapper.toGetRequest(gameId);
+    const result = await this.getProgress.execute({ token, input });
     if (!result.ok) {
-      throw httpErrorOf(result.error, gameId);
+      throw isSessionFailure(result.error)
+        ? httpErrorOfSessionFailure(result.error)
+        : httpErrorOf(result.error, gameId);
     }
     return ProgressDtoMapper.toDto(result.value);
   }
 }
 
-// A value that breaks its rule stops in ProgressDtoMapper, before any use
-// case. The use cases fail on a missing progress, on a user that went after
-// the guard, or on a result that its level does not admit (#135).
-// ProgressDtoMapper writes the text of each failure, and this function picks
-// the status (#215). The gone user gets the 401 of a bad token (#137). A 404
+// The failures of the progress use cases, after the session check: a missing
+// progress, a user that went after the session check, or a result that its
+// level does not admit (#135). ProgressDtoMapper writes the text of each
+// failure, and this function picks the status (#215). The gone user gets the
+// 401 of a bad token (#137). A 404
 // and a 401 carry their one line as the message. A result of the wrong
 // level breaks the body, not the route, so it answers 400 with one detail,
 // as a broken value does.

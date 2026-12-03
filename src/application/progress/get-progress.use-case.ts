@@ -7,8 +7,9 @@ import type { UseCase } from '../use-case.js';
 import type { ProgressRepository } from '../ports/progress-repository.js';
 import type { ProgressProblem } from './progress-problem.js';
 
-// The input of GetProgress. The userId comes from the bearer token. The
-// mapper of the border builds the GameId.
+// The request of GetProgress. The userId comes from the session:
+// SessionAspect puts it in the request (#331). The mapper of the border builds
+// the GameId.
 export interface GetProgressRequest {
   readonly userId: UserId;
   readonly gameId: GameId;

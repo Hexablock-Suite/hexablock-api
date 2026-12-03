@@ -73,9 +73,9 @@
           Class diagram of layer 2 showing RegisterUseCase, which uses the UserRepository and
           PasswordHasher ports, LoginUseCase, which also uses the TokenIssuer port, and
           AuthenticateTokenUseCase, which verifies a token through TokenIssuer and checks its user
-          through UserRepository for the JWT guard. PasswordHasher extends PasswordVerifier, an
-          interface of layer 1. RegisterUserRequest and LoginRequest carry the domain values that
-          AuthDtoMapper builds.
+          through UserRepository, for SessionAspect and AuthController (#331). PasswordHasher
+          extends PasswordVerifier, an interface of layer 1. RegisterUserRequest and LoginRequest
+          carry the domain values that AuthDtoMapper builds.
         </desc>
         <defs>
           <marker
@@ -773,8 +773,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          JwtAuthGuard calls the AuthenticateToken input port and never TokenIssuer (decision 14, an
-          assumption for team review). A null from verify() becomes a failed Result;
+          SessionAspect and AuthController call the AuthenticateToken input port and never
+          TokenIssuer (decision 14, #331). A null from verify() becomes a failed Result;
         </text>
         <text
           x="24"
@@ -783,8 +783,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          a token whose user exists() does not find gets the same failure (#137). The guard turns it
-          into a 401. Part 3, view 4, implements the two driver ports.
+          a token whose user exists() does not find gets the same failure (#137). The border turns
+          it into a 401. Part 3, view 4, implements the two driver ports.
         </text>
         <text
           x="24"

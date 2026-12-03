@@ -186,6 +186,10 @@
           "change": "route its requests through the decorators of the new framework"
         },
         {
+          "file": "src/adapters/http/bearer-token.ts",
+          "change": "read the request header with a parameter decorator of the new framework"
+        },
+        {
           "file": "src/adapters/http/credentials.dto.ts",
           "change": "describe the OpenAPI schema without @nestjs/swagger"
         },
@@ -208,10 +212,6 @@
         {
           "file": "src/adapters/http/http-error.filter.ts",
           "change": "map each error to its answer as an error handler of the new framework"
-        },
-        {
-          "file": "src/adapters/http/jwt-auth.guard.ts",
-          "change": "check the request as a guard of the new framework"
         },
         {
           "file": "src/adapters/http/leaderboard.controller.ts",
@@ -240,6 +240,10 @@
         {
           "file": "src/adapters/http/progress.dto.ts",
           "change": "describe the OpenAPI schema without @nestjs/swagger"
+        },
+        {
+          "file": "src/adapters/http/session-failure.ts",
+          "change": "build the HTTP errors of the new framework"
         },
         {
           "file": "src/adapters/http/token.dto.ts",

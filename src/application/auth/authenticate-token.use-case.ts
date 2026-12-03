@@ -11,7 +11,8 @@ import type { SessionToken } from './session-token.js';
 // so the aspect logs that kind and no token (#170).
 export type TokenProblem = { readonly kind: 'invalid-token' };
 
-// Input port of the token check (API-FR-01). JwtAuthGuard calls it and never
+// Input port of the token check (API-FR-01). SessionAspect calls it for each
+// protected operation, and AuthController calls it for GET /auth/me. Neither
 // calls TokenIssuer (decision 14 of docs/architecture/classes.md). It binds
 // UseCase, so one aspect can wrap it (decision 7).
 export type AuthenticateToken = UseCase<SessionToken, Result<UserId, TokenProblem>>;
@@ -20,8 +21,8 @@ export const AUTHENTICATE_TOKEN = Symbol('AuthenticateToken');
 
 // Reads the UserId of a SessionToken through the TokenIssuer port. Then it
 // asks the UserRepository port if that user is still stored. A token of a
-// deleted user is a bad token: every guarded route answers 401 (#137,
-// decision of 2026-11-17). The check costs one query per guarded request.
+// deleted user is a bad token: every protected route answers 401 (#137,
+// decision of 2026-11-17). The check costs one query per protected request.
 export class AuthenticateTokenUseCase implements AuthenticateToken {
   constructor(
     private readonly tokens: TokenIssuer,

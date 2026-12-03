@@ -189,7 +189,7 @@
         />
         <!-- AuthController holds Login: use -->
         <path
-          d="M470 396 L470 500"
+          d="M470 412 L470 500"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -635,7 +635,7 @@
           x="420"
           y="240"
           width="340"
-          height="156"
+          height="172"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -681,15 +681,18 @@
         <text x="436" y="332" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - login: Login
         </text>
-        <line x1="420" y1="340" x2="760" y2="340" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="436" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - authenticate: AuthenticateToken
+        </text>
+        <line x1="420" y1="356" x2="760" y2="356" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="436" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="436" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
         </text>
-        <text x="436" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + me(request: AuthenticatedRequest): CurrentUserDto
+        <text x="436" y="404" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + me(token?: SessionToken): CurrentUserDto
         </text>
 
         <!-- Class: AuthDtoMapper («mapper», #105) -->
@@ -1339,8 +1342,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          One sign-in request crosses the layers from the top down. The sign-in route has no
-          JwtAuthGuard, because the player has no token yet (API-FR-01).
+          One sign-in request crosses the layers from the top down. The sign-in route needs no
+          session, because the player has no token yet (API-FR-01).
         </text>
         <text
           x="24"
@@ -1419,8 +1422,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          attribute serves RegisterUseCase, which flows.md names in «Other use cases». A wrong
-          password gives the failed Result of LoginProblem.
+          attribute serves RegisterUseCase, and authenticate serves GET /v1/auth/me («Other use
+          cases» in flows.md). A wrong password gives a failed Result.
         </text>
         <text
           x="24"

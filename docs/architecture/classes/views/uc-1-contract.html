@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 2 · View 1 of 4</p>
       <h1>The use case contract and the aspects that wrap it</h1>
       <svg
-        viewBox="0 0 1040 1084"
+        viewBox="0 0 1040 1116"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uc1contract-title uc1contract-desc"
@@ -73,17 +73,19 @@
           Class diagram of layer 2 showing the generic UseCase interface, the contract that every
           input port binds, the SyncProgress input port that binds it, the use case that implements
           it, and the UseCaseAspect decorator with LoggingAspect and AuthorizationAspect, which view
-          3 details (#180). Each aspect box carries the stereotype «aspect», the dashed reference
-          box of AuthorizationAspect too, and UseCaseAspect carries «abstract» «aspect» (#182).
-          UseCaseAspect joins the UseCase that it wraps with a hollow diamond on its own side,
-          labelled decorate and 1 (class of 2026-11-23). Since Q12 the aspects live in layer 2, and
-          LoggingAspect writes to the Logger port and reads the Stopwatch port before and after each
-          call, so the one entry of the call carries its duration (#181); an optional function gives
-          it extra entries from a success, such as the broken level rows of GetLevels (#219). Its
-          TError type parameter extends { readonly kind: string }, and every problem type of an
-          input port has a kind. A footnote names LevelsController, LeaderboardController,
-          LevelDtoMapper and LeaderboardDtoMapper of layer 3, which call and translate the level and
-          leaderboard input ports.
+          3 details (#180). SessionAspect, which carries «aspect», realizes UseCase over a
+          SessionRequest and joins the UseCase that it wraps with its own hollow diamond; it holds
+          AuthenticateToken and a RequestBuilder (#331). Each aspect box carries the stereotype
+          «aspect», the dashed reference box of AuthorizationAspect too, and UseCaseAspect carries
+          «abstract» «aspect» (#182). UseCaseAspect joins the UseCase that it wraps with a hollow
+          diamond on its own side, labelled decorate and 1 (class of 2026-11-23). Since Q12 the
+          aspects live in layer 2, and LoggingAspect writes to the Logger port and reads the
+          Stopwatch port before and after each call, so the one entry of the call carries its
+          duration (#181); an optional function gives it extra entries from a success, such as the
+          broken level rows of GetLevels (#219). Its TError type parameter extends { readonly kind:
+          string }, and every problem type of an input port has a kind. A footnote names
+          LevelsController, LeaderboardController, LevelDtoMapper and LeaderboardDtoMapper of layer
+          3, which call and translate the level and leaderboard input ports.
         </desc>
         <defs>
           <marker
@@ -152,8 +154,8 @@
         <rect
           x="48"
           y="56"
-          width="816"
-          height="360"
+          width="964"
+          height="432"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -246,6 +248,33 @@
           stroke-width="1"
           marker-end="url(#uc1contract-open)"
         />
+        <!-- SessionAspect implements UseCase over a SessionRequest: realization (#331) -->
+        <path
+          d="M848 456 L848 516 Q848 524 840 524 L816 524"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#uc1contract-triangle)"
+        />
+        <!-- SessionAspect decorates the UseCase that it wraps: hollow diamond on the side of the decorator -->
+        <path
+          d="M928 456 L928 556 Q928 564 920 564 L816 564"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-start="url(#uc1contract-diamond-hollow)"
+        />
+        <text
+          x="934"
+          y="488"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          decorate 1
+        </text>
         <!-- Arrow labels and multiplicities -->
         <rect x="342" y="464" width="72" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -685,6 +714,93 @@
         <text x="312" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + readMs(): number
         </text>
+        <!-- Class: SessionAspect («aspect»; no role label, #331) -->
+        <rect
+          x="712"
+          y="312"
+          width="296"
+          height="144"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="860"
+          y="330"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «aspect»
+        </text>
+        <text
+          x="860"
+          y="348"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SessionAspect
+        </text>
+        <line x1="712" y1="360" x2="1008" y2="360" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="724"
+          y="376"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          textLength="272"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          - inner: UseCase&lt;TRequest, Result&lt;TValue, TError&gt;&gt;
+        </text>
+        <text x="724" y="390" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - authenticate: AuthenticateToken
+        </text>
+        <text x="724" y="404" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - requestOf: RequestBuilder&lt;TInput, TRequest&gt;
+        </text>
+        <line x1="712" y1="414" x2="1008" y2="414" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="724" y="430" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + execute(request: SessionRequest&lt;TInput&gt;):
+        </text>
+        <text
+          x="746"
+          y="446"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          textLength="256"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          Promise&lt;Result&lt;TValue, TError | SessionFailure&gt;&gt;
+        </text>
+        <rect
+          x="808"
+          y="302"
+          width="200"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="908"
+          y="314"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          TInput, TRequest, TValue, TError
+        </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="212"
@@ -838,8 +954,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelsController and LeaderboardController call these four ports, and LevelDtoMapper and
-          LeaderboardDtoMapper translate their DTOs (Part 3, views 3 and 5).
+          LevelsController and LeaderboardController call these four ports, three through
+          SessionAspect, and LevelDtoMapper and LeaderboardDtoMapper translate their DTOs (Part 3,
+          views 3 and 5).
         </text>
         <text
           x="24"
@@ -869,13 +986,40 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           AuthorizationAspect (Part 2, view 3) lets only a level editor reach UpdateLevels.
-          AppModule puts it inside LoggingAspect, so the log sees each rejected attempt (#180).
+          AppModule puts it inside SessionAspect, which LoggingAspect wraps (#180).
         </text>
-        <!-- Legend -->
-        <line x1="24" y1="980" x2="1016" y2="980" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="998"
+          y="972"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          SessionAspect lets only a call with an active session reach SyncProgress, GetProgress,
+          both leaderboards and UpdateLevels (SES-06, #331).
+        </text>
+        <text
+          x="24"
+          y="988"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          It changes the type of the request, so it extends no aspect class. LoggingAspect wraps it
+          and logs each rejected call (decision 14).
+        </text>
+        <!-- Legend -->
+        <line
+          x1="24"
+          y1="1012"
+          x2="1016"
+          y2="1012"
+          stroke="rgba(23,33,42,0.10)"
+          stroke-width="0.8"
+        />
+        <text
+          x="24"
+          y="1030"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -885,16 +1029,16 @@
         </text>
         <line
           x1="24"
-          y1="1016"
+          y1="1048"
           x2="52"
-          y2="1016"
+          y2="1048"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#uc1contract-triangle)"
         />
         <text
           x="60"
-          y="1020"
+          y="1052"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -903,9 +1047,9 @@
         </text>
         <line
           x1="128"
-          y1="1016"
+          y1="1048"
           x2="156"
-          y2="1016"
+          y2="1048"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -913,7 +1057,7 @@
         />
         <text
           x="164"
-          y="1020"
+          y="1052"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -922,16 +1066,16 @@
         </text>
         <line
           x1="232"
-          y1="1016"
+          y1="1048"
           x2="260"
-          y2="1016"
+          y2="1048"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#uc1contract-open)"
         />
         <text
           x="268"
-          y="1020"
+          y="1052"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -940,16 +1084,16 @@
         </text>
         <line
           x1="536"
-          y1="1016"
+          y1="1048"
           x2="564"
-          y2="1016"
+          y2="1048"
           stroke="#17212a"
           stroke-width="1"
           marker-start="url(#uc1contract-diamond-hollow)"
         />
         <text
           x="572"
-          y="1020"
+          y="1052"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -958,7 +1102,7 @@
         </text>
         <rect
           x="24"
-          y="1036"
+          y="1068"
           width="20"
           height="12"
           rx="2"
@@ -968,7 +1112,7 @@
         />
         <text
           x="56"
-          y="1045"
+          y="1077"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -977,7 +1121,7 @@
         </text>
         <rect
           x="264"
-          y="1036"
+          y="1068"
           width="28"
           height="12"
           rx="2"
@@ -988,7 +1132,7 @@
         />
         <text
           x="300"
-          y="1045"
+          y="1077"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -997,7 +1141,7 @@
         </text>
         <rect
           x="470"
-          y="1036"
+          y="1068"
           width="28"
           height="12"
           rx="2"
@@ -1007,7 +1151,7 @@
         />
         <text
           x="506"
-          y="1045"
+          y="1077"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1016,7 +1160,7 @@
         </text>
         <rect
           x="616"
-          y="1036"
+          y="1068"
           width="28"
           height="12"
           rx="2"
@@ -1027,7 +1171,7 @@
         />
         <text
           x="652"
-          y="1045"
+          y="1077"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1036,7 +1180,7 @@
         </text>
         <rect
           x="24"
-          y="1058"
+          y="1090"
           width="28"
           height="12"
           rx="2"
@@ -1047,7 +1191,7 @@
         />
         <text
           x="60"
-          y="1067"
+          y="1099"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

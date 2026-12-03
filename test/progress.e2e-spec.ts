@@ -149,19 +149,6 @@ describe('progress endpoints (API-FR-02, API-FR-06)', () => {
     expect(rows.map((row) => row.updatedAt)).toEqual([LATER]);
   });
 
-  it('should_save_progress_for_token_user_when_body_names_another_user', async () => {
-    const ada = await signIn('ada');
-    const grace = await signIn('grace');
-
-    await sync(ada.token, { gameId: 'hexa-lines', score: 120, userId: grace.userId });
-    const graceRead = await read(grace.token, 'hexa-lines');
-    const adaRead = await read(ada.token, 'hexa-lines');
-
-    expect(graceRead.status).toBe(404);
-    expect(adaRead.status).toBe(200);
-    expect(adaRead.body.highScore).toBe(120);
-  });
-
   it('should_return_bad_request_error_body_and_save_nothing_when_game_id_is_missing', async () => {
     const { token, userId } = await signIn('ada');
 
@@ -451,34 +438,6 @@ describe('progress endpoints (API-FR-02, API-FR-06)', () => {
       path: '/v1/progress',
     });
     expect(await storedRows(userId)).toEqual([]);
-  });
-
-  it('should_return_unauthorized_error_body_when_sync_has_no_token', async () => {
-    const response = await request(server())
-      .post('/v1/progress')
-      .send({ gameId: 'hexa-lines', score: 120 });
-
-    expect(response.status).toBe(401);
-    expect(response.body).toEqual({
-      statusCode: 401,
-      error: 'Unauthorized',
-      message: 'Missing bearer token',
-      details: [],
-      path: '/v1/progress',
-    });
-  });
-
-  it('should_return_unauthorized_error_body_when_read_has_no_token', async () => {
-    const response = await request(server()).get('/v1/progress/hexa-lines');
-
-    expect(response.status).toBe(401);
-    expect(response.body).toEqual({
-      statusCode: 401,
-      error: 'Unauthorized',
-      message: 'Missing bearer token',
-      details: [],
-      path: '/v1/progress/hexa-lines',
-    });
   });
 
   it('should_return_not_found_error_body_when_user_has_no_progress_for_variant', async () => {

@@ -8,8 +8,6 @@ import {
   HttpStatus,
   Inject,
   Put,
-  Req,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -20,37 +18,41 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import type { ProtectedUpdateLevels } from '../../application/aspects/protected-ports.js';
+import type { SessionToken } from '../../application/auth/session-token.js';
 import { GET_LEVELS, type GetLevels } from '../../application/levels/get-levels.use-case.js';
 import {
   UPDATE_LEVELS,
-  type UpdateLevels,
   type UpdateLevelsError,
 } from '../../application/levels/update-levels.use-case.js';
+import { BearerToken } from './bearer-token.js';
 import { ErrorDto } from './error.dto.js';
-import { type AuthenticatedRequest, JwtAuthGuard } from './jwt-auth.guard.js';
 import { LevelDtoMapper } from './level-dto.mapper.js';
 import { LevelsDto } from './level.dto.js';
+import { httpErrorOfSessionFailure, isSessionFailure } from './session-failure.js';
 import { UNAUTHORIZED } from './unauthorized.response.js';
 
-// The level definitions of Fit and Sort (API-FR-04). The read has no guard,
-// and one call gives every level. A stored level that breaks a rule hides no
-// other level: the read names it in unavailable (#147). The update is behind
-// JwtAuthGuard. Only an account in the list of level editors of the
-// configuration may update, with no roles (Q4, #145): AuthorizationAspect
-// checks the UserId of the request inside the UpdateLevels port (#180). It
-// is an idempotent batch, so a retry of the same batch is safe (S3-10).
-// LevelDtoMapper builds the request and the answer. A request that the
-// mapper rejects becomes a 400 for any account, because the mapper runs
-// before the aspect (option A of 2026-11-28). A failed Result of kind
-// not-a-level-editor becomes a 403, and one of kind invalid-levels a 400.
-// HttpErrorFilter answers each one with ErrorDto (API-FR-06). Each detail of
-// a 400 of invalid-levels names one level by its gameId and its levelId.
+// The level definitions of Fit and Sort (API-FR-04). The read needs no
+// session (SES-11), and one call gives every level. A stored level that
+// breaks a rule hides no other level: the read names it in unavailable
+// (#147). The update calls a protected port: SessionAspect behind it checks
+// the bearer token (SES-06). Only an account in the list of level editors of
+// the configuration may update, with no roles (Q4, #145): AuthorizationAspect
+// checks the user of the session inside the port (#180). The update is an
+// idempotent batch, so a retry of the same batch is safe (S3-10).
+// LevelDtoMapper builds the input and the answer. A body that the mapper
+// rejects becomes a 400 for any signed-in account, because SessionAspect
+// gives that failure before AuthorizationAspect runs (option A of
+// 2026-11-28). A failed Result of kind not-a-level-editor becomes a 403, and
+// one of kind invalid-levels a 400. HttpErrorFilter answers each one with
+// ErrorDto (API-FR-06). Each detail of a 400 of invalid-levels names one
+// level by its gameId and its levelId.
 @ApiTags('levels')
 @Controller('levels')
 export class LevelsController {
   constructor(
     @Inject(GET_LEVELS) private readonly getLevels: GetLevels,
-    @Inject(UPDATE_LEVELS) private readonly updateLevels: UpdateLevels,
+    @Inject(UPDATE_LEVELS) private readonly updateLevels: ProtectedUpdateLevels,
   ) {}
 
   @Get()
@@ -70,7 +72,6 @@ export class LevelsController {
 
   @Put()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiNoContentResponse({
     description:
@@ -87,14 +88,16 @@ export class LevelsController {
     description:
       'The account of the token is not in the list of level editors of the configuration. An empty or unset list lets no account update. No level is saved.',
   })
-  async update(@Body() body: LevelsDto, @Req() request: AuthenticatedRequest): Promise<void> {
-    const updateRequest = LevelDtoMapper.toRequest(body, request.userId);
-    if (!updateRequest.ok) {
-      throw new BadRequestException(updateRequest.error);
-    }
-    const result = await this.updateLevels.execute(updateRequest.value);
+  async update(
+    @Body() body: LevelsDto,
+    @BearerToken() token: SessionToken | undefined,
+  ): Promise<void> {
+    const input = LevelDtoMapper.toRequest(body);
+    const result = await this.updateLevels.execute({ token, input });
     if (!result.ok) {
-      throw updateErrorOf(result.error);
+      throw isSessionFailure(result.error)
+        ? httpErrorOfSessionFailure(result.error)
+        : updateErrorOf(result.error);
     }
   }
 }

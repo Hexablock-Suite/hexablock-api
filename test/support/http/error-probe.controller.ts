@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 
 // A test-only guard. It rejects a request with no Authorization header,
-// as the real token guard of API-FR-01 will.
+// as the session check of API-FR-01 refuses a call with no token.
 @Injectable()
 class RequireAuthorizationHeader implements CanActivate {
   canActivate(context: ExecutionContext): boolean {

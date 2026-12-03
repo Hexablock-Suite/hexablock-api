@@ -19,12 +19,25 @@ import { DrizzleProgressRepository } from '../adapters/persistence/drizzle-progr
 import { DrizzleUserRepository } from '../adapters/persistence/drizzle-user-repository.js';
 import {
   AUTHENTICATE_TOKEN,
+  type AuthenticateToken,
   AuthenticateTokenUseCase,
 } from '../application/auth/authenticate-token.use-case.js';
 import { LOGIN, LoginUseCase } from '../application/auth/login.use-case.js';
 import { REGISTER_USER, RegisterUseCase } from '../application/auth/register.use-case.js';
 import { AuthorizationAspect } from '../application/aspects/authorization-aspect.js';
 import { LoggingAspect } from '../application/aspects/logging-aspect.js';
+import type {
+  ProtectedGetGlobalLeaderboard,
+  ProtectedGetLevelLeaderboard,
+  ProtectedGetProgress,
+  ProtectedSyncProgress,
+  ProtectedUpdateLevels,
+} from '../application/aspects/protected-ports.js';
+import {
+  requestAsRead,
+  requestOfSessionUser,
+  SessionAspect,
+} from '../application/aspects/session-aspect.js';
 import {
   GET_GLOBAL_LEADERBOARD,
   GetGlobalLeaderboardUseCase,
@@ -205,18 +218,29 @@ function levelValidators(): LevelValidators {
       useFactory: (database: Database): ProgressRepository =>
         new DrizzleProgressRepository(database),
     },
+    // The aspect chain of a protected operation, from the outside in:
+    // LoggingAspect, SessionAspect, use case (#331). The log is outside the
+    // session check, so each rejected call leaves one entry under the name of
+    // the operation. SessionAspect checks the token through the
+    // AUTHENTICATE_TOKEN chain, and it builds the request of the use case with
+    // the function that its factory gives it.
     {
       provide: SYNC_PROGRESS,
-      inject: [PROGRESS_REPOSITORY, LEVEL_REPOSITORY, CLOCK, LOGGER, STOPWATCH],
+      inject: [PROGRESS_REPOSITORY, LEVEL_REPOSITORY, CLOCK, AUTHENTICATE_TOKEN, LOGGER, STOPWATCH],
       useFactory: (
         progress: ProgressRepository,
         levels: LevelFinder,
         clock: Clock,
+        authenticate: AuthenticateToken,
         logger: Logger,
         stopwatch: Stopwatch,
-      ) =>
+      ): ProtectedSyncProgress =>
         new LoggingAspect(
-          new SyncProgressUseCase(progress, levels, clock),
+          new SessionAspect(
+            new SyncProgressUseCase(progress, levels, clock),
+            authenticate,
+            requestOfSessionUser,
+          ),
           'SyncProgress',
           logger,
           stopwatch,
@@ -224,9 +248,19 @@ function levelValidators(): LevelValidators {
     },
     {
       provide: GET_PROGRESS,
-      inject: [PROGRESS_REPOSITORY, LOGGER, STOPWATCH],
-      useFactory: (progress: ProgressRepository, logger: Logger, stopwatch: Stopwatch) =>
-        new LoggingAspect(new GetProgressUseCase(progress), 'GetProgress', logger, stopwatch),
+      inject: [PROGRESS_REPOSITORY, AUTHENTICATE_TOKEN, LOGGER, STOPWATCH],
+      useFactory: (
+        progress: ProgressRepository,
+        authenticate: AuthenticateToken,
+        logger: Logger,
+        stopwatch: Stopwatch,
+      ): ProtectedGetProgress =>
+        new LoggingAspect(
+          new SessionAspect(new GetProgressUseCase(progress), authenticate, requestOfSessionUser),
+          'GetProgress',
+          logger,
+          stopwatch,
+        ),
     },
     { provide: LEVEL_VALIDATORS, useFactory: (): LevelValidators => levelValidators() },
     // One DrizzleLevelRepository plays the four roles of the LevelRepository
@@ -252,20 +286,29 @@ function levelValidators(): LevelValidators {
         ),
     },
     // The aspect chain of the level update, from the outside in:
-    // LoggingAspect, AuthorizationAspect, UpdateLevelsUseCase (#180). The
-    // log is outside the authorization, so each rejected attempt leaves one
-    // entry. The list of level editors comes from LEVEL_EDITOR_IDS (#145).
+    // LoggingAspect, SessionAspect, AuthorizationAspect, UpdateLevelsUseCase
+    // (#180, #331). The log is outside both checks, so each rejected attempt
+    // leaves one entry. The list of level editors comes from
+    // LEVEL_EDITOR_IDS (#145).
     {
       provide: UPDATE_LEVELS,
-      inject: [LEVEL_REPOSITORY, LEVEL_VALIDATORS, LOGGER, STOPWATCH],
+      inject: [LEVEL_REPOSITORY, LEVEL_VALIDATORS, AUTHENTICATE_TOKEN, LOGGER, STOPWATCH],
       useFactory: (
         levels: LevelUpdater,
         validators: LevelValidators,
+        authenticate: AuthenticateToken,
         logger: Logger,
         stopwatch: Stopwatch,
-      ) =>
+      ): ProtectedUpdateLevels =>
         new LoggingAspect(
-          new AuthorizationAspect(new UpdateLevelsUseCase(levels, validators), readLevelEditors()),
+          new SessionAspect(
+            new AuthorizationAspect(
+              new UpdateLevelsUseCase(levels, validators),
+              readLevelEditors(),
+            ),
+            authenticate,
+            requestOfSessionUser,
+          ),
           'UpdateLevels',
           logger,
           stopwatch,
@@ -283,10 +326,15 @@ function levelValidators(): LevelValidators {
     { provide: LEVEL_BOARD_READER, useExisting: DrizzleLeaderboardReader },
     {
       provide: GET_GLOBAL_LEADERBOARD,
-      inject: [GLOBAL_BOARD_READER, LOGGER, STOPWATCH],
-      useFactory: (boards: GlobalBoardReader, logger: Logger, stopwatch: Stopwatch) =>
+      inject: [GLOBAL_BOARD_READER, AUTHENTICATE_TOKEN, LOGGER, STOPWATCH],
+      useFactory: (
+        boards: GlobalBoardReader,
+        authenticate: AuthenticateToken,
+        logger: Logger,
+        stopwatch: Stopwatch,
+      ): ProtectedGetGlobalLeaderboard =>
         new LoggingAspect(
-          new GetGlobalLeaderboardUseCase(boards),
+          new SessionAspect(new GetGlobalLeaderboardUseCase(boards), authenticate, requestAsRead),
           'GetGlobalLeaderboard',
           logger,
           stopwatch,
@@ -294,15 +342,20 @@ function levelValidators(): LevelValidators {
     },
     {
       provide: GET_LEVEL_LEADERBOARD,
-      inject: [LEVEL_BOARD_READER, LEVEL_REPOSITORY, LOGGER, STOPWATCH],
+      inject: [LEVEL_BOARD_READER, LEVEL_REPOSITORY, AUTHENTICATE_TOKEN, LOGGER, STOPWATCH],
       useFactory: (
         boards: LevelBoardReader,
         levels: LevelHolder,
+        authenticate: AuthenticateToken,
         logger: Logger,
         stopwatch: Stopwatch,
-      ) =>
+      ): ProtectedGetLevelLeaderboard =>
         new LoggingAspect(
-          new GetLevelLeaderboardUseCase(boards, levels),
+          new SessionAspect(
+            new GetLevelLeaderboardUseCase(boards, levels),
+            authenticate,
+            requestAsRead,
+          ),
           'GetLevelLeaderboard',
           logger,
           stopwatch,

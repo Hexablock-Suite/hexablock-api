@@ -88,8 +88,9 @@
           (#182), wraps UpdateLevels and holds the LevelEditors value object of layer 1, the user
           ids of the configuration; it fails with not-a-level-editor for any other user id of the
           request before the use case runs, so an empty list lets no account update (#145, #180). A
-          footnote names LevelDtoMapper, which builds the UpdateLevelsRequest, and LevelRowMapper,
-          which restores each stored row through LevelValidators.
+          footnote names LevelDtoMapper, which builds the levels of the UpdateLevelsRequest,
+          SessionAspect, which adds the user id (#331), and LevelRowMapper, which restores each
+          stored row through LevelValidators.
         </desc>
         <defs>
           <marker
@@ -1133,9 +1134,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          In layer 3, LevelDtoMapper builds the UpdateLevelsRequest (Part 3, view 5), with the
-          UserId that AuthorizationAspect reads, and LevelRowMapper restores each stored row (Part
-          3, view 2).
+          In layer 3, LevelDtoMapper builds the levels of the UpdateLevelsRequest (Part 3, view 5),
+          SessionAspect adds the UserId, and LevelRowMapper restores each stored row (Part 3, view
+          2).
         </text>
         <text
           x="24"

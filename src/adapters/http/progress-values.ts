@@ -137,6 +137,19 @@ function incomingProblemOf({
   return undefined;
 }
 
+// The text of a value that a client sent, as write() gives it. Some values of
+// a JSON body have no text, such as an object that names toString or a list
+// that is too deep for String() or JSON.stringify(). The mapper reads the
+// input before SessionAspect checks the session (#331), so the text of a rule
+// must never throw.
+function textOf(value: unknown, write: (value: unknown) => string | undefined = String): string {
+  try {
+    return String(write(value));
+  } catch {
+    return 'a value with no text';
+  }
+}
+
 // The text of each rule. It shows the value that broke the rule, as the
 // client sent it.
 function ruleText(
@@ -145,16 +158,16 @@ function ruleText(
 ): string {
   switch (problem) {
     case 'invalid-game-id':
-      return `gameId must be a lowercase slug of ${INCOMING_ID_BOUNDS.min} to ${INCOMING_ID_BOUNDS.max} characters, got ${JSON.stringify(value)}.`;
+      return `gameId must be a lowercase slug of ${INCOMING_ID_BOUNDS.min} to ${INCOMING_ID_BOUNDS.max} characters, got ${textOf(value, (json) => JSON.stringify(json))}.`;
     case 'invalid-level-id':
       return `levelId must be a non-blank string of ${INCOMING_ID_BOUNDS.min} to ${INCOMING_ID_BOUNDS.max} characters with no control character.`;
     case 'invalid-score':
-      return `score must be a non-negative integer, got ${String(value)}.`;
+      return `score must be a non-negative integer, got ${textOf(value)}.`;
     case 'invalid-stars':
-      return `stars must be a non-negative integer of at most ${MOST_STARS}, got ${String(value)}.`;
+      return `stars must be a non-negative integer of at most ${MOST_STARS}, got ${textOf(value)}.`;
     case 'invalid-moves':
-      return `moves must be a non-negative integer of at most ${MOST_MOVES}, got ${String(value)}.`;
+      return `moves must be a non-negative integer of at most ${MOST_MOVES}, got ${textOf(value)}.`;
     case 'invalid-elapsed-time':
-      return `elapsedMs must be a non-negative integer of at most ${MOST_ELAPSED_MS}, got ${String(value)}.`;
+      return `elapsedMs must be a non-negative integer of at most ${MOST_ELAPSED_MS}, got ${textOf(value)}.`;
   }
 }

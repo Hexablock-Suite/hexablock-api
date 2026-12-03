@@ -5,8 +5,8 @@ import type { NotALevelEditor } from '../levels/not-a-level-editor.js';
 import type { UseCase } from '../use-case.js';
 import { UseCaseAspect } from './use-case-aspect.js';
 
-// A request that names the signed-in account. The HTTP adapter reads the
-// UserId that JwtAuthGuard sets and puts it in the request.
+// A request that names the signed-in account. SessionAspect, which wraps this
+// aspect, puts the user of the session in the request (#331).
 export interface AuthorizedRequest {
   readonly userId: UserId;
 }

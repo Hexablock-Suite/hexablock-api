@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Use case slice 3 of 3</p>
       <h1>Update levels: one guarded request and the validator strategies</h1>
       <svg
-        viewBox="0 0 1240 1738"
+        viewBox="0 0 1240 1908"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flow3updatelevels-title flow3updatelevels-desc"
@@ -72,28 +72,30 @@
           HexaBlock API update levels use case · UML class diagram
         </title>
         <desc id="flow3updatelevels-desc">
-          Cross-layer class diagram of the update levels use case. In layer 3, JwtAuthGuard holds
-          the AuthenticateToken input port, LevelsController holds the UpdateLevels input port and
+          Cross-layer class diagram of the update levels use case. In layer 3, LevelsController
+          holds the ProtectedUpdateLevels input port, whose request carries the session token, and
           uses LevelDtoMapper, and DrizzleLevelRepository implements LevelRepository and holds
           LevelValidators through a use arrow validators 1. The adapter shows list(), holds(gameId,
           levelId), findFor(gameId, results) and update(gameId, levelId, change). In layer 2,
-          LevelRepository extends LevelUpdater, the role whose update(gameId, levelId, change)
-          UpdateLevelsUseCase calls, and three more roles that view 2.3 draws (#193).
-          UpdateLevelsUseCase implements UpdateLevels and holds the LevelUpdater role and
-          LevelValidators, and AuthorizationAspect, which carries the stereotype «aspect» (#182),
-          holds LevelEditors and wraps the UpdateLevels port; UseCaseAspect declares the wrapped
-          port, so view 2.1 draws that line (#180). In layer 1, the LevelValidators domain service
-          holds one LevelValidator strategy per gameId in a list of entries and creates each
-          LevelDefinition aggregate root; FitLevelValidator and SortLevelValidator implement
-          LevelValidator and pick their section type. FitLevelValidator holds Topologies and gives
-          FitSection the Topology of the level. A dashed frame labelled Aggregate marks the boundary
-          of LevelDefinition; views 2 and 5 of Part 1 draw its members. The footnote says that a
-          level that fails its check leaves the stored levels unchanged, that each save asks
-          decideReplace() of the incoming level (S3-10, #174), that FitSection and SortSection are
-          value objects of the aggregate of LevelDefinition, that LevelValidator and its validators
-          form the Strategy pattern, and that AppModule binds UpdateLevels to
-          LoggingAspect(AuthorizationAspect(UpdateLevelsUseCase)), so an account outside
-          LevelEditors gets a 403 after LevelDtoMapper has checked the body.
+          SessionAspect, which carries «aspect», implements ProtectedUpdateLevels, holds the
+          AuthenticateToken input port and wraps AuthorizationAspect (#331). LevelRepository extends
+          LevelUpdater, the role whose update(gameId, levelId, change) UpdateLevelsUseCase calls,
+          and three more roles that view 2.3 draws (#193). UpdateLevelsUseCase implements
+          UpdateLevels and holds the LevelUpdater role and LevelValidators, and AuthorizationAspect,
+          which carries the stereotype «aspect» (#182), holds LevelEditors and wraps the
+          UpdateLevels port; UseCaseAspect declares the wrapped port, so view 2.1 draws that line
+          (#180). In layer 1, the LevelValidators domain service holds one LevelValidator strategy
+          per gameId in a list of entries and creates each LevelDefinition aggregate root;
+          FitLevelValidator and SortLevelValidator implement LevelValidator and pick their section
+          type. FitLevelValidator holds Topologies and gives FitSection the Topology of the level. A
+          dashed frame labelled Aggregate marks the boundary of LevelDefinition; views 2 and 5 of
+          Part 1 draw its members. The footnote says that a level that fails its check leaves the
+          stored levels unchanged, that each save asks decideReplace() of the incoming level (S3-10,
+          #174), that FitSection and SortSection are value objects of the aggregate of
+          LevelDefinition, that LevelValidator and its validators form the Strategy pattern, and
+          that AppModule binds UpdateLevels to
+          LoggingAspect(SessionAspect(AuthorizationAspect(UpdateLevelsUseCase))), so an account
+          outside LevelEditors gets a 403 after LevelDtoMapper has checked the body.
         </desc>
         <defs>
           <marker
@@ -135,7 +137,7 @@
           x="24"
           y="464"
           width="1192"
-          height="468"
+          height="638"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -143,7 +145,7 @@
         />
         <rect
           x="24"
-          y="944"
+          y="1114"
           width="1192"
           height="436"
           rx="8"
@@ -154,7 +156,7 @@
         <!-- Group frame: the Aggregate frame of LevelDefinition. This view draws the root alone; Part 1, views 2 and 5 draw its members. -->
         <rect
           x="888"
-          y="1156"
+          y="1326"
           width="296"
           height="212"
           rx="8"
@@ -165,7 +167,7 @@
         />
         <text
           x="920"
-          y="1172"
+          y="1342"
           fill="#17212a"
           font-size="8"
           font-weight="600"
@@ -175,14 +177,6 @@
           Aggregate · LevelDefinition · decision 4
         </text>
         <!-- Relationships (drawn before boxes) -->
-        <!-- JwtAuthGuard holds AuthenticateToken: use -->
-        <path
-          d="M72 180 L72 504"
-          fill="none"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#flow3updatelevels-open)"
-        />
         <!-- LevelsController holds UpdateLevels: use -->
         <path
           d="M560 212 L560 504"
@@ -202,9 +196,9 @@
         <!-- UpdateLevelsUseCase implements UpdateLevels: realization -->
         <line
           x1="736"
-          y1="612"
+          y1="782"
           x2="736"
-          y2="576"
+          y2="746"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -212,7 +206,7 @@
         />
         <!-- UpdateLevelsUseCase holds LevelUpdater: use (#193) -->
         <path
-          d="M580 736 L580 764"
+          d="M580 906 L580 934"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -220,7 +214,7 @@
         />
         <!-- UpdateLevelsUseCase holds LevelValidators: use -->
         <path
-          d="M880 736 L880 984"
+          d="M880 906 L880 1154"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -228,7 +222,7 @@
         />
         <!-- DrizzleLevelRepository implements LevelRepository: realization -->
         <path
-          d="M492 436 L492 752 L148 752 L148 780"
+          d="M492 436 L492 922 L148 922 L148 950"
           fill="none"
           stroke="#17212a"
           stroke-width="1"
@@ -238,16 +232,16 @@
         <!-- LevelRepository extends LevelUpdater: generalization (#193) -->
         <line
           x1="256"
-          y1="806"
+          y1="976"
           x2="300"
-          y2="806"
+          y2="976"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#flow3updatelevels-triangle)"
         />
         <!-- DrizzleLevelRepository holds validators: LevelValidators: use with role and multiplicity, as Part 3, view 2 draws it (decision 13) -->
         <path
-          d="M540 396 L1184 396 L1184 984"
+          d="M540 396 L1184 396 L1184 1154"
           fill="none"
           stroke-width="1"
           stroke="#5b6873"
@@ -255,7 +249,7 @@
         />
         <!-- LevelValidators holds entries: one LevelValidator per gameId with level files: use arrow with role and multiplicity, no diamond (decision 13, rule of 2026-11-15) -->
         <path
-          d="M760 1040 L660 1040"
+          d="M760 1210 L660 1210"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -264,9 +258,9 @@
         <!-- FitLevelValidator implements LevelValidator&lt;FitSection&gt;: realization -->
         <line
           x1="380"
-          y1="1128"
+          y1="1298"
           x2="380"
-          y2="1088"
+          y2="1258"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -275,9 +269,9 @@
         <!-- SortLevelValidator implements LevelValidator&lt;SortSection&gt;: realization -->
         <line
           x1="600"
-          y1="1128"
+          y1="1298"
           x2="600"
-          y2="1088"
+          y2="1258"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -285,25 +279,14 @@
         />
         <!-- LevelValidators creates each LevelDefinition with LevelDefinition.of(): use with a verb -->
         <path
-          d="M908 1124 L908 1192"
+          d="M908 1294 L908 1362"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flow3updatelevels-open)"
         />
         <!-- Arrow labels and multiplicities -->
-        <rect x="78" y="186" width="87" height="12" rx="2" fill="#e2ebf8" />
-        <text
-          x="121.5"
-          y="195"
-          fill="#7d8a94"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.06em"
-        >
-          authenticate 1
-        </text>
+
         <rect x="566" y="218" width="87" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="609.5"
@@ -328,10 +311,10 @@
         >
           uses
         </text>
-        <rect x="586" y="748" width="54" height="12" rx="2" fill="#efe7f8" />
+        <rect x="586" y="918" width="54" height="12" rx="2" fill="#efe7f8" />
         <text
           x="613"
-          y="757"
+          y="927"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -340,10 +323,10 @@
         >
           levels 1
         </text>
-        <rect x="886" y="748" width="48" height="12" rx="2" fill="#efe7f8" />
+        <rect x="886" y="918" width="48" height="12" rx="2" fill="#efe7f8" />
         <text
           x="910"
-          y="757"
+          y="927"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -352,10 +335,10 @@
         >
           rules 1
         </text>
-        <rect x="672" y="1024" width="76" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="672" y="1194" width="76" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="710"
-          y="1033"
+          y="1203"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -364,10 +347,10 @@
         >
           entries 0..*
         </text>
-        <rect x="208" y="1102" width="166" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="208" y="1272" width="166" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="370"
-          y="1111"
+          y="1281"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -376,10 +359,10 @@
         >
           «bind» TSection → FitSection
         </text>
-        <rect x="423" y="1102" width="171" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="423" y="1272" width="171" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="590"
-          y="1111"
+          y="1281"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -388,10 +371,10 @@
         >
           «bind» TSection → SortSection
         </text>
-        <rect x="912" y="1133" width="48" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="912" y="1303" width="48" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="916"
-          y="1142"
+          y="1312"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -400,10 +383,10 @@
         >
           creates
         </text>
-        <rect x="1102" y="958" width="76" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="1102" y="1128" width="76" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="1140"
-          y="967"
+          y="1137"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -411,6 +394,132 @@
           letter-spacing="0.06em"
         >
           validators 1
+        </text>
+        <!-- SessionAspect implements the protected port: realization (#331) -->
+        <line
+          x1="468"
+          y1="552"
+          x2="516"
+          y2="552"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="5,4"
+          marker-end="url(#flow3updatelevels-triangle)"
+        />
+        <!-- SessionAspect holds AuthenticateToken: use -->
+        <path
+          d="M300 628 L300 674"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flow3updatelevels-open)"
+        />
+        <rect x="306" y="645" width="87" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="349.5"
+          y="654"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          authenticate 1
+        </text>
+        <!-- Class: SessionAspect («aspect», #331) -->
+        <rect
+          x="48"
+          y="504"
+          width="420"
+          height="124"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="258"
+          y="522"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «aspect»
+        </text>
+        <text
+          x="258"
+          y="540"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SessionAspect
+        </text>
+        <text
+          x="258"
+          y="554"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          API-FR-01 · SES-06 · wraps AuthorizationAspect (#331)
+        </text>
+        <line x1="48" y1="564" x2="468" y2="564" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="580" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - authenticate: AuthenticateToken
+        </text>
+        <line x1="48" y1="588" x2="468" y2="588" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="604" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + execute(request: SessionRequest&lt;TInput&gt;):
+        </text>
+        <text x="86" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;Result&lt;TValue, TError | SessionFailure&gt;&gt;
+        </text>
+        <!-- Class: ProtectedUpdateLevels («interface» «input port», #331) -->
+        <rect
+          x="516"
+          y="504"
+          width="480"
+          height="100"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="756"
+          y="522"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface» «input port»
+        </text>
+        <text
+          x="756"
+          y="540"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProtectedUpdateLevels
+        </text>
+        <line x1="516" y1="556" x2="996" y2="556" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="532" y="572" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + execute(request: SessionRequest&lt;UpdateLevelsInput&gt;):
+        </text>
+        <text x="554" y="588" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Promise&lt;Result&lt;void, UpdateLevelsError | SessionFailure&gt;&gt;
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
         <rect x="36" y="35" width="268" height="12" rx="2" fill="#e2ebf8" />
@@ -437,10 +546,10 @@
         >
           LAYER 2 · USE CASES · src/application/
         </text>
-        <rect x="36" y="955" width="197" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="36" y="1125" width="197" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="40"
-          y="964"
+          y="1134"
           fill="#b45309"
           font-size="8"
           font-weight="500"
@@ -449,62 +558,6 @@
         >
           LAYER 1 · ENTITIES · src/domain/
         </text>
-        <!-- Class: JwtAuthGuard («guard») -->
-        <rect
-          x="48"
-          y="56"
-          width="336"
-          height="124"
-          rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <text
-          x="216"
-          y="74"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «guard»
-        </text>
-        <text
-          x="216"
-          y="92"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          JwtAuthGuard
-        </text>
-        <text
-          x="216"
-          y="106"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01 · decision 14
-        </text>
-        <line x1="48" y1="116" x2="384" y2="116" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="132" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - authenticate: AuthenticateToken
-        </text>
-        <line x1="48" y1="140" x2="384" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canActivate(context: ExecutionContext):
-        </text>
-        <text x="86" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;boolean&gt;
-        </text>
-
         <!-- Class: LevelsController («controller») -->
         <rect
           x="516"
@@ -547,21 +600,21 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          API-FR-04 · update guarded by JwtAuthGuard
+          API-FR-04 · update needs a session
         </text>
         <line x1="516" y1="116" x2="856" y2="116" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="532" y="132" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - getLevels: GetLevels
         </text>
         <text x="532" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - updateLevels: UpdateLevels
+          - updateLevels: ProtectedUpdateLevels
         </text>
         <line x1="516" y1="156" x2="856" y2="156" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="532" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + list(): Promise&lt;LevelsDto&gt;
         </text>
         <text x="532" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + update(body: LevelsDto, request: AuthenticatedRequest):
+          + update(body: LevelsDto, token?: SessionToken):
         </text>
         <text x="554" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;void&gt;
@@ -685,10 +738,10 @@
         </text>
         <line x1="760" y1="292" x2="1200" y2="292" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="776" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toRequest(body: unknown, userId: UserId):
+          + toRequest(body: unknown):
         </text>
         <text x="798" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;UpdateLevelsRequest, string[]&gt;
+          Result&lt;UpdateLevelsInput, InvalidInput&gt;
         </text>
         <text x="776" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toDto(level: LevelDefinition): LevelDto
@@ -702,7 +755,7 @@
         <!-- Class: AuthenticateToken («interface» «input port») -->
         <rect
           x="48"
-          y="504"
+          y="674"
           width="420"
           height="72"
           rx="6"
@@ -712,7 +765,7 @@
         />
         <text
           x="258"
-          y="522"
+          y="692"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -723,7 +776,7 @@
         </text>
         <text
           x="258"
-          y="540"
+          y="710"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -732,14 +785,14 @@
         >
           AuthenticateToken
         </text>
-        <line x1="48" y1="552" x2="468" y2="552" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="722" x2="468" y2="722" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="738" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: SessionToken): Promise&lt;Result&lt;UserId, TokenProblem&gt;&gt;
         </text>
         <!-- Class: UpdateLevels («interface» «input port») -->
         <rect
           x="516"
-          y="504"
+          y="674"
           width="480"
           height="72"
           rx="6"
@@ -749,7 +802,7 @@
         />
         <text
           x="756"
-          y="522"
+          y="692"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -760,7 +813,7 @@
         </text>
         <text
           x="756"
-          y="540"
+          y="710"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -769,15 +822,15 @@
         >
           UpdateLevels
         </text>
-        <line x1="516" y1="552" x2="996" y2="552" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="532" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="722" x2="996" y2="722" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="532" y="738" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: UpdateLevelsRequest): Promise&lt;Result&lt;void,
           UpdateLevelsError&gt;&gt;
         </text>
         <!-- Class: AuthorizationAspect («aspect», #180, #182) -->
         <rect
           x="48"
-          y="612"
+          y="782"
           width="420"
           height="124"
           rx="6"
@@ -787,7 +840,7 @@
         />
         <text
           x="258"
-          y="630"
+          y="800"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -798,7 +851,7 @@
         </text>
         <text
           x="258"
-          y="648"
+          y="818"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -809,7 +862,7 @@
         </text>
         <text
           x="258"
-          y="662"
+          y="832"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -818,21 +871,21 @@
         >
           #180 · Q4 · wraps UpdateLevels
         </text>
-        <line x1="48" y1="672" x2="468" y2="672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="842" x2="468" y2="842" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="858" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - editors: LevelEditors
         </text>
-        <line x1="48" y1="696" x2="468" y2="696" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="866" x2="468" y2="866" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="882" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: UpdateLevelsRequest):
         </text>
-        <text x="86" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="86" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;void, UpdateLevelsError&gt;&gt;
         </text>
         <!-- Class: UpdateLevelsUseCase (focal, «use case») -->
         <rect
           x="516"
-          y="612"
+          y="782"
           width="480"
           height="124"
           rx="6"
@@ -840,11 +893,11 @@
           stroke="#0f6f74"
           stroke-width="1"
         />
-        <rect x="516" y="612" width="480" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="516" y="664" width="480" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="516" y="782" width="480" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
+        <rect x="516" y="834" width="480" height="8" fill="rgba(15,111,116,0.10)" />
         <text
           x="756"
-          y="630"
+          y="800"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -855,7 +908,7 @@
         </text>
         <text
           x="756"
-          y="648"
+          y="818"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -866,7 +919,7 @@
         </text>
         <text
           x="756"
-          y="662"
+          y="832"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -875,21 +928,21 @@
         >
           API-FR-04 · Q4
         </text>
-        <line x1="516" y1="672" x2="996" y2="672" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="532" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="842" x2="996" y2="842" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="532" y="858" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levels: LevelUpdater
         </text>
-        <text x="532" y="704" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="532" y="874" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - rules: LevelValidators
         </text>
-        <line x1="516" y1="712" x2="996" y2="712" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="532" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="882" x2="996" y2="882" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="532" y="898" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(request: UpdateLevelsRequest): Promise&lt;Result&lt;void, InvalidLevels&gt;&gt;
         </text>
         <!-- Class: LevelUpdater («interface» «port»): the role of LevelRepository that UpdateLevelsUseCase holds (#193) -->
         <rect
           x="300"
-          y="764"
+          y="934"
           width="440"
           height="84"
           rx="6"
@@ -899,7 +952,7 @@
         />
         <text
           x="520"
-          y="782"
+          y="952"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -910,7 +963,7 @@
         </text>
         <text
           x="520"
-          y="800"
+          y="970"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -919,17 +972,23 @@
         >
           LevelUpdater
         </text>
-        <line x1="300" y1="808" x2="740" y2="808" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="316" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="300" y1="978" x2="740" y2="978" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="316" y="994" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + update(gameId: GameId, levelId: LevelId, change: LevelChange):
         </text>
-        <text x="338" y="840" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="338"
+          y="1010"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           Promise&lt;Result&lt;LevelDefinition, LevelProblem&gt;&gt;
         </text>
         <!-- Class: LevelRepository («interface» «port» «repository»): the composition of the four roles (decision 23, #193) -->
         <rect
           x="40"
-          y="780"
+          y="950"
           width="216"
           height="60"
           rx="6"
@@ -939,7 +998,7 @@
         />
         <text
           x="148"
-          y="798"
+          y="968"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -950,7 +1009,7 @@
         </text>
         <text
           x="148"
-          y="816"
+          y="986"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -961,7 +1020,7 @@
         </text>
         <text
           x="148"
-          y="830"
+          y="1000"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -973,7 +1032,7 @@
         <!-- Class: LevelValidators («domain service») -->
         <rect
           x="760"
-          y="984"
+          y="1154"
           width="440"
           height="140"
           rx="6"
@@ -983,7 +1042,7 @@
         />
         <text
           x="980"
-          y="1002"
+          y="1172"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -994,7 +1053,7 @@
         </text>
         <text
           x="980"
-          y="1020"
+          y="1190"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1005,7 +1064,7 @@
         </text>
         <text
           x="980"
-          y="1034"
+          y="1204"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1016,15 +1075,15 @@
         </text>
         <line
           x1="760"
-          y1="1044"
+          y1="1214"
           x2="1200"
-          y2="1044"
+          y2="1214"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="776"
-          y="1060"
+          y="1230"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1033,15 +1092,15 @@
         </text>
         <line
           x1="760"
-          y1="1068"
+          y1="1238"
           x2="1200"
-          y2="1068"
+          y2="1238"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="776"
-          y="1084"
+          y="1254"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1050,7 +1109,7 @@
         </text>
         <text
           x="798"
-          y="1100"
+          y="1270"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1059,7 +1118,7 @@
         </text>
         <text
           x="798"
-          y="1116"
+          y="1286"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1069,7 +1128,7 @@
         <!-- Class: LevelValidator («interface») -->
         <rect
           x="300"
-          y="1000"
+          y="1170"
           width="360"
           height="88"
           rx="6"
@@ -1079,7 +1138,7 @@
         />
         <text
           x="480"
-          y="1018"
+          y="1188"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1090,7 +1149,7 @@
         </text>
         <text
           x="480"
-          y="1036"
+          y="1206"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1099,10 +1158,10 @@
         >
           LevelValidator
         </text>
-        <line x1="300" y1="1048" x2="660" y2="1048" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="300" y1="1218" x2="660" y2="1218" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="316"
-          y="1064"
+          y="1234"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1111,7 +1170,7 @@
         </text>
         <text
           x="316"
-          y="1080"
+          y="1250"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1121,7 +1180,7 @@
         <!-- Class: FitLevelValidator (no role label) -->
         <rect
           x="140"
-          y="1128"
+          y="1298"
           width="280"
           height="140"
           rx="6"
@@ -1131,7 +1190,7 @@
         />
         <text
           x="280"
-          y="1164"
+          y="1334"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1142,7 +1201,7 @@
         </text>
         <text
           x="280"
-          y="1178"
+          y="1348"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1151,20 +1210,20 @@
         >
           A5 · API-FR-04 · decision 6
         </text>
-        <line x1="140" y1="1188" x2="420" y2="1188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="140" y1="1358" x2="420" y2="1358" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="156"
-          y="1204"
+          y="1374"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           - topologies: Topologies
         </text>
-        <line x1="140" y1="1212" x2="420" y2="1212" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="140" y1="1382" x2="420" y2="1382" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="156"
-          y="1228"
+          y="1398"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1173,7 +1232,7 @@
         </text>
         <text
           x="178"
-          y="1244"
+          y="1414"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1182,7 +1241,7 @@
         </text>
         <text
           x="178"
-          y="1260"
+          y="1430"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1192,7 +1251,7 @@
         <!-- Class: SortLevelValidator (no role label) -->
         <rect
           x="460"
-          y="1128"
+          y="1298"
           width="280"
           height="116"
           rx="6"
@@ -1202,7 +1261,7 @@
         />
         <text
           x="600"
-          y="1164"
+          y="1334"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1213,7 +1272,7 @@
         </text>
         <text
           x="600"
-          y="1178"
+          y="1348"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1222,10 +1281,10 @@
         >
           A4 · API-FR-04
         </text>
-        <line x1="460" y1="1188" x2="740" y2="1188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="460" y1="1358" x2="740" y2="1358" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="476"
-          y="1204"
+          y="1374"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1234,7 +1293,7 @@
         </text>
         <text
           x="498"
-          y="1220"
+          y="1390"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1243,7 +1302,7 @@
         </text>
         <text
           x="498"
-          y="1236"
+          y="1406"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1253,7 +1312,7 @@
         <!-- Class: LevelDefinition («entity» «aggregate root») -->
         <rect
           x="900"
-          y="1192"
+          y="1362"
           width="240"
           height="164"
           rx="6"
@@ -1263,7 +1322,7 @@
         />
         <text
           x="1020"
-          y="1210"
+          y="1380"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1274,7 +1333,7 @@
         </text>
         <text
           x="1020"
-          y="1228"
+          y="1398"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1285,7 +1344,7 @@
         </text>
         <text
           x="1020"
-          y="1242"
+          y="1412"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1296,15 +1355,15 @@
         </text>
         <line
           x1="900"
-          y1="1252"
+          y1="1422"
           x2="1140"
-          y2="1252"
+          y2="1422"
           stroke="rgba(23,33,42,0.22)"
           stroke-width="1"
         />
         <text
           x="916"
-          y="1268"
+          y="1438"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1313,7 +1372,7 @@
         </text>
         <text
           x="916"
-          y="1284"
+          y="1454"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1322,7 +1381,7 @@
         </text>
         <text
           x="916"
-          y="1300"
+          y="1470"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1331,7 +1390,7 @@
         </text>
         <text
           x="916"
-          y="1316"
+          y="1486"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1340,7 +1399,7 @@
         </text>
         <text
           x="916"
-          y="1332"
+          y="1502"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1349,7 +1408,7 @@
         </text>
         <text
           x="916"
-          y="1348"
+          y="1518"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1359,7 +1418,7 @@
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="500"
-          y="990"
+          y="1160"
           width="168"
           height="18"
           rx="2"
@@ -1370,7 +1429,7 @@
         />
         <text
           x="584"
-          y="1002"
+          y="1172"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1380,7 +1439,7 @@
         </text>
         <rect
           x="980"
-          y="1182"
+          y="1352"
           width="168"
           height="18"
           rx="2"
@@ -1391,7 +1450,7 @@
         />
         <text
           x="1064"
-          y="1194"
+          y="1364"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Mono', monospace"
@@ -1402,27 +1461,27 @@
         <!-- Footnote -->
         <text
           x="24"
-          y="1404"
+          y="1574"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          One update request crosses layers 3, 2 and 1. JwtAuthGuard verifies the bearer token
+          One update request crosses layers 3, 2 and 1. SessionAspect checks the bearer token
           through the AuthenticateToken input port (Part 2, view 4).
         </text>
         <text
           x="24"
-          y="1420"
+          y="1590"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelsController turns the body into an UpdateLevelsRequest with LevelDtoMapper: the
-          common part of each level as domain values and the section as it arrives.
+          LevelDtoMapper reads the body: the common part of each level as domain values and the
+          section as it arrives. SessionAspect adds the userId (#331).
         </text>
         <text
           x="24"
-          y="1436"
+          y="1606"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1432,7 +1491,7 @@
         </text>
         <text
           x="24"
-          y="1452"
+          y="1622"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1442,7 +1501,7 @@
         </text>
         <text
           x="24"
-          y="1468"
+          y="1638"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1453,7 +1512,7 @@
         </text>
         <text
           x="24"
-          y="1484"
+          y="1654"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1463,7 +1522,7 @@
         </text>
         <text
           x="24"
-          y="1500"
+          y="1670"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1474,7 +1533,7 @@
         </text>
         <text
           x="24"
-          y="1516"
+          y="1686"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1484,7 +1543,7 @@
         </text>
         <text
           x="24"
-          y="1532"
+          y="1702"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1495,7 +1554,7 @@
         </text>
         <text
           x="24"
-          y="1548"
+          y="1718"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1505,7 +1564,7 @@
         </text>
         <text
           x="24"
-          y="1564"
+          y="1734"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1515,7 +1574,7 @@
         </text>
         <text
           x="24"
-          y="1580"
+          y="1750"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1525,27 +1584,29 @@
         </text>
         <text
           x="24"
-          y="1596"
+          y="1766"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AuthorizationAspect wraps UpdateLevels: AppModule binds the port to
-          LoggingAspect(AuthorizationAspect(UpdateLevelsUseCase)) (#180, decision 18).
+          AppModule binds UPDATE_LEVELS to
+          LoggingAspect(SessionAspect(AuthorizationAspect(UpdateLevelsUseCase))) (#180, #331,
+          decision 18).
         </text>
         <text
           x="24"
-          y="1612"
+          y="1782"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
           An account outside LevelEditors gets not-a-level-editor before the use case runs, and
-          LevelsController answers 403; a malformed body gets the 400 of LevelDtoMapper first.
+          LevelsController answers 403; a malformed body of a valid session gets the 400 of
+          LevelDtoMapper first.
         </text>
         <text
           x="24"
-          y="1628"
+          y="1798"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1558,15 +1619,15 @@
         <g transform="translate(0,32)">
           <line
             x1="24"
-            y1="1624"
+            y1="1794"
             x2="1216"
-            y2="1624"
+            y2="1794"
             stroke="rgba(23,33,42,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1642"
+            y="1812"
             fill="#5b6873"
             font-size="8"
             font-family="'IBM Plex Mono', monospace"
@@ -1576,9 +1637,9 @@
           </text>
           <line
             x1="24"
-            y1="1660"
+            y1="1830"
             x2="52"
-            y2="1660"
+            y2="1830"
             stroke="#17212a"
             stroke-width="1"
             stroke-dasharray="5,4"
@@ -1586,7 +1647,7 @@
           />
           <text
             x="60"
-            y="1664"
+            y="1834"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1595,16 +1656,16 @@
           </text>
           <line
             x1="128"
-            y1="1660"
+            y1="1830"
             x2="156"
-            y2="1660"
+            y2="1830"
             stroke="#5b6873"
             stroke-width="1"
             marker-end="url(#flow3updatelevels-open)"
           />
           <text
             x="164"
-            y="1664"
+            y="1834"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1613,7 +1674,7 @@
           </text>
           <rect
             x="24"
-            y="1680"
+            y="1850"
             width="20"
             height="12"
             rx="2"
@@ -1623,7 +1684,7 @@
           />
           <rect
             x="48"
-            y="1680"
+            y="1850"
             width="20"
             height="12"
             rx="2"
@@ -1633,7 +1694,7 @@
           />
           <rect
             x="72"
-            y="1680"
+            y="1850"
             width="20"
             height="12"
             rx="2"
@@ -1643,7 +1704,7 @@
           />
           <text
             x="104"
-            y="1689"
+            y="1859"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1652,7 +1713,7 @@
           </text>
           <rect
             x="352"
-            y="1680"
+            y="1850"
             width="28"
             height="12"
             rx="2"
@@ -1662,7 +1723,7 @@
           />
           <text
             x="388"
-            y="1689"
+            y="1859"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1671,7 +1732,7 @@
           </text>
           <rect
             x="512"
-            y="1680"
+            y="1850"
             width="28"
             height="12"
             rx="2"
@@ -1682,7 +1743,7 @@
           />
           <text
             x="548"
-            y="1689"
+            y="1859"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1691,7 +1752,7 @@
           </text>
           <rect
             x="700"
-            y="1680"
+            y="1850"
             width="28"
             height="12"
             rx="2"
@@ -1702,7 +1763,7 @@
           />
           <text
             x="736"
-            y="1689"
+            y="1859"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
@@ -1712,16 +1773,16 @@
           <!-- Legend: generalization (#193) -->
           <line
             x1="400"
-            y1="1660"
+            y1="1830"
             x2="432"
-            y2="1660"
+            y2="1830"
             stroke="#17212a"
             stroke-width="1"
             marker-end="url(#flow3updatelevels-triangle)"
           />
           <text
             x="440"
-            y="1663"
+            y="1833"
             fill="#5b6873"
             font-size="8.5"
             font-family="'IBM Plex Sans', sans-serif"
