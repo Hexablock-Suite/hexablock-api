@@ -30,15 +30,12 @@ HexaBlock API is the REST backend of the four HexaBlock games. It serves the cli
 - **API docs (API-FR-05):** Swagger at `/docs` and the committed `openapi/openapi.json`.
 - **Errors (API-FR-06):** one error body shape for every HTTP error.
 
-Today `src/` holds the health endpoint, the `Clock` port and its adapter, the database
-connection, the `HttpErrorFilter` that gives every HTTP error the `ErrorDto` body, and the
-`PlayerProgress` aggregate in `src/domain/progress` with its `ProgressRepository` port and its
-Drizzle repository. It also holds sign-up, sign-in and `GET /v1/auth/me`, the first route behind
-`JwtAuthGuard`, and the progress sync `POST /v1/progress` with its read `GET /v1/progress/{gameId}`,
-both behind the guard. It holds the level schema of DS-6 with the Fit and Sort level validators,
-the level store, the level read `GET /v1/levels` with no guard and the level update `PUT /v1/levels`
-behind the guard. It holds the leaderboard reads `GET /v1/leaderboard/{gameId}` and
-`GET /v1/leaderboard/{gameId}/levels/{levelId}`, both behind the guard. The rest is designed in [docs/architecture/](docs/architecture/) and is not built yet.
+`src/` builds each feature above. A client reaches the health endpoint `GET /v1/health`, sign-up,
+sign-in and the level read `GET /v1/levels` with no token. `JwtAuthGuard` guards
+`GET /v1/auth/me`, the progress sync `POST /v1/progress` with its read `GET /v1/progress/{gameId}`,
+the level update `PUT /v1/levels` and the leaderboard reads `GET /v1/leaderboard/{gameId}` and
+`GET /v1/leaderboard/{gameId}/levels/{levelId}`. `HttpErrorFilter` gives every HTTP error the
+`ErrorDto` body. [docs/architecture/](docs/architecture/) draws the design of this code.
 
 ## Architecture
 
@@ -124,8 +121,10 @@ Each of these types is code: [LevelDefinition](src/domain/level/level-definition
 [LevelValidators](src/domain/level/level-validators.ts), [UseCase](src/application/use-case.ts)
 and [Result](src/domain/shared/result.ts).
 
-A new variant with level files adds a section type, a validator and one entry in the composition
-root. No existing class changes. See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
+A new variant with level files adds a section type, a validator, one entry in the composition root
+and one section DTO. The use cases, the aggregate and the ports do not change, and a section rule of
+its own adds a `LevelProblem` code ([docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) lists the files).
+See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
 and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classes.md).
 
 ## Design Patterns
@@ -353,7 +352,9 @@ pnpm openapi:export # rewrites openapi/openapi.json after an HTTP change
 ```
 
 `pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the tests of
-`test/unit/` and `test/domain/`, which start no database and no HTTP application. The command
+`test/unit/` and `test/domain/`, which start no database. One of them starts the built API:
+`test/unit/infrastructure/database-pool-shutdown.child.spec.ts` builds the app and runs
+`dist/main.js` in a child process. The command
 skips the integration tests of `test/integration/`, the e2e tests and the gates of `test/gates/`.
 `pnpm test`, `pnpm verify` and the CI `verify` job still run every test, so run `pnpm verify`
 before you push. `pnpm test:unit` is not the fast command: it also runs the integration tests and

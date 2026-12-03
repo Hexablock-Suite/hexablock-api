@@ -3,9 +3,8 @@ import { err, ok, type Result } from '../shared/result.js';
 import type { ValueReceiver } from '../shared/value-receiver.js';
 import { CharacterCount } from '../shared/character-count.js';
 
-// The length of a password in characters: 8 to 128 code points. The upper
-// limit keeps the hash work of one request bounded. Both limits are a
-// proposal for team review: API-FR-01 sets no rule.
+// The length of a password in characters: 8 to 128 code points (API-FR-01).
+// The upper limit keeps the hash work of one request bounded.
 export const PASSWORD_LENGTH = Range.of(
   CharacterCount.ofLimit(8, 'password'),
   CharacterCount.ofLimit(128, 'password'),

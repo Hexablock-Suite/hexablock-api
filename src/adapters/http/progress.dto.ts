@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { INCOMING_ID_BOUNDS, MOST_ELAPSED_MS, MOST_MOVES, MOST_STARS } from './progress-values.js';
 
-// The result of one level (DS-5). The limits of a sync come from the domain
-// (#135): progress-values.ts receives them.
+// The result of one level (DS-5). The limits of a sync live in
+// progress-values.ts of the HTTP adapter (#135, #179).
 export class LevelResultDto {
   @ApiProperty({
     example: 'fit-01',

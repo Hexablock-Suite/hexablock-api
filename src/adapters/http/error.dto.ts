@@ -11,7 +11,7 @@ export class ErrorDto {
   readonly error!: string;
 
   @ApiProperty({
-    example: 'Cannot GET /levels/unknown',
+    example: 'Cannot GET /v1/levels/unknown',
     description: 'One sentence that a client can show or log. It never holds the query string.',
   })
   readonly message!: string;
@@ -25,7 +25,7 @@ export class ErrorDto {
   readonly details!: string[];
 
   @ApiProperty({
-    example: '/levels/unknown',
+    example: '/v1/levels/unknown',
     description: 'The request path, without the query string.',
   })
   readonly path!: string;
