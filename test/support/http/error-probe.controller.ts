@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   type CanActivate,
   Controller,
   type ExecutionContext,
@@ -31,11 +30,6 @@ export class ErrorProbeController {
   @Get('items/:id')
   item(@Param('id', ParseIntPipe) id: number): { id: number } {
     return { id };
-  }
-
-  @Get('invalid-fields')
-  invalidFields(): never {
-    throw new BadRequestException(['name must be a string', 'gameId should not be empty']);
   }
 
   @Get('protected')
