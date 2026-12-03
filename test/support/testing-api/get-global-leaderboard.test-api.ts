@@ -7,7 +7,7 @@ import {
 } from '../../../src/application/leaderboard/get-global-leaderboard.use-case.js';
 import type { GlobalBoardReader } from '../../../src/application/ports/global-board-reader.js';
 import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
-import type { GameId } from '../../../src/domain/progress/game-id.js';
+import type { GameId } from '../../../src/domain/shared/game-id.js';
 import type { RankedBoard } from '../../../src/domain/progress/ranked-board.js';
 import type { Standing } from '../../../src/domain/progress/standing.js';
 import type { Result } from '../../../src/domain/shared/result.js';
@@ -128,7 +128,7 @@ export class GetGlobalLeaderboardTestApi {
 // through their own deliveries, as the border reads them, and valuesOf gives
 // the values of the result. A then step compares these rows with the rows
 // that the test states, so the expected board never comes from RankedBoard.
-function rowsOf<TResult extends { isBetterThan(other: TResult): boolean }, TValues>(
+export function rowsOf<TResult extends { isBetterThan(other: TResult): boolean }, TValues>(
   board: RankedBoard<TResult>,
   valuesOf: (result: TResult) => TValues,
 ): ({ rank: number; userId: string; username: string } & TValues)[] {
@@ -152,7 +152,7 @@ function playerOf(n: number): { userId: string; username: string } {
 }
 
 // The four totals that one delivery of a standing gives.
-function standingTotalsOf(standing: Standing): StandingTotals {
+export function standingTotalsOf(standing: Standing): StandingTotals {
   const received: StandingTotals[] = [];
   standing.deliverTo({
     receive(stars, levels, moves, elapsedTime) {

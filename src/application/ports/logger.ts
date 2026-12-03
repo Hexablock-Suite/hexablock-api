@@ -1,4 +1,4 @@
-import type { UserId } from '../../domain/user/user-id.js';
+import type { UserId } from '../../domain/shared/user-id.js';
 
 // Port. The aspects write one entry per use case call here. The entry holds
 // data, not text: the adapter in src/adapters/logging writes the text
