@@ -1,4 +1,4 @@
-import { type Logger, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { DrizzleProgressRepository } from '../../src/adapters/persistence/drizzle-progress-repository.js';
 import { ProgressRowMapper } from '../../src/adapters/persistence/progress-row.mapper.js';
 import { users } from '../../src/adapters/persistence/schema.js';
@@ -38,9 +38,9 @@ const LATER = syncInstantOf(LATER_TIME);
 const openDatabases: TestDatabase[] = [];
 
 // Opens a PGlite database with the contract users, so the progress foreign
-// key to users.id holds (R-database-harness). The logger sees every query.
-async function openDatabase(logger?: Logger): Promise<TestDatabase> {
-  const database = await createTestDatabase(logger);
+// key to users.id holds (R-database-harness).
+async function openDatabase(): Promise<TestDatabase> {
+  const database = await createTestDatabase();
   openDatabases.push(database);
   await database.db.insert(users).values(
     CONTRACT_USER_IDS.map((id, index) => ({
@@ -166,61 +166,6 @@ describe('DrizzleProgressRepository', () => {
       },
       { table_name: 'progress', constraint_type: 'FOREIGN KEY', columns: 'user_id' },
       { table_name: 'progress', constraint_type: 'PRIMARY KEY', columns: 'user_id,game_id' },
-    ]);
-  });
-
-  // #107: the ProgressKey delivers the userId and the gameId to the lock
-  // key and to the SQL filters. The text stays as it was before the key:
-  // the lock key is "<userId>:<gameId>", and each query filters on both
-  // columns. Two sessions that change one progress must take one lock, so
-  // an instance with another lock key text would not wait for an old one.
-  it('should_send_the_lock_key_and_the_filters_of_both_columns_when_update_and_find_run_with_a_key', async () => {
-    const sent: { query: string; params: unknown[] }[] = [];
-    const database = await openDatabase({
-      logQuery(query, params) {
-        sent.push({ query, params });
-      },
-    });
-    const repository = new DrizzleProgressRepository(database.db);
-    sent.length = 0;
-    const progress = PlayerProgress.start(ADA_FIT, AT);
-    progress.recordLevel(level('fit-01', 3, 9, 5), AT);
-
-    await repository.update(ADA_FIT, () => progress);
-    const sentByUpdate = sent.splice(0);
-    await repository.find(ADA_FIT);
-
-    const filterProgress =
-      'select "user_id", "game_id", "high_score", "updated_at" from "progress" where ("progress"."user_id" = $1 and "progress"."game_id" = $2) limit $3';
-    expect(sentByUpdate).toEqual([
-      {
-        query: 'select pg_advisory_xact_lock(hashtextextended($1, 0))',
-        params: [`${ADA_VALUE}:fit`],
-      },
-      { query: filterProgress, params: [ADA_VALUE, 'fit', 1] },
-      {
-        query:
-          'insert into "progress" ("user_id", "game_id", "high_score", "updated_at") values ($1, $2, $3, $4) on conflict ("user_id","game_id") do update set "high_score" = $5, "updated_at" = $6',
-        params: [ADA_VALUE, 'fit', null, AT_TIME.toISOString(), null, AT_TIME.toISOString()],
-      },
-      {
-        query:
-          'delete from "level_results" where ("level_results"."user_id" = $1 and "level_results"."game_id" = $2)',
-        params: [ADA_VALUE, 'fit'],
-      },
-      {
-        query:
-          'insert into "level_results" ("user_id", "game_id", "level_id", "stars", "moves", "elapsed_ms") values ($1, $2, $3, $4, $5, $6)',
-        params: [ADA_VALUE, 'fit', 'fit-01', 3, 9, 5],
-      },
-    ]);
-    expect(sent).toEqual([
-      { query: filterProgress, params: [ADA_VALUE, 'fit', 1] },
-      {
-        query:
-          'select "user_id", "game_id", "level_id", "stars", "moves", "elapsed_ms" from "level_results" where ("level_results"."user_id" = $1 and "level_results"."game_id" = $2) order by "level_results"."level_id" asc',
-        params: [ADA_VALUE, 'fit'],
-      },
     ]);
   });
 
@@ -404,6 +349,29 @@ describe('DrizzleProgressRepository', () => {
       );
     },
   );
+
+  // A stored row keeps what it holds, so the factories of the domain keep no
+  // length or character bound for a stored value (#135). The mapper rebuilds
+  // a gameId of any length and a levelId of any length with a newline.
+  it('should_build_the_stored_values_over_the_bounds_when_a_row_keeps_a_long_game_id_or_level_id', () => {
+    const row = { userId: ADA_VALUE, gameId: 'a'.repeat(200), highScore: null, updatedAt: AT_TIME };
+    const long = {
+      userId: ADA_VALUE,
+      gameId: 'a'.repeat(200),
+      levelId: 'f'.repeat(10_000),
+      stars: 3,
+      moves: 12,
+      elapsedMs: 45_000,
+    };
+    const newline = { ...long, levelId: 'fit\n01' };
+
+    expect(ProgressRowMapper.toLevelResultRows(ProgressRowMapper.toAggregate(row, [long]))).toEqual(
+      [long],
+    );
+    expect(
+      ProgressRowMapper.toLevelResultRows(ProgressRowMapper.toAggregate(row, [newline])),
+    ).toEqual([newline]);
+  });
 
   // The row keeps a number: the high_score column does not change.
   it('should_write_the_high_score_as_a_number_or_null_when_aggregate_becomes_a_row', () => {

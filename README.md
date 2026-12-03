@@ -84,8 +84,8 @@ points toward the domain.
   `test/gates/architecture.gate.spec.ts` tests them.
 
 Full layer diagram and the place of each piece: [docs/architecture/layers.md](docs/architecture/layers.md).
-Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The type, the owner
-and the layer of each business rule:
+Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The id, the type, the owner,
+the layer and the test cases of each business rule:
 [the table «Business rules»](docs/architecture/classes.md#business-rules). Extension points:
 [docs/architecture/extensibility.md](docs/architecture/extensibility.md). The class to add and the file that
 registers it, per axis: [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md).
@@ -206,7 +206,7 @@ pnpm install       # also installs the git hooks
 pnpm start:dev     # http://localhost:3000/v1/health, docs at /docs, JSON at /docs-json
 ```
 
-`.node-version` names the exact Node of the three CI jobs. `engines.node` of `package.json` accepts
+`.node-version` names the exact Node of the two CI jobs. `engines.node` of `package.json` accepts
 `>=26.13.1 <27`, so a newer Node 26 also works. `engineStrict: true` in `pnpm-workspace.yaml` makes
 `pnpm install` and every `pnpm` script stop on an older or another major version (#250):
 
@@ -366,9 +366,9 @@ selects every other test of `pnpm test`. `pnpm test` runs both suites, so `pnpm 
 of `pnpm test` is in no suite. Each suite reports the tests of `test/health.e2e-spec.ts` that belong
 to the other suite as skipped.
 
-On 2026-11-28 the Vitest JSON reporter counts 1,326 tests in `pnpm test`: 1,205 behavior tests and
-121 gate tests (#290). The 16 tests of the two advisory-lock suites are behavior tests, and they skip
-unless `HB_TEST_PG_URL` is set (rule R-database-harness).
+On 2026-12-02 the Vitest JSON reporter counts 1,188 tests that run in `pnpm test`: 1,070 behavior
+tests and 118 gate tests. Each suite also reports as skipped the tests of `test/health.e2e-spec.ts`
+that belong to the other suite: 1 in the behavior suite and 2 in the gate suite.
 
 `pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the 754 tests of
 `test/unit/` and `test/domain/`, which start no database and no HTTP application. One gate is among
@@ -379,14 +379,16 @@ the fast command: it also runs the integration tests and the gates.
 
 The times below are from the Vitest JSON reporter and the wall clock of two runs of each command, one
 run at a time. They were measured on 2026-11-28, Node v26.13.1, with the 1-minute load before each run, before #255
-removed isolated tests, so their test counts are older than the counts above:
+removed isolated tests, so the counts of the other rows are the counts of that run:
 
 | Command                                                | Tests              | Run 1              | Run 2              |
 | ------------------------------------------------------ | ------------------ | ------------------ | ------------------ |
-| `pnpm test:fast`                                       | 881                | 6.3 s (load 16.0)  | 5.6 s (load 16.1)  |
+| `pnpm test:fast`                                       | 760                | 6.3 s (load 16.0)  | 5.6 s (load 16.1)  |
 | `pnpm test:gates`                                      | 102 + 2 skipped    | 8.3 s (load 14.9)  | 8.4 s (load 14.5)  |
 | `pnpm test:unit`                                       | 1,149 + 16 skipped | 31.4 s (load 12.7) | 33.2 s (load 13.3) |
 | `pnpm exec vitest run --config ./vitest.config.e2e.ts` | 208                | 84.3 s (load 13.5) | 107.5 s (load 9.1) |
+
+The 16 skipped tests of `pnpm test:unit` were the two advisory-lock suites, which #301 removed.
 
 The gate suite alone takes longer than the unit and domain tests, so `pnpm test:fast` leaves it out.
 In 13 of the 14 e2e files, `beforeEach` starts a new Nest application on a new PGlite database for
@@ -433,7 +435,8 @@ next, and run `pnpm test` after each:
 
 Integration tests in `test/integration` run on Postgres in memory (PGlite) through
 `test/support/test-database.ts`, which applies the `drizzle/` migrations. They need no Docker.
-Never test on a shared Postgres.
+Never test on a shared Postgres. PGlite runs one session, so no test shows that a second session
+waits on the advisory lock of the progress or the level repository (#301).
 
 After every HTTP change, run `pnpm openapi:export` and commit `openapi/openapi.json`. The client
 generates its API types from it, and `pnpm openapi:check` fails when the file drifts.

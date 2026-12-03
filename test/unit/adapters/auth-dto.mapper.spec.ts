@@ -122,6 +122,22 @@ describe('AuthDtoMapper.toLoginRequest', () => {
     expect(receiveValueOf(request.value.attempt)).toBe('correct horse battery');
   });
 
+  // #138: a logger or an error body can write the request with
+  // JSON.stringify(). The PasswordAttempt keeps its text in an ECMAScript
+  // private field, so JSON shows the username but no typed text.
+  it('should_show_no_typed_text_when_json_receives_the_login_request', () => {
+    const request = AuthDtoMapper.toLoginRequest({
+      username: 'Ada',
+      password: 'correct horse battery',
+    });
+
+    if (!request.ok) {
+      throw new Error('The mapper must build the request.');
+    }
+    expect(JSON.stringify(request.value)).not.toContain('correct horse battery');
+    expect(receiveValueOf(request.value.attempt)).toBe('correct horse battery');
+  });
+
   // An attempt has no length rule: a wrong password can be shorter than any
   // Password. A text longer than any password still becomes an attempt, and
   // LoginUseCase asks isLongerThanAnyPassword() before any hash work.

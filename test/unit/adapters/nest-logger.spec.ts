@@ -1,5 +1,8 @@
 import { Logger as NestBuiltInLogger, type LoggerService } from '@nestjs/common';
 import { NestLogger } from '../../../src/adapters/logging/nest-logger.js';
+import { UserId } from '../../../src/domain/shared/user-id.js';
+import { valueOf } from '../../support/result.js';
+import { testUserId } from '../../support/user-ids.js';
 
 type LogCall = (message: unknown, ...rest: unknown[]) => void;
 
@@ -41,6 +44,26 @@ describe('NestLogger', () => {
 
     expect(nest.warn).toHaveBeenCalledExactlyOnceWith(
       'useCase=Echo outcome=failure kind=progress-not-found elapsedMs=0',
+    );
+    expect(nest.log).not.toHaveBeenCalled();
+    expect(nest.error).not.toHaveBeenCalled();
+  });
+
+  // #295: a failure that carries an account writes its id after the kind,
+  // from the delivery of the UserId, and before the duration.
+  it('should_write_the_rejected_account_id_after_the_kind_when_the_failure_entry_carries_an_account', () => {
+    const nest = recordingNestLogger();
+
+    new NestLogger(nest).log({
+      useCase: 'UpdateLevels',
+      outcome: 'failure',
+      kind: 'not-a-level-editor',
+      userId: valueOf(UserId.from(testUserId(2))),
+      elapsedMs: 0,
+    });
+
+    expect(nest.warn).toHaveBeenCalledExactlyOnceWith(
+      'useCase=UpdateLevels outcome=failure kind=not-a-level-editor userId=00000000-0000-4000-8000-000000000002 elapsedMs=0',
     );
     expect(nest.log).not.toHaveBeenCalled();
     expect(nest.error).not.toHaveBeenCalled();

@@ -1,4 +1,5 @@
 import type { Result } from '../../domain/shared/result.js';
+import { UserId } from '../../domain/shared/user-id.js';
 import type { Logger, UseCaseLogEntry } from '../ports/logger.js';
 import type { Stopwatch } from '../ports/stopwatch.js';
 import { describeThrown } from '../thrown-value.js';
@@ -20,9 +21,11 @@ export type ExtraLogEntries<TValue> = (value: TValue) => readonly ExtraLogEntry[
 // duration. It reads the Stopwatch port before and after the inner call, and
 // the one entry of the call carries the time between the two readings in
 // milliseconds (#181). It writes a typed entry to the Logger port, and the
-// adapter writes the text (decision 10 of docs/architecture/classes.md, Q12). A failed Result logs
-// only its kind, so a value that the client sent never reaches the log. A
-// thrown error logs its name, its string code and its stack frames, never
+// adapter writes the text (decision 10 of docs/architecture/classes.md, Q12). A
+// failed Result logs its kind, and the UserId of a rejected account when the
+// failure carries one (#295); the aspect copies the reference and never
+// opens the value object. Any other value that the client sent never reaches
+// the log. A thrown error logs its name, its string code and its stack frames, never
 // its message, and the aspect throws it again. A logger that throws does not
 // change the outcome of the use case. An optional function gives extra
 // entries from the value of a success, such as one entry for each broken
@@ -68,14 +71,15 @@ export class LoggingAspect<
       this.logExtraEntries(result.value);
       this.safely(() => this.logger.log({ useCase: this.name, outcome: 'success', elapsedMs }));
     } else {
-      this.safely(() =>
-        this.logger.log({
-          useCase: this.name,
-          outcome: 'failure',
-          kind: result.error.kind,
-          elapsedMs,
-        }),
-      );
+      const rejected = rejectedAccountOf(result.error);
+      const entry: UseCaseLogEntry = {
+        useCase: this.name,
+        outcome: 'failure',
+        kind: result.error.kind,
+        ...(rejected === undefined ? {} : { userId: rejected }),
+        elapsedMs,
+      };
+      this.safely(() => this.logger.log(entry));
     }
     return result;
   }
@@ -100,4 +104,11 @@ export class LoggingAspect<
       // No source gives a policy for a failed log write, so the aspect drops it.
     }
   }
+}
+
+// The UserId of a rejected account, when the failure carries one (#295).
+// Only NotALevelEditor does. The aspect copies the reference into the entry
+// and never opens the value object: the adapter of the log port receives it.
+function rejectedAccountOf(error: { readonly kind: string }): UserId | undefined {
+  return 'userId' in error && error.userId instanceof UserId ? error.userId : undefined;
 }

@@ -7,12 +7,14 @@ import {
   MOST_ELAPSED_MS,
   MOST_MOVES,
   MOST_STARS,
+  scoreFrom,
   starsFrom,
 } from '../../../src/adapters/http/progress-values.js';
 import { GameId } from '../../../src/domain/shared/game-id.js';
 import { ElapsedTime } from '../../../src/domain/shared/elapsed-time.js';
 import { LevelId } from '../../../src/domain/shared/level-id.js';
 import { Moves } from '../../../src/domain/shared/moves.js';
+import { Score } from '../../../src/domain/progress/score.js';
 import { Stars } from '../../../src/domain/shared/stars.js';
 import { valueOf } from '../../support/result.js';
 
@@ -27,6 +29,7 @@ const levelId = (value: string): LevelId => valueOf(LevelId.of(value));
 const stars = (value: number): Stars => valueOf(Stars.of(value));
 const moves = (value: number): Moves => valueOf(Moves.of(value));
 const elapsedTime = (value: number): ElapsedTime => valueOf(ElapsedTime.ofMs(value));
+const score = (value: number): Score => valueOf(Score.of(value));
 
 describe('gameIdFrom', () => {
   it.each(['a'.repeat(65), 'a'.repeat(200), 'Lines', '', 'fit\u0000'])(
@@ -77,10 +80,30 @@ describe('levelIdFrom', () => {
 });
 
 describe('starsFrom', () => {
-  it.each([2_147_483_648, 3_000_000_000, -1, 1.5])(
+  it.each([
+    2_147_483_648,
+    3_000_000_000,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    2 ** 53,
+    -(2 ** 53),
+  ])(
     'should_give_the_text_of_the_rule_when_the_stars_of_a_play_exceed_the_column_or_break_the_rule',
     (bad) => {
       expect(starsFrom(bad)).toEqual({
+        ok: false,
+        error: `stars must be a non-negative integer of at most 2147483647, got ${String(bad)}.`,
+      });
+    },
+  );
+
+  it.each(['3', undefined, null])(
+    'should_give_the_text_of_the_rule_when_the_stars_of_a_play_are_not_a_number',
+    (bad) => {
+      expect(starsFrom(bad as unknown as number)).toEqual({
         ok: false,
         error: `stars must be a non-negative integer of at most 2147483647, got ${String(bad)}.`,
       });
@@ -96,10 +119,30 @@ describe('starsFrom', () => {
 });
 
 describe('movesFrom', () => {
-  it.each([2_147_483_648, 3_000_000_000, -1, 1.5])(
+  it.each([
+    2_147_483_648,
+    3_000_000_000,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    2 ** 53,
+    -(2 ** 53),
+  ])(
     'should_give_the_text_of_the_rule_when_the_moves_of_a_play_exceed_the_column_or_break_the_rule',
     (bad) => {
       expect(movesFrom(bad)).toEqual({
+        ok: false,
+        error: `moves must be a non-negative integer of at most 2147483647, got ${String(bad)}.`,
+      });
+    },
+  );
+
+  it.each(['3', undefined, null])(
+    'should_give_the_text_of_the_rule_when_the_moves_of_a_play_are_not_a_number',
+    (bad) => {
+      expect(movesFrom(bad as unknown as number)).toEqual({
         ok: false,
         error: `moves must be a non-negative integer of at most 2147483647, got ${String(bad)}.`,
       });
@@ -115,10 +158,30 @@ describe('movesFrom', () => {
 });
 
 describe('elapsedTimeFrom', () => {
-  it.each([2_147_483_648, 3_000_000_000])(
-    'should_give_the_text_of_the_rule_when_the_time_of_a_play_exceeds_the_column',
+  it.each([
+    2_147_483_648,
+    3_000_000_000,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    2 ** 53,
+    -(2 ** 53),
+  ])(
+    'should_give_the_text_of_the_rule_when_the_time_of_a_play_exceeds_the_column_or_breaks_the_rule',
     (bad) => {
       expect(elapsedTimeFrom(bad)).toEqual({
+        ok: false,
+        error: `elapsedMs must be a non-negative integer of at most 2147483647, got ${String(bad)}.`,
+      });
+    },
+  );
+
+  it.each(['3', undefined, null])(
+    'should_give_the_text_of_the_rule_when_the_time_of_a_play_is_not_a_number',
+    (bad) => {
+      expect(elapsedTimeFrom(bad as unknown as number)).toEqual({
         ok: false,
         error: `elapsedMs must be a non-negative integer of at most 2147483647, got ${String(bad)}.`,
       });
@@ -131,6 +194,54 @@ describe('elapsedTimeFrom', () => {
       expect(valueOf(elapsedTimeFrom(value)).equals(elapsedTime(value))).toBe(true);
     },
   );
+});
+
+// The high score of a sync body has no column bound of its own: the border
+// writes only the rule of a non-negative integer, and the stored high score
+// runs the same rule again (DrizzleProgressRepository).
+describe('scoreFrom', () => {
+  it.each([
+    -1,
+    2.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    2 ** 53,
+    -(2 ** 53),
+  ])(
+    'should_give_the_text_of_the_rule_when_the_score_breaks_the_rule_of_a_non_negative_integer',
+    (bad) => {
+      expect(scoreFrom(bad)).toEqual({
+        ok: false,
+        error: `score must be a non-negative integer, got ${String(bad)}.`,
+      });
+    },
+  );
+
+  it.each([
+    [undefined, 'undefined'],
+    [null, 'null'],
+    ['120', '120'],
+    [true, 'true'],
+    [{}, '[object Object]'],
+  ])('should_give_the_text_of_the_rule_when_the_score_is_not_a_number', (bad, text) => {
+    expect(scoreFrom(bad as unknown as number)).toEqual({
+      ok: false,
+      error: `score must be a non-negative integer, got ${text}.`,
+    });
+  });
+
+  it.each([0, 1, 120, Number.MAX_SAFE_INTEGER])(
+    'should_build_the_score_when_the_score_of_a_play_is_a_non_negative_integer',
+    (value) => {
+      expect(valueOf(scoreFrom(value)).equals(score(value))).toBe(true);
+    },
+  );
+
+  // -0 is a non-negative integer: -0 < 0 is false. It counts as a zero score.
+  it('should_build_a_zero_score_when_the_score_of_a_play_is_negative_zero', () => {
+    expect(valueOf(scoreFrom(-0)).equals(score(0))).toBe(true);
+  });
 });
 
 // The DTOs publish the bounds as the OpenAPI limits, and the texts of the
