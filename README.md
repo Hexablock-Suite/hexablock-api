@@ -84,8 +84,8 @@ points toward the domain.
   `test/gates/architecture.gate.spec.ts` tests them.
 
 Full layer diagram and the place of each piece: [docs/architecture/layers.md](docs/architecture/layers.md).
-Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The type, the owner
-and the layer of each business rule:
+Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The id, the type, the owner,
+the layer and the test cases of each business rule:
 [the table «Business rules»](docs/architecture/classes.md#business-rules). Extension points:
 [docs/architecture/extensibility.md](docs/architecture/extensibility.md). The class to add and the file that
 registers it, per axis: [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md).
