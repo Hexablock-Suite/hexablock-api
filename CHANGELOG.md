@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- The table «Business rules» lists the level update rules LVL-31 to LVL-43 with their test cases, and two `UpdateLevels` cases cover the higher-version replace of a stored level and of a broken row ([#323](https://github.com/Hexablock-Suite/hexablock-api/issues/323)).
 - The table «Business rules» lists the level format and section rules LVL-01 to LVL-30 and LVL-63 with their test cases, pinned through `GetLevels` and `LevelValidators.check()` ([#322](https://github.com/Hexablock-Suite/hexablock-api/issues/322)).
 - The table «Business rules» lists the leaderboard filter, totals and username rules LDB-11 to LDB-17 and LDB-22, each checked through its use case with the real reader on PGlite ([#321](https://github.com/Hexablock-Suite/hexablock-api/issues/321)).
 - The table «Business rules» lists the progress value, bound and stored-row rules PRG-28 to PRG-31 and PRG-33 to PRG-41 with their test cases, and use case cases on PGlite cover the stored-row rules PRG-40 and PRG-41 ([#319](https://github.com/Hexablock-Suite/hexablock-api/issues/319)).
