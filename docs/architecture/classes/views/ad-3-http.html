@@ -75,12 +75,11 @@
           board (#218), the AuthDtoMapper that AuthController uses to build each request and each
           answer, among them the RegisterUserRequest and the LoginRequest, the LeaderboardDtoMapper
           that LeaderboardController uses to build each board request and each answer, the
-          JwtAuthGuard that the controller decorators apply to progress, leaderboard reads and level
-          updates and that holds the AuthenticateToken input port, the LevelsController whose
-          update() reads the AuthenticatedRequest and puts its UserId in the request of
-          UpdateLevels, which AuthorizationAspect checks (#180), the LevelsDto that list() returns
-          and update() takes, whose LevelDto rows each carry the section for the validator of its
-          gameId, and the HttpErrorFilter that builds the body of every exception.
+          AuthenticateToken input port that AuthController holds for GET /v1/auth/me, the protected
+          ports that the progress, leaderboard and level update routes call with the session token
+          and the input, which SessionAspect of layer 2 checks (#331), the LevelsDto that list()
+          returns and update() takes, whose LevelDto rows each carry the section for the validator
+          of its gameId, and the HttpErrorFilter that builds the body of every exception.
         </desc>
         <defs>
           <marker
@@ -149,7 +148,7 @@
         <!-- AuthController uses AuthDtoMapper: use (#105) -->
         <line
           x1="120"
-          y1="244"
+          y1="260"
           x2="120"
           y2="292"
           stroke="#5b6873"
@@ -159,7 +158,7 @@
         <!-- LeaderboardController uses LeaderboardDtoMapper: use (#83) -->
         <line
           x1="120"
-          y1="544"
+          y1="560"
           x2="120"
           y2="592"
           stroke="#5b6873"
@@ -187,10 +186,10 @@
           marker-end="url(#ad3http-open)"
         />
         <!-- Arrow labels and multiplicities -->
-        <rect x="126" y="262" width="32" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="126" y="270" width="32" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="142"
-          y="271"
+          y="279"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -199,10 +198,10 @@
         >
           USES
         </text>
-        <rect x="126" y="562" width="32" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="126" y="570" width="32" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="142"
-          y="571"
+          y="579"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -253,7 +252,7 @@
           x="40"
           y="88"
           width="340"
-          height="156"
+          height="172"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -299,15 +298,18 @@
         <text x="56" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - login: Login
         </text>
-        <line x1="40" y1="188" x2="380" y2="188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - authenticate: AuthenticateToken
+        </text>
+        <line x1="40" y1="204" x2="380" y2="204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="56" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="56" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
         </text>
-        <text x="56" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + me(request: AuthenticatedRequest): CurrentUserDto
+        <text x="56" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + me(token?: SessionToken): CurrentUserDto
         </text>
 
         <!-- Class: AuthDtoMapper (PART 3 · VIEW 5) -->
@@ -389,14 +391,14 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          API-FR-02 · guarded by JwtAuthGuard
+          API-FR-02 · needs a session
         </text>
         <line x1="400" y1="148" x2="716" y2="148" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text x="416" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - syncProgress: SyncProgress
+          - syncProgress: ProtectedSyncProgress
         </text>
         <text x="416" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - getProgress: GetProgress
+          - getProgress: ProtectedGetProgress
         </text>
 
         <line x1="400" y1="188" x2="716" y2="188" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
@@ -404,7 +406,7 @@
           + sync(body: SyncProgressDto,
         </text>
         <text x="438" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          request: AuthenticatedRequest):
+          token?: SessionToken):
         </text>
         <text x="438" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;ProgressDto&gt;
@@ -413,7 +415,7 @@
           + read(gameId: string,
         </text>
         <text x="438" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          request: AuthenticatedRequest):
+          token?: SessionToken):
         </text>
         <text x="438" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;ProgressDto&gt;
@@ -461,14 +463,14 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          API-FR-04 · update guarded by JwtAuthGuard
+          API-FR-04 · update needs a session
         </text>
         <line x1="736" y1="148" x2="1000" y2="148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="752" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - getLevels: GetLevels
         </text>
         <text x="752" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - updateLevels: UpdateLevels
+          - updateLevels: ProtectedUpdateLevels
         </text>
         <line x1="736" y1="188" x2="1000" y2="188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="752" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
@@ -478,7 +480,7 @@
           + update(body: LevelsDto,
         </text>
         <text x="774" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          request: AuthenticatedRequest):
+          token?: SessionToken):
         </text>
         <text x="774" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;void&gt;
@@ -488,7 +490,7 @@
           x="40"
           y="372"
           width="340"
-          height="172"
+          height="188"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -525,26 +527,29 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          API-FR-03 · guarded by JwtAuthGuard
+          API-FR-03 · needs a session
         </text>
         <line x1="40" y1="432" x2="380" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - getGlobalLeaderboard: GetGlobalLeaderboard
+          - getGlobalLeaderboard: ProtectedGetGlobalLeaderboard
         </text>
         <text x="56" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - getLevelLeaderboard: GetLevelLeaderboard
+          - getLevelLeaderboard: ProtectedGetLevelLeaderboard
         </text>
         <line x1="40" y1="472" x2="380" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + top(gameId: string):
+          + top(gameId: string, token?: SessionToken):
         </text>
         <text x="78" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;GlobalLeaderboardDto&gt;
         </text>
         <text x="56" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + topOfLevel(gameId: string, levelId: string):
+          + topOfLevel(gameId: string, levelId: string,
         </text>
         <text x="78" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          token?: SessionToken):
+        </text>
+        <text x="78" y="552" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;LevelLeaderboardDto&gt;
         </text>
         <!-- Class: LeaderboardDtoMapper (PART 3 · VIEW 5) -->
@@ -581,66 +586,10 @@
         >
           LeaderboardDtoMapper
         </text>
-        <!-- Class: JwtAuthGuard («guard») -->
-        <rect
-          x="400"
-          y="344"
-          width="316"
-          height="124"
-          rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <text
-          x="558"
-          y="362"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «guard»
-        </text>
-        <text
-          x="558"
-          y="380"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          JwtAuthGuard
-        </text>
-        <text
-          x="558"
-          y="394"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01 · decision 14
-        </text>
-        <line x1="400" y1="404" x2="716" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="416" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - authenticate: AuthenticateToken
-        </text>
-        <line x1="400" y1="428" x2="716" y2="428" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="416" y="444" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + canActivate(context: ExecutionContext):
-        </text>
-        <text x="438" y="460" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;boolean&gt;
-        </text>
-
         <!-- Class: HttpErrorFilter («filter») -->
         <rect
           x="400"
-          y="504"
+          y="372"
           width="316"
           height="140"
           rx="6"
@@ -650,7 +599,7 @@
         />
         <text
           x="558"
-          y="522"
+          y="390"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -661,7 +610,7 @@
         </text>
         <text
           x="558"
-          y="540"
+          y="408"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -672,7 +621,7 @@
         </text>
         <text
           x="558"
-          y="554"
+          y="422"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -681,26 +630,26 @@
         >
           API-FR-06
         </text>
-        <line x1="400" y1="564" x2="716" y2="564" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="416" y="580" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="432" x2="716" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="416" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - logger: Logger
         </text>
-        <line x1="400" y1="588" x2="716" y2="588" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="400" y1="456" x2="716" y2="456" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           textLength="294"
           lengthAdjust="spacingAndGlyphs"
           x="416"
-          y="604"
+          y="472"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + catch(error: unknown, host: ArgumentsHost): void
         </text>
-        <text x="416" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - unexpected(error: unknown, path: string):
         </text>
-        <text x="438" y="636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="438" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ErrorDto
         </text>
 
@@ -834,8 +783,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          JwtAuthGuard reaches a controller through the @UseGuards decorator, not through a method,
-          so the view draws no use line to it;
+          A protected route reads the token with the @BearerToken() decorator of bearer-token.ts and
+          calls a port of protected-ports.ts with the token
         </text>
         <text
           x="24"
@@ -844,8 +793,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the sublabel of each guarded controller names it. The guard holds the AuthenticateToken
-          input port and never calls TokenIssuer (decision 14,
+          and the input that its mapper read. SessionAspect of layer 2 checks the token (decision
+          14, #331). AuthController calls AuthenticateToken itself
         </text>
         <text
           x="24"
@@ -854,8 +803,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          an assumption for team review). LevelDtoMapper builds the common part; the validator of
-          its gameId checks the section (Part 1, view 2).
+          for GET /v1/auth/me. LevelDtoMapper builds the common part; the validator of its gameId
+          checks the section (Part 1, view 2).
         </text>
         <text
           x="24"
@@ -894,9 +843,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelsController puts the UserId of the AuthenticatedRequest in the UpdateLevelsRequest.
-          AuthorizationAspect checks it inside UpdateLevels, and not-a-level-editor becomes a 403
-          (#180).
+          SessionAspect puts the user of the session in the UpdateLevelsRequest. AuthorizationAspect
+          checks it inside UpdateLevels, and not-a-level-editor becomes a 403 (#180).
         </text>
         <!-- Legend -->
         <line x1="24" y1="900" x2="1016" y2="900" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />

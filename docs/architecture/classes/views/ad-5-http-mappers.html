@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 3 · View 5 of 5</p>
       <h1>HTTP mappers: the controllers translate between DTOs and entities</h1>
       <svg
-        viewBox="0 0 1040 1238"
+        viewBox="0 0 1040 1254"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ad5httpmappers-title ad5httpmappers-desc"
@@ -75,10 +75,10 @@
           RegisterUserRequest and the LoginRequest from the body and to build the token and user
           answers, ProgressController uses ProgressDtoMapper to turn PlayerProgress into the
           response DTO through the parts that the aggregate delivers to a PlayerProgressReceiver,
-          LevelsController uses LevelDtoMapper to build the update request from the body, to turn
-          each LevelDefinition into a LevelDto and to write the error details of a failed Result,
-          and LeaderboardController uses LeaderboardDtoMapper to build the request of each board
-          port from the path and to turn each board into its DTO (#218). ProgressDtoMapper and
+          LevelsController uses LevelDtoMapper to build the input of the update from the body, to
+          turn each LevelDefinition into a LevelDto and to write the error details of a failed
+          Result, and LeaderboardController uses LeaderboardDtoMapper to build the request of each
+          board port from the path and to turn each board into its DTO (#218). ProgressDtoMapper and
           LeaderboardDtoMapper also write the lines of a failed Result, and the controller picks the
           status (#215).
         </desc>
@@ -549,16 +549,16 @@
         </text>
         <line x1="64" y1="436" x2="440" y2="436" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text x="80" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toRequest(body: unknown, userId: UserId):
+          + toRequest(body: unknown):
         </text>
         <text x="102" y="468" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;SyncProgressRequest, string[]&gt;
+          Result&lt;SyncProgressInput, InvalidInput&gt;
         </text>
         <text x="80" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toGetRequest(gameId: string, userId: UserId):
+          + toGetRequest(gameId: string):
         </text>
         <text x="102" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;GetProgressRequest, string[]&gt;
+          Result&lt;GetProgressInput, InvalidInput&gt;
         </text>
         <text x="80" y="516" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toDto(progress: PlayerProgress): ProgressDto
@@ -615,7 +615,7 @@
         </text>
         <line x1="560" y1="436" x2="984" y2="436" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="576" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toRequest(body: unknown): Result&lt;UpdateLevelsRequest, string[]&gt;
+          + toRequest(body: unknown): Result&lt;UpdateLevelsInput, InvalidInput&gt;
         </text>
         <text x="576" y="468" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toDto(level: LevelDefinition): LevelDto
@@ -709,13 +709,13 @@
           + toGlobalQuery(gameId: string):
         </text>
         <text x="710" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;GameId, string[]&gt;
+          Result&lt;GameId, InvalidInput&gt;
         </text>
         <text x="688" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toLevelQuery(gameId: string, levelId: string):
         </text>
         <text x="710" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;LevelBoardQuery, string[]&gt;
+          Result&lt;LevelBoardQuery, InvalidInput&gt;
         </text>
         <text x="688" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toGlobalDto(board: GlobalLeaderboard):
@@ -733,7 +733,7 @@
           + toProblemDetails(problem: UnknownLevel,
         </text>
         <text x="710" y="860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          query: LevelBoardQuery): string[]
+          gameId: string, levelId: string): string[]
         </text>
         <!-- Class: PlayerProgress (PART 1 · VIEW 1) -->
         <rect
@@ -922,18 +922,28 @@
           and receives the Score, the LevelResult or the four totals of a Standing to build each row
           (#83).
         </text>
+        <text
+          x="24"
+          y="1148"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A mapper gives an input that it cannot read as a failed Result, InvalidInput, and takes no
+          userId: SessionAspect adds the user of the session (#331).
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1156"
+          y1="1172"
           x2="1016"
-          y2="1156"
+          y2="1172"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1174"
+          y="1190"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -943,16 +953,16 @@
         </text>
         <line
           x1="24"
-          y1="1192"
+          y1="1208"
           x2="52"
-          y2="1192"
+          y2="1208"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ad5httpmappers-open)"
         />
         <text
           x="60"
-          y="1196"
+          y="1212"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -961,7 +971,7 @@
         </text>
         <rect
           x="24"
-          y="1212"
+          y="1228"
           width="20"
           height="12"
           rx="2"
@@ -971,7 +981,7 @@
         />
         <rect
           x="48"
-          y="1212"
+          y="1228"
           width="20"
           height="12"
           rx="2"
@@ -981,7 +991,7 @@
         />
         <text
           x="80"
-          y="1221"
+          y="1237"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -990,7 +1000,7 @@
         </text>
         <rect
           x="470"
-          y="1212"
+          y="1228"
           width="28"
           height="12"
           rx="2"
@@ -1000,7 +1010,7 @@
         />
         <text
           x="506"
-          y="1221"
+          y="1237"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1009,7 +1019,7 @@
         </text>
         <rect
           x="616"
-          y="1212"
+          y="1228"
           width="28"
           height="12"
           rx="2"
@@ -1020,7 +1030,7 @@
         />
         <text
           x="652"
-          y="1221"
+          y="1237"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
