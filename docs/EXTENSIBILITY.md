@@ -53,7 +53,7 @@ View 1 draws five driver ports. Each one has one adapter in a folder of `src/ada
 
 - **Add:** a class in `src/adapters/<library>/` that implements the port, and a rule in [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs) for that folder before it imports its library (rule R-other-adapters-no-package of [`AGENTS.md`](../AGENTS.md)).
 - **Register:** change the provider of its binding in [`app.module.ts`](../src/infrastructure/app.module.ts) to the new class.
-- **Test:** a new clock runs `describeClockContract` of [`clock.contract.ts`](../test/support/clock.contract.ts), as [`clock.contract.spec.ts`](../test/support/clock.contract.spec.ts) does for `SystemClock`, and a new stopwatch runs `describeStopwatchContract` of [`stopwatch.contract.ts`](../test/support/stopwatch.contract.ts), as [`stopwatch.contract.spec.ts`](../test/support/stopwatch.contract.spec.ts) does for `PerformanceStopwatch`. The tests of the other adapters are in [`test/unit/adapters/`](../test/unit/adapters/).
+- **Test:** a new clock runs `describeClockContract` of [`clock.contract.ts`](../test/support/clock.contract.ts), as [`clock.contract.spec.ts`](../test/support/clock.contract.spec.ts) does for `SystemClock`, and a new stopwatch runs `describeStopwatchContract` of [`stopwatch.contract.ts`](../test/support/stopwatch.contract.ts), as [`stopwatch.contract.spec.ts`](../test/support/stopwatch.contract.spec.ts) does for `PerformanceStopwatch`. The other adapters have no unit test of their own since [#335](https://github.com/Hexablock-Suite/hexablock-api/issues/335): the use case, integration and endpoint tests run them.
 
 In the frame `DRIVERS · ADAPTER`, the ports keep `«interface»` `«port»`, as in the database engine frame.
 
