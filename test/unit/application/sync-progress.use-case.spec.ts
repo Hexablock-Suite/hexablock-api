@@ -27,6 +27,56 @@ describe('SyncProgressUseCase (API-FR-02)', () => {
     sync.thenTheStoredProgressIs('hexa-lines', { highScore: 120, updatedAt: FIVE_MINUTES_LATER });
   });
 
+  // A high score changes only when a sync brings a higher one (DS-12).
+  it('should_replace_the_high_score_when_a_later_sync_brings_a_higher_one', async () => {
+    sync.givenASync({ score: 120 }).givenFiveMinutesPass();
+
+    await sync.whenSyncing({ score: 500 });
+
+    sync.thenTheSyncGivesTheStoredProgressOf('hexa-lines');
+    sync.thenTheStoredProgressIs('hexa-lines', { highScore: 500, updatedAt: FIVE_MINUTES_LATER });
+  });
+
+  it('should_keep_the_high_score_when_a_later_sync_brings_a_lower_one', async () => {
+    sync.givenASync({ score: 120 }).givenFiveMinutesPass();
+
+    await sync.whenSyncing({ score: 80 });
+
+    sync.thenTheSyncSucceeds();
+    sync.thenTheStoredProgressIs('hexa-lines', { highScore: 120 });
+  });
+
+  it('should_keep_the_high_score_when_a_later_sync_brings_an_equal_one', async () => {
+    sync.givenASync({ score: 120 }).givenFiveMinutesPass();
+
+    await sync.whenSyncing({ score: 120 });
+
+    sync.thenTheSyncSucceeds();
+    sync.thenTheStoredProgressIs('hexa-lines', { highScore: 120 });
+  });
+
+  // A sync with no score keeps the stored high score.
+  it('should_keep_the_stored_high_score_when_a_later_sync_carries_only_results', async () => {
+    const level = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
+    sync.givenASync({ gameId: 'hexa-fit', score: 120 });
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [level] });
+
+    sync.thenTheSyncSucceeds();
+    sync.thenTheStoredProgressIs('hexa-fit', { highScore: 120, results: [level] });
+  });
+
+  // The key of a progress holds the user, so a sync changes only the
+  // progress of its own user (DS-5).
+  it('should_keep_two_progresses_when_two_users_sync_the_same_game', async () => {
+    sync.givenASync({ user: 1, score: 120 });
+
+    await sync.whenSyncing({ user: 2, score: 500 });
+
+    sync.thenTheStoredProgressOfUserIs(1, 'hexa-lines', { highScore: 120, updatedAt: START });
+    sync.thenTheStoredProgressOfUserIs(2, 'hexa-lines', { highScore: 500, updatedAt: START });
+  });
+
   it('should_keep_separate_progress_when_user_syncs_two_games', async () => {
     sync.givenASync({ gameId: 'hexa-lines', score: 120 });
 
@@ -86,6 +136,47 @@ describe('SyncProgressUseCase (API-FR-02)', () => {
       sync.thenTheSyncGivesTheStoredProgressOf('hexa-fit');
     },
   );
+
+  // updatedAt is the instant of the last sync, also when the sync improves
+  // nothing (decision 3).
+  it('should_change_only_the_update_instant_when_the_same_sync_is_repeated_later', async () => {
+    const level = { levelId: 'fit-01', stars: 2, moves: 12, elapsedMs: 45000 };
+    const repeated = { gameId: 'hexa-fit', score: 120, results: [level] };
+    sync.givenASync(repeated).givenFiveMinutesPass();
+
+    await sync.whenSyncing(repeated);
+
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      highScore: 120,
+      updatedAt: FIVE_MINUTES_LATER,
+      results: [level],
+    });
+  });
+
+  it('should_move_the_update_instant_when_a_sync_brings_only_a_worse_result', async () => {
+    const better = { levelId: 'fit-01', stars: 3, moves: 9, elapsedMs: 30000 };
+    const worse = { levelId: 'fit-01', stars: 1, moves: 20, elapsedMs: 60000 };
+    sync.givenASync({ gameId: 'hexa-fit', score: undefined, results: [better] });
+    sync.givenFiveMinutesPass();
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [worse] });
+
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      updatedAt: FIVE_MINUTES_LATER,
+      results: [better],
+    });
+  });
+
+  // The clock goes back between two syncs, so the later sync reads an
+  // earlier instant. updatedAt never moves back (decision 3).
+  it('should_keep_the_later_update_instant_when_the_clock_goes_back_between_two_syncs', async () => {
+    sync.givenFiveMinutesPass().givenASync({ score: 120 }).givenTheClockGoesBackFiveMinutes();
+
+    await sync.whenSyncing({ score: 500 });
+
+    sync.thenTheSyncGivesTheStoredProgressOf('hexa-lines');
+    sync.thenTheStoredProgressIs('hexa-lines', { highScore: 500, updatedAt: FIVE_MINUTES_LATER });
+  });
 
   // Two overlapping syncs run one after the other. The domain keeps the
   // highest score (API-FR-02, DS-12). The sync that runs last answers the
@@ -232,6 +323,23 @@ describe('SyncProgressUseCase and the stars of a level (DS-6)', () => {
 
     sync.thenTheSyncFailsWith({ kind: 'too-many-stars', result: over, most: 3 });
     sync.thenNoProgressIsStoredFor('hexa-fit');
+  });
+
+  // A broken result stops the whole sync, so the higher score of the same
+  // sync is not stored either (API-FR-02).
+  it('should_keep_the_stored_score_and_results_when_a_sync_with_a_higher_score_holds_a_result_that_fails', async () => {
+    const stored = play('fit-01', 2);
+    const over = play('fit-02', 4);
+    sync.givenASync({ gameId: 'hexa-fit', score: 120, results: [stored] }).givenFiveMinutesPass();
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: 500, results: [play('fit-01', 3), over] });
+
+    sync.thenTheSyncFailsWith({ kind: 'too-many-stars', result: over, most: 3 });
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      highScore: 120,
+      updatedAt: START,
+      results: [stored],
+    });
   });
 
   it('should_save_the_result_when_its_stars_equal_the_count_of_star_thresholds', async () => {
