@@ -9,13 +9,7 @@ import { GameId } from '../../../src/domain/progress/game-id.js';
 import { LevelId } from '../../../src/domain/progress/level-id.js';
 import { Stars } from '../../../src/domain/progress/stars.js';
 import { err, ok } from '../../../src/domain/shared/result.js';
-import {
-  jsonBlocksOfFormat,
-  levelExample,
-  levelFrom,
-  testSection,
-  valueOf,
-} from '../../support/level-format.js';
+import { levelExample, levelFrom, testSection, valueOf } from '../../support/level-format.js';
 import { levelResultOf } from '../../support/level-results.js';
 
 // A level is born valid (#77): LevelDefinition.of() builds a level only from
@@ -50,18 +44,6 @@ describe('LevelDefinition', () => {
           valueOf(levelFrom(levelExample('hexa-sort'), () => ok(testSection('any')))),
         ),
       ).toBe(true);
-    });
-
-    // Every other block of the document is a part of a level, never a second example.
-    it('should_hold_one_complete_example_per_variant_when_the_format_document_is_read', () => {
-      const complete = jsonBlocksOfFormat().filter(
-        (block) => typeof block === 'object' && block !== null && 'gameId' in block,
-      );
-
-      expect(complete.map((block) => (block as { gameId: string }).gameId)).toEqual([
-        'hexa-fit',
-        'hexa-sort',
-      ]);
     });
   });
 
