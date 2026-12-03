@@ -88,6 +88,18 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
     update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 3)]);
   });
 
+  // A higher version passes the version rule, so the level replaces its
+  // broken row.
+  it('should_replace_the_broken_row_when_the_level_has_a_higher_version', async () => {
+    update.givenABrokenRowOf(levelJson('hexa-fit'), 3);
+
+    await update.whenUpdating([levelJson('hexa-fit', 'fit-01', 4)]);
+
+    update.thenTheUpdateSucceeds();
+    update.thenTheUnavailableLevelsAre([]);
+    update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 4)]);
+  });
+
   // A version column that breaks its rule gives no version to compare, so
   // any valid version replaces the row.
   it('should_replace_the_broken_row_with_any_version_when_the_stored_version_breaks_its_rule', async () => {
@@ -98,6 +110,16 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
     update.thenTheUpdateSucceeds();
     update.thenTheUnavailableLevelsAre([]);
     update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 1)]);
+  });
+
+  // S3-10: a higher version replaces the stored level.
+  it('should_replace_the_stored_level_when_the_update_has_a_higher_version', async () => {
+    update.givenTheStoredLevels([levelJson('hexa-fit', 'fit-01', 1)]);
+
+    await update.whenUpdating([levelJson('hexa-fit', 'fit-01', 2)]);
+
+    update.thenTheUpdateSucceeds();
+    update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 2)]);
   });
 
   // S3-10: an equal version passes, so a repeated batch is safe.
