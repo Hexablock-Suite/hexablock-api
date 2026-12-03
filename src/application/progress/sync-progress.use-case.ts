@@ -11,10 +11,10 @@ import type { LevelFinder } from '../ports/level-repository.js';
 import type { ProgressRepository } from '../ports/progress-repository.js';
 import type { ProgressProblem } from './progress-problem.js';
 
-// The input of SyncProgress. The userId comes from the bearer token. The
-// score is absent for a variant that keeps only level results. The mapper
-// of the border builds every value, so the use case builds none from a
-// loose primitive.
+// The request of SyncProgress. SessionAspect puts the userId of the session
+// in it (#331). The score is absent for a variant that keeps only level
+// results. The mapper of the border builds every other value, so the use case
+// builds none from a loose primitive.
 export interface SyncProgressRequest {
   readonly userId: UserId;
   readonly gameId: GameId;

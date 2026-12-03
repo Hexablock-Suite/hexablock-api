@@ -24,6 +24,15 @@ export class UserMother {
     );
   }
 
+  // The stored account of user n, player-n, with a hash that no test checks.
+  static account(n: number): User {
+    return User.register(
+      UserMother.id(n),
+      valueOf(Username.create(`player-${n}`)),
+      valueOf(PasswordHash.from('scrypt$hash')),
+    );
+  }
+
   // The list of level editors that holds the id of each user n.
   static levelEditors(users: readonly number[]): LevelEditors {
     return LevelEditors.of(users.map((n) => UserMother.id(n)));

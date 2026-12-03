@@ -24,9 +24,9 @@ export interface IncomingLevel {
   readonly section: unknown;
 }
 
-// The input of UpdateLevels: the UserId of the signed-in account and a batch
-// of levels, in the order of the body. AuthorizationAspect reads the UserId
-// (#180); the use case reads only the levels.
+// The request of UpdateLevels: the UserId of the session, which SessionAspect
+// puts in it (#331), and a batch of levels in the order of the body.
+// AuthorizationAspect reads the UserId (#180); the use case reads the levels.
 export interface UpdateLevelsRequest {
   readonly userId: UserId;
   readonly levels: readonly IncomingLevel[];
@@ -40,7 +40,7 @@ export type UpdateLevelsError = InvalidLevels | NotALevelEditor;
 
 // Input port of the level update (API-FR-04). It binds UseCase, so the
 // aspects can wrap it (decision 7). AppModule wraps it in LoggingAspect over
-// AuthorizationAspect.
+// SessionAspect over AuthorizationAspect.
 export type UpdateLevels = UseCase<UpdateLevelsRequest, Result<void, UpdateLevelsError>>;
 
 export const UPDATE_LEVELS = Symbol('UpdateLevels');

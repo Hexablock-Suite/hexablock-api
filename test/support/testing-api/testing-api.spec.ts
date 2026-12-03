@@ -13,6 +13,7 @@ import { LevelValidatorsTestApi } from './level-validators.test-api.js';
 import { LoggingAspectTestApi } from './logging-aspect.test-api.js';
 import { LoginTestApi } from './login.test-api.js';
 import { RegisterTestApi } from './register.test-api.js';
+import { SessionAspectTestApi } from './session-aspect.test-api.js';
 import { SyncProgressStoreTestApi } from './sync-progress-store.test-api.js';
 import { SyncProgressTestApi } from './sync-progress.test-api.js';
 import { UpdateLevelsTestApi } from './update-levels.test-api.js';
@@ -53,6 +54,7 @@ const TESTING_APIS: [string, () => object][] = [
   ['LoggingAspectTestApi', () => new LoggingAspectTestApi()],
   ['LoginTestApi', () => new LoginTestApi()],
   ['RegisterTestApi', () => new RegisterTestApi()],
+  ['SessionAspectTestApi', () => new SessionAspectTestApi()],
   ['SyncProgressStoreTestApi', () => new SyncProgressStoreTestApi()],
   ['SyncProgressTestApi', () => new SyncProgressTestApi()],
   ['UpdateLevelsTestApi', () => new UpdateLevelsTestApi()],
