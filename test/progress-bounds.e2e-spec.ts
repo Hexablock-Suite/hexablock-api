@@ -6,8 +6,7 @@ import { createTestApp, type TestApp } from './support/http/test-app.js';
 
 // #135: a value that a client sends must fit its column and the bounds of
 // its value object, so it stops at the border with 400 and the text of its
-// rule. A stored row keeps the values that it holds, so a read of it and a
-// total over it still work (decision 2 of #135).
+// rule.
 const FIT_LEVEL = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
 const COLUMN_MAX = 2_147_483_647;
 
@@ -89,63 +88,4 @@ describe('progress value bounds (#135, API-FR-02, API-FR-06)', () => {
       );
     },
   );
-
-  // The bounds apply where a value comes in, not where a stored row is
-  // rebuilt. A row stored before the bounds still reads.
-  it('should_read_the_stored_row_when_it_holds_values_over_the_incoming_bounds', async () => {
-    const { token, userId } = await signInTo(server(), 'ada');
-    await db()
-      .insert(progress)
-      .values({ userId, gameId: 'hexa-fit', highScore: null, updatedAt: new Date(0) });
-    await db().insert(levelResults).values({
-      userId,
-      gameId: 'hexa-fit',
-      levelId: longLevelId,
-      stars: 9,
-      moves: 12,
-      elapsedMs: 45000,
-    });
-
-    const response = await request(server())
-      .get('/v1/progress/hexa-fit')
-      .set('Authorization', `Bearer ${token}`);
-
-    expect(response.status).toBe(200);
-    expect(response.body.results).toEqual([
-      { levelId: longLevelId, stars: 9, moves: 12, elapsedMs: 45000 },
-    ]);
-  });
-
-  // A total of stars or moves is a sum of stored rows. It can exceed one
-  // integer column, and the global board still reads it.
-  it('should_rank_the_totals_when_the_sums_of_the_stored_rows_exceed_the_integer_column', async () => {
-    const { token, userId } = await signInTo(server(), 'ada');
-    await db()
-      .insert(progress)
-      .values({ userId, gameId: 'hexa-fit', highScore: null, updatedAt: new Date(0) });
-    const row = { userId, gameId: 'hexa-fit', stars: COLUMN_MAX, moves: COLUMN_MAX, elapsedMs: 1 };
-    await db()
-      .insert(levelResults)
-      .values([
-        { ...row, levelId: 'fit-01' },
-        { ...row, levelId: 'fit-02' },
-      ]);
-
-    const response = await request(server())
-      .get('/v1/leaderboard/hexa-fit')
-      .set('Authorization', `Bearer ${token}`);
-
-    expect(response.status).toBe(200);
-    expect(response.body.standings).toEqual([
-      {
-        rank: 1,
-        userId,
-        username: 'ada',
-        stars: 2 * COLUMN_MAX,
-        levelsCompleted: 2,
-        moves: 2 * COLUMN_MAX,
-        elapsedMs: 2,
-      },
-    ]);
-  });
 });

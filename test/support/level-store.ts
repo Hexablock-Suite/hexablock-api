@@ -28,7 +28,7 @@ export async function listedJson(repository: LevelRepository): Promise<unknown[]
 }
 
 // The levels row of a level of the format, with a Fit section that breaks
-// its rule (#147). It is the row of the e2e test of GET /levels.
+// its rule (#147).
 export function brokenRow(json: LevelJson, version = json.version): LevelRow {
   const { gameId, levelId, order, topology } = json;
   return { gameId, levelId, order, version, topology, section: { figure: [] } };

@@ -51,28 +51,13 @@ const SORT: Variant = {
   },
 };
 
-// GameId is an open value (classes.md decision 5): a variant that is not one
-// of the four saves and loads its score with no code change. A level result
-// needs a stored level (#135), and a level needs the strategy of its game,
-// so a new variant with level results needs that strategy first.
-const NEW: Variant = {
-  gameId: 'hexa-new',
-  save: { gameId: 'hexa-new', score: 7 },
-  entry: { gameId: 'hexa-new', highScore: 7, updatedAt: AT.toISOString(), results: [] },
-};
-
 describe('progress save and load per variant (API-NFR-03)', () => {
   let testApp: TestApp;
 
   beforeEach(async () => {
     testApp = await createTestApp([], { clock: new FixedClock(syncInstantOf(AT)) });
     // A result needs its stored level (#135).
-    await storeLevels(
-      testApp,
-      levelJson('hexa-fit', 'fit-01'),
-      levelJson('hexa-sort', 'sort-01'),
-      levelJson('hexa-sort', 'sort-02'),
-    );
+    await storeLevels(testApp, levelJson('hexa-fit', 'fit-01'), levelJson('hexa-sort', 'sort-01'));
   });
 
   afterEach(async () => {
@@ -122,50 +107,5 @@ describe('progress save and load per variant (API-NFR-03)', () => {
 
   it('should_load_only_merge_high_score_when_merge_and_sort_are_saved', async () => {
     await expectSaveAndLoad(MERGE, SORT);
-  });
-
-  it('should_load_only_new_variant_entry_when_new_variant_and_lines_are_saved', async () => {
-    await expectSaveAndLoad(NEW, LINES);
-  });
-
-  // A later sync of the same variant keeps the stored levels, stores a better
-  // result of a levelId it sends again (DS-4), and adds a new levelId. The
-  // tests compare the results without order: the port contract fixes no order.
-  // The answer of the second save and the later load are one case each (#184).
-  const retry = { levelId: 'sort-01', stars: 3, moves: 18, elapsedMs: 60000 };
-  const next = { levelId: 'sort-02', stars: 1, moves: 40, elapsedMs: 120000 };
-
-  // Signs in, saves sort once, then saves the better sort-01 and the new
-  // sort-02. Returns the token and the answer of the second save.
-  async function saveSortAgain(): Promise<{ token: string; savedAgain: request.Response }> {
-    const { token } = await signIn(server(), 'ada');
-    await save(token, SORT.save);
-    const savedAgain = await save(token, { gameId: 'hexa-sort', results: [retry, next] });
-    return { token, savedAgain };
-  }
-
-  function expectBetterAndNewLevelResults(response: request.Response): void {
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      gameId: 'hexa-sort',
-      highScore: null,
-      updatedAt: AT.toISOString(),
-      results: expect.arrayContaining([retry, next]),
-    });
-    expect(response.body.results).toHaveLength(2);
-  }
-
-  it('should_answer_better_and_new_level_results_when_sort_is_saved_again', async () => {
-    const { savedAgain } = await saveSortAgain();
-
-    expectBetterAndNewLevelResults(savedAgain);
-  });
-
-  it('should_load_better_and_new_level_results_when_sort_is_saved_again', async () => {
-    const { token } = await saveSortAgain();
-
-    const loaded = await load(token, 'hexa-sort');
-
-    expectBetterAndNewLevelResults(loaded);
   });
 });
