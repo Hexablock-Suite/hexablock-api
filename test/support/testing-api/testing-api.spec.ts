@@ -3,11 +3,13 @@ import { AuthorizationAspectTestApi } from './authorization-aspect.test-api.js';
 import { GetGlobalLeaderboardTestApi } from './get-global-leaderboard.test-api.js';
 import { GetLevelLeaderboardTestApi } from './get-level-leaderboard.test-api.js';
 import { GetLevelsTestApi } from './get-levels.test-api.js';
+import { GetProgressStoreTestApi } from './get-progress-store.test-api.js';
 import { GetProgressTestApi } from './get-progress.test-api.js';
 import { LevelValidatorsTestApi } from './level-validators.test-api.js';
 import { LoggingAspectTestApi } from './logging-aspect.test-api.js';
 import { LoginTestApi } from './login.test-api.js';
 import { RegisterTestApi } from './register.test-api.js';
+import { SyncProgressStoreTestApi } from './sync-progress-store.test-api.js';
 import { SyncProgressTestApi } from './sync-progress.test-api.js';
 import { UpdateLevelsTestApi } from './update-levels.test-api.js';
 import { WhenOutcome } from './when-outcome.js';
@@ -21,11 +23,13 @@ const TESTING_APIS: [string, () => object][] = [
   ['GetGlobalLeaderboardTestApi', () => new GetGlobalLeaderboardTestApi()],
   ['GetLevelLeaderboardTestApi', () => new GetLevelLeaderboardTestApi()],
   ['GetLevelsTestApi', () => new GetLevelsTestApi()],
+  ['GetProgressStoreTestApi', () => new GetProgressStoreTestApi()],
   ['GetProgressTestApi', () => new GetProgressTestApi()],
   ['LevelValidatorsTestApi', () => new LevelValidatorsTestApi()],
   ['LoggingAspectTestApi', () => new LoggingAspectTestApi()],
   ['LoginTestApi', () => new LoginTestApi()],
   ['RegisterTestApi', () => new RegisterTestApi()],
+  ['SyncProgressStoreTestApi', () => new SyncProgressStoreTestApi()],
   ['SyncProgressTestApi', () => new SyncProgressTestApi()],
   ['UpdateLevelsTestApi', () => new UpdateLevelsTestApi()],
 ];

@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- The table «Business rules» lists the progress value, bound and stored-row rules PRG-28 to PRG-31 and PRG-33 to PRG-41 with their test cases, and use case cases on PGlite cover the stored-row rules PRG-40 and PRG-41 ([#319](https://github.com/Hexablock-Suite/hexablock-api/issues/319)).
 - The table «Business rules» lists the progress identity and sync rules from PRG-01 to PRG-42 with their test cases, and use case cases cover each rule that had none ([#317](https://github.com/Hexablock-Suite/hexablock-api/issues/317)).
 - The table «Business rules» lists the session and access rules SES-01 to SES-04, SES-06, SES-11 and SES-12 with their test cases, and use case cases cover the 24-hour token and the level read with no session ([#316](https://github.com/Hexablock-Suite/hexablock-api/issues/316)).
 - The table «Business rules» lists the account and sign-in rules ACC-01 to ACC-16 with their test cases, and a `RegisterUseCase` case covers the race of two sign-ups ([#315](https://github.com/Hexablock-Suite/hexablock-api/issues/315)).
