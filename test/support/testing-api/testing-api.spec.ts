@@ -1,13 +1,19 @@
 import { AuthenticateTokenTestApi } from './authenticate-token.test-api.js';
 import { AuthorizationAspectTestApi } from './authorization-aspect.test-api.js';
+import type { PersistenceDatabase } from '../../../src/adapters/persistence/drizzle-user-repository.js';
+import { GetGlobalLeaderboardIntegrationTestApi } from './get-global-leaderboard.integration.test-api.js';
 import { GetGlobalLeaderboardTestApi } from './get-global-leaderboard.test-api.js';
+import { GetLevelLeaderboardIntegrationTestApi } from './get-level-leaderboard.integration.test-api.js';
 import { GetLevelLeaderboardTestApi } from './get-level-leaderboard.test-api.js';
+import { GetLevelsDatabaseTestApi } from './get-levels-database.test-api.js';
 import { GetLevelsTestApi } from './get-levels.test-api.js';
+import { GetProgressStoreTestApi } from './get-progress-store.test-api.js';
 import { GetProgressTestApi } from './get-progress.test-api.js';
 import { LevelValidatorsTestApi } from './level-validators.test-api.js';
 import { LoggingAspectTestApi } from './logging-aspect.test-api.js';
 import { LoginTestApi } from './login.test-api.js';
 import { RegisterTestApi } from './register.test-api.js';
+import { SyncProgressStoreTestApi } from './sync-progress-store.test-api.js';
 import { SyncProgressTestApi } from './sync-progress.test-api.js';
 import { UpdateLevelsTestApi } from './update-levels.test-api.js';
 import { WhenOutcome } from './when-outcome.js';
@@ -15,17 +21,39 @@ import { WhenOutcome } from './when-outcome.js';
 // A then step reads the outcome of a when step. A then step that runs
 // before any when step fails, so a when step without await, or no when
 // step at all, cannot pass a test that reads an old state (#254).
+// A Testing API over a real database reads it only in a when step, so these
+// checks give it no database.
+const NO_DATABASE = {} as unknown as PersistenceDatabase;
+
 const TESTING_APIS: [string, () => object][] = [
   ['AuthenticateTokenTestApi', () => new AuthenticateTokenTestApi()],
   ['AuthorizationAspectTestApi', () => new AuthorizationAspectTestApi()],
   ['GetGlobalLeaderboardTestApi', () => new GetGlobalLeaderboardTestApi()],
+  [
+    'GetGlobalLeaderboardIntegrationTestApi',
+    () => new GetGlobalLeaderboardIntegrationTestApi(NO_DATABASE),
+  ],
+  [
+    'GetLevelLeaderboardIntegrationTestApi',
+    () => new GetLevelLeaderboardIntegrationTestApi(NO_DATABASE),
+  ],
   ['GetLevelLeaderboardTestApi', () => new GetLevelLeaderboardTestApi()],
   ['GetLevelsTestApi', () => new GetLevelsTestApi()],
+  // No step reads the database, because no when step runs.
+  [
+    'GetLevelsDatabaseTestApi',
+    () =>
+      new GetLevelsDatabaseTestApi(() => {
+        throw new Error('A then step read the database.');
+      }),
+  ],
+  ['GetProgressStoreTestApi', () => new GetProgressStoreTestApi()],
   ['GetProgressTestApi', () => new GetProgressTestApi()],
   ['LevelValidatorsTestApi', () => new LevelValidatorsTestApi()],
   ['LoggingAspectTestApi', () => new LoggingAspectTestApi()],
   ['LoginTestApi', () => new LoginTestApi()],
   ['RegisterTestApi', () => new RegisterTestApi()],
+  ['SyncProgressStoreTestApi', () => new SyncProgressStoreTestApi()],
   ['SyncProgressTestApi', () => new SyncProgressTestApi()],
   ['UpdateLevelsTestApi', () => new UpdateLevelsTestApi()],
 ];
