@@ -198,9 +198,10 @@ belong there, built as decorators with one interface common to the use cases, wi
 each under the name of its input port, so a failed sign-in leaves a log entry (#170). For `UpdateLevelsUseCase`, `AuthorizationAspect` sits inside `SessionAspect`, which sits inside `LoggingAspect`, so a rejected level update leaves a log entry too (#180). It logs the use case name, the outcome and, for a failure, only its `kind`, so a
 value that the client sent never reaches the log. For `GetLevels`, the aspect also writes one entry per stored level
 row that breaks a rule, with its `gameId`, `levelId` and reason code, and no section, from `unavailableLevelEntries()`.
-No use case imports the `Logger` port (rule `only-aspects-import-logger-port`, #219). On sign-up and sign-in, a request
-value that breaks its rule stops in `AuthDtoMapper`, before the use case, so the aspect writes no entry for that
-request. `LoggingAspect` reads the `Stopwatch` port before and after each call, and the one entry of the call carries
+No use case imports the `Logger` port (rule `only-aspects-import-logger-port`, #219). A sign-up value that breaks
+its rule, and a sign-up or sign-in field that is not a string, stop in `AuthDtoMapper`, before the use case, so the
+aspect writes no entry for that request. A sign-in username that breaks its rule reaches `LoginUseCase`, so the aspect
+writes its `failure` entry (#332). `LoggingAspect` reads the `Stopwatch` port before and after each call, and the one entry of the call carries
 `elapsedMs`, the duration in milliseconds; `PerformanceStopwatch` in [src/adapters/clock](src/adapters/clock) reads the
 monotonic clock of `performance`. No second aspect writes a timing entry (#181).
 
@@ -380,7 +381,8 @@ the gates.
 
 In most e2e files, `beforeEach` starts a new Nest application on a new PGlite database for each
 test. On 2026-11-28 each such test took at least 1.2 s, and a sign-in test of
-`test/auth-sign-in.e2e-spec.ts`, which starts one application for its file, took about 40 ms.
+`test/auth-sign-in.e2e-spec.ts`, a file that started one application for all its tests and that #332
+removed, took about 40 ms.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
