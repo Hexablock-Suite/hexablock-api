@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 3 of 5</p>
       <h1>User: one aggregate root and its credential values</h1>
       <svg
-        viewBox="0 0 1040 1426"
+        viewBox="0 0 1040 1458"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain3user-title domain3user-desc"
@@ -77,17 +77,19 @@
           UserReceiver of the border, and passwordMatches() asks the PasswordVerifier interface to
           check a PasswordAttempt against the hash of the user. PasswordAttempt is the text that a
           player types at sign-in: it has no length rule, and it tells if it is longer than any
-          password. Each value object keeps its value private and delivers it to a receiver with
-          deliverTo(); Username also delivers its key, and collidesWith() tells if two names
-          collide: their keys are equal, so they differ at most in letter case. The factory of each
-          value object returns a Result with the code of a broken rule, and PasswordAttempt.of()
-          cannot fail. Username, Password and PasswordAttempt use the USERNAME_LENGTH and
-          PASSWORD_LENGTH limits, two values of the bound class Range&lt;CharacterCount&gt;, which
-          binds the type parameter T of the template Range&lt;T&gt; to the CharacterCount value
-          object. Range&lt;T&gt; asks its values isAfter() and equals(), so no number order crosses
-          it. No use line joins Range and CharacterCount: the «bind» line names CharacterCount as
-          the type argument of T (#224). A dashed frame labelled Aggregate encloses User and the
-          value objects that it holds: UserId, Username and PasswordHash.
+          password. UsernameAttempt is the text that a player types as the username at sign-in, and
+          toUsername() asks Username.create() for the Username or the broken rule. Each value object
+          keeps its value private and delivers it to a receiver with deliverTo(); Username also
+          delivers its key, and collidesWith() tells if two names collide: their keys are equal, so
+          they differ at most in letter case. The factory of a value object returns a Result with
+          the code of a broken rule, and PasswordAttempt.of() and UsernameAttempt.of() cannot fail.
+          Username, Password and PasswordAttempt use the USERNAME_LENGTH and PASSWORD_LENGTH limits,
+          two values of the bound class Range&lt;CharacterCount&gt;, which binds the type parameter
+          T of the template Range&lt;T&gt; to the CharacterCount value object. Range&lt;T&gt; asks
+          its values isAfter() and equals(), so no number order crosses it. No use line joins Range
+          and CharacterCount: the «bind» line names CharacterCount as the type argument of T (#224).
+          A dashed frame labelled Aggregate encloses User and the value objects that it holds:
+          UserId, Username and PasswordHash.
         </desc>
         <defs>
           <marker
@@ -242,7 +244,27 @@
           stroke-dasharray="5,4"
           marker-end="url(#domain3user-open)"
         />
+        <!-- UsernameAttempt.toUsername() asks Username.create() for the Username: use (#332) -->
+        <path
+          d="M944 580 L968 580 L968 304"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain3user-open)"
+        />
         <!-- Arrow labels and multiplicities -->
+        <rect x="930" y="516" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="946"
+          y="525"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          asks
+        </text>
         <rect x="340" y="150" width="32" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="356"
@@ -980,6 +1002,66 @@
         <text x="430" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;string&gt;): void
         </text>
+        <!-- Class: UsernameAttempt («value object», #332) -->
+        <rect
+          x="704"
+          y="560"
+          width="240"
+          height="160"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="824"
+          y="578"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="824"
+          y="596"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          UsernameAttempt
+        </text>
+        <line x1="704" y1="608" x2="944" y2="608" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="720" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - typed: string
+        </text>
+        <line x1="704" y1="632" x2="944" y2="632" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="720"
+          y="648"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + of(typed: string): UsernameAttempt
+        </text>
+        <text x="720" y="664" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + toUsername():
+        </text>
+        <text x="742" y="680" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Result&lt;Username, UsernameProblem&gt;
+        </text>
+        <text x="720" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
+        </text>
+        <text x="742" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ValueReceiver&lt;string&gt;): void
+        </text>
         <!-- Class: Range<CharacterCount> (bound class: the template Range<T> with T bound to CharacterCount, #99) -->
         <rect
           x="392"
@@ -1361,18 +1443,38 @@
           No use line joins Range and CharacterCount: range.ts does not import CharacterCount, and
           the «bind» line names it as the type argument of T (#224).
         </text>
+        <text
+          x="24"
+          y="1336"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          UsernameAttempt is the text that a player types as the username at sign-in (#332). It can
+          break the rule of Username, so its factory cannot fail either.
+        </text>
+        <text
+          x="24"
+          y="1352"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          toUsername() asks Username.create(), the one home of the rule, and LoginUseCase answers
+          invalid-credentials for a broken one.
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1344"
+          y1="1376"
           x2="1016"
-          y2="1344"
+          y2="1376"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1362"
+          y="1394"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1382,16 +1484,16 @@
         </text>
         <line
           x1="24"
-          y1="1380"
+          y1="1412"
           x2="52"
-          y2="1380"
+          y2="1412"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain3user-open)"
         />
         <text
           x="60"
-          y="1384"
+          y="1416"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1400,7 +1502,7 @@
         </text>
         <text
           x="300"
-          y="1384"
+          y="1416"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1409,7 +1511,7 @@
         </text>
         <rect
           x="24"
-          y="1400"
+          y="1432"
           width="20"
           height="12"
           rx="2"
@@ -1419,7 +1521,7 @@
         />
         <text
           x="56"
-          y="1409"
+          y="1441"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1428,7 +1530,7 @@
         </text>
         <rect
           x="166"
-          y="1400"
+          y="1432"
           width="28"
           height="12"
           rx="2"
@@ -1438,7 +1540,7 @@
         />
         <text
           x="202"
-          y="1409"
+          y="1441"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1447,9 +1549,9 @@
         </text>
         <line
           x1="460"
-          y1="1380"
+          y1="1412"
           x2="488"
-          y2="1380"
+          y2="1412"
           stroke="#5b6873"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -1457,7 +1559,7 @@
         />
         <text
           x="496"
-          y="1384"
+          y="1416"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1466,7 +1568,7 @@
         </text>
         <rect
           x="332"
-          y="1400"
+          y="1432"
           width="28"
           height="12"
           rx="2"
@@ -1477,7 +1579,7 @@
         />
         <text
           x="368"
-          y="1409"
+          y="1441"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1486,7 +1588,7 @@
         </text>
         <rect
           x="520"
-          y="1400"
+          y="1432"
           width="28"
           height="12"
           rx="2"
@@ -1497,7 +1599,7 @@
         />
         <text
           x="556"
-          y="1409"
+          y="1441"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

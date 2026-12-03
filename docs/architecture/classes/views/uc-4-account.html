@@ -845,7 +845,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Each request carries domain values that AuthDtoMapper builds (#105): RegisterUserRequest a
-          Username and a Password, LoginRequest a Username and a PasswordAttempt.
+          Username and a Password, LoginRequest a UsernameAttempt and a PasswordAttempt.
         </text>
         <text
           x="24"
@@ -854,8 +854,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A value that breaks its rule stops in the mapper, so no use case builds a domain value,
-          and RegisterProblem is only { kind: 'username-taken' }.
+          At sign-up, a broken value stops in the mapper; at sign-in, LoginUseCase answers for it
+          (#332). So no use case takes a primitive, and RegisterProblem is only { kind:
+          'username-taken' }.
         </text>
         <!-- Legend -->
         <line x1="24" y1="860" x2="1016" y2="860" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />

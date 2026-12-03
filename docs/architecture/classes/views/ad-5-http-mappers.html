@@ -425,7 +425,7 @@
           + toLoginRequest(body: unknown):
         </text>
         <text x="598" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Result&lt;LoginRequest, SignInProblem&gt;
+          Result&lt;LoginRequest, string[]&gt;
         </text>
         <text x="576" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + toTokenDto(token: SessionToken): TokenDto
@@ -877,8 +877,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          AuthDtoMapper builds the Username, the Password and the PasswordAttempt of the account
-          requests and writes the rule messages (#105).
+          AuthDtoMapper builds the domain values of the account requests, from a Username and a
+          Password to the two attempts of sign-in, and writes the rule messages (#105, #332).
         </text>
         <text
           x="24"
