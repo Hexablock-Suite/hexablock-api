@@ -163,6 +163,17 @@ describe('LevelValidators.check() and the Fit section', () => {
     expect(answers()).toEqual(wrong.map(() => 'invalid-stars'));
   });
 
+  // A limit of 0 is a valid limit: 0 moves and 0 ms are non-negative.
+  it('should_build_the_level_when_the_limits_of_a_fit_threshold_are_zero', () => {
+    expect(answersOf([fitWith({ stars: [{ maxMoves: 0, maxElapsedMs: 0 }] })])).toEqual(['ok']);
+  });
+
+  it('should_return_invalid_stars_when_the_max_elapsed_ms_of_a_fit_threshold_is_a_decimal', () => {
+    expect(answersOf([fitWith({ stars: [{ maxMoves: 8, maxElapsedMs: 1.5 }] })])).toEqual([
+      'invalid-stars',
+    ]);
+  });
+
   // Decision 6: the strategy finds the Topology of the level with
   // TopologyId.equals(). A topology with no entry has no rotation steps, so
   // A5 cannot run.
@@ -221,6 +232,61 @@ describe('LevelValidators.check() and the Fit section', () => {
     expect(answersOf(witnesses.map((witness) => fitWith({ witness })))).toEqual(
       witnesses.map(() => 'inexact-witness'),
     );
+  });
+
+  // c lies on [0, 0], a cell of a. The areas stay equal, and [1, 1] stays open.
+  it('should_return_inexact_witness_when_two_pieces_overlap', () => {
+    const { placeA, placeB, placeC } = LevelMother.fitParts();
+
+    expect(answersOf([fitWith({ witness: [placeA, placeB, { ...placeC, at: [0, 0] }] })])).toEqual([
+      'inexact-witness',
+    ]);
+  });
+
+  // c lies on [3, 0], outside the figure. The areas stay equal, and [1, 1]
+  // stays open.
+  it('should_return_inexact_witness_when_a_piece_covers_a_cell_outside_the_figure', () => {
+    const { placeA, placeB, placeC } = LevelMother.fitParts();
+
+    expect(answersOf([fitWith({ witness: [placeA, placeB, { ...placeC, at: [3, 0] }] })])).toEqual([
+      'inexact-witness',
+    ]);
+  });
+
+  // With equal areas, a cell stays empty only when another cell is covered
+  // twice or lies outside. So a witness that leaves a cell empty and breaks
+  // nothing else covers a smaller area. The witness of the example covers
+  // its six cells, and the seventh cell [3, 1] stays empty.
+  it('should_return_unequal_area_when_the_pieces_leave_a_cell_of_the_figure_empty', () => {
+    const { figure } = LevelMother.fitParts();
+
+    expect(answersOf([fitWith({ figure: [...figure, [3, 1]] })])).toEqual(['unequal-area']);
+  });
+
+  // A5 turns a piece and never mirrors it. The figure is the mirror image of
+  // the one piece: [q, r] mirrors to [r, q]. The piece has no mirror
+  // symmetry, so no turn of the piece covers the figure.
+  it('should_return_inexact_witness_when_only_a_mirrored_piece_would_cover_the_figure', () => {
+    const cells = [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [2, 1],
+    ];
+    const figure = cells.map(([q, r]) => [r, q]);
+    const rotations = [0, 1, 2, 3, 4, 5];
+
+    expect(
+      answersOf(
+        rotations.map((rotation) =>
+          fitWith({
+            figure,
+            pieces: [{ id: 'a', cells }],
+            witness: [{ piece: 'a', rotation, at: [0, 0] }],
+          }),
+        ),
+      ),
+    ).toEqual(rotations.map(() => 'inexact-witness'));
   });
 
   // The witness is the solution of the designer: it places each piece once.
@@ -332,6 +398,10 @@ describe('LevelValidators.check() and the Sort section', () => {
     );
   });
 
+  it('should_build_the_level_when_the_sort_radius_is_1', () => {
+    expect(answersOf([sortWith({ radius: 1 })])).toEqual(['ok']);
+  });
+
   // A goal of 0 wins before the first move (app D21), so the goal is 1 or more.
   it('should_return_invalid_goals_when_the_goal_is_below_1_or_not_a_safe_integer', () => {
     const goals: unknown[] = [0, -1, 1.5, '3', Number.NaN, 2 ** 53];
@@ -339,6 +409,10 @@ describe('LevelValidators.check() and the Sort section', () => {
     expect(answersOf(goals.map((goal) => sortWith({ goals: goal })))).toEqual(
       goals.map(() => 'invalid-goals'),
     );
+  });
+
+  it('should_build_the_level_when_the_sort_goal_is_1', () => {
+    expect(answersOf([sortWith({ goals: 1 })])).toEqual(['ok']);
   });
 
   // A level picks one of the two kinds of source (app A4). A broken seed,
@@ -398,6 +472,11 @@ describe('LevelValidators.check() and the Sort section', () => {
 
     expect(answers).not.toThrow();
     expect(answers()).toEqual(lists.map(() => 'invalid-stars'));
+  });
+
+  // A move limit of 0 is a valid limit: 0 is non-negative.
+  it('should_build_the_level_when_the_max_moves_of_a_sort_threshold_is_zero', () => {
+    expect(answersOf([sortWith({ stars: [{ maxMoves: 0 }] })])).toEqual(['ok']);
   });
 
   // No rule of the Sort section needs the topology (decision 6). The API

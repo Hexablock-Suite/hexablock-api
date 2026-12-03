@@ -5,6 +5,7 @@ import { GetGlobalLeaderboardIntegrationTestApi } from './get-global-leaderboard
 import { GetGlobalLeaderboardTestApi } from './get-global-leaderboard.test-api.js';
 import { GetLevelLeaderboardIntegrationTestApi } from './get-level-leaderboard.integration.test-api.js';
 import { GetLevelLeaderboardTestApi } from './get-level-leaderboard.test-api.js';
+import { GetLevelsDatabaseTestApi } from './get-levels-database.test-api.js';
 import { GetLevelsTestApi } from './get-levels.test-api.js';
 import { GetProgressStoreTestApi } from './get-progress-store.test-api.js';
 import { GetProgressTestApi } from './get-progress.test-api.js';
@@ -38,6 +39,14 @@ const TESTING_APIS: [string, () => object][] = [
   ],
   ['GetLevelLeaderboardTestApi', () => new GetLevelLeaderboardTestApi()],
   ['GetLevelsTestApi', () => new GetLevelsTestApi()],
+  // No step reads the database, because no when step runs.
+  [
+    'GetLevelsDatabaseTestApi',
+    () =>
+      new GetLevelsDatabaseTestApi(() => {
+        throw new Error('A then step read the database.');
+      }),
+  ],
   ['GetProgressStoreTestApi', () => new GetProgressStoreTestApi()],
   ['GetProgressTestApi', () => new GetProgressTestApi()],
   ['LevelValidatorsTestApi', () => new LevelValidatorsTestApi()],
