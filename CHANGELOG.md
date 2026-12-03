@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- The table «Business rules» lists the account and sign-in rules ACC-01 to ACC-16 with their test cases, and a `RegisterUseCase` case covers the race of two sign-ups ([#315](https://github.com/Hexablock-Suite/hexablock-api/issues/315)).
 - Removed the 172 gate tests that the test policy does not keep, with the split into a gate and a behavior suite ([#333](https://github.com/Hexablock-Suite/hexablock-api/issues/333)). `pnpm arch`, `pnpm lint`, commitlint and `pnpm openapi:check` hold those rules now, and `AGENTS.md`, `docs/REQUIREMENTS.md` and the README name them.
 - The table «Business rules» of `docs/architecture/classes.md` has the columns Id and Test cases, a wider scope (every business rule that the API runs) and one row per rule; the DS-11 row is an application rule with the id `LVL-61` ([#314](https://github.com/Hexablock-Suite/hexablock-api/issues/314)).
 - Removed the two advisory-lock suites that needed a Postgres server, the lock statement case of `drizzle-progress-repository.spec.ts` and the CI job `postgres-lock` ([#301](https://github.com/Hexablock-Suite/hexablock-api/issues/301)). No test now shows that a second session waits on the lock of the progress or the level repository; the use case tests keep the best-score and version rules. API-NFR-02, rule R-database-harness and the README follow.
