@@ -2,6 +2,7 @@ import { AuthenticateTokenTestApi } from './authenticate-token.test-api.js';
 import { AuthorizationAspectTestApi } from './authorization-aspect.test-api.js';
 import { GetGlobalLeaderboardTestApi } from './get-global-leaderboard.test-api.js';
 import { GetLevelLeaderboardTestApi } from './get-level-leaderboard.test-api.js';
+import { GetLevelsDatabaseTestApi } from './get-levels-database.test-api.js';
 import { GetLevelsTestApi } from './get-levels.test-api.js';
 import { GetProgressTestApi } from './get-progress.test-api.js';
 import { LevelValidatorsTestApi } from './level-validators.test-api.js';
@@ -21,6 +22,14 @@ const TESTING_APIS: [string, () => object][] = [
   ['GetGlobalLeaderboardTestApi', () => new GetGlobalLeaderboardTestApi()],
   ['GetLevelLeaderboardTestApi', () => new GetLevelLeaderboardTestApi()],
   ['GetLevelsTestApi', () => new GetLevelsTestApi()],
+  // No step reads the database, because no when step runs.
+  [
+    'GetLevelsDatabaseTestApi',
+    () =>
+      new GetLevelsDatabaseTestApi(() => {
+        throw new Error('A then step read the database.');
+      }),
+  ],
   ['GetProgressTestApi', () => new GetProgressTestApi()],
   ['LevelValidatorsTestApi', () => new LevelValidatorsTestApi()],
   ['LoggingAspectTestApi', () => new LoggingAspectTestApi()],
