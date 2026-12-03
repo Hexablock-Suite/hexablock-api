@@ -15,8 +15,7 @@
 // invalid-piece, invalid-piece-id, invalid-placement, invalid-star-threshold,
 // invalid-seed and invalid-color. A value object keeps the code of its own
 // rule. The section that reads the part gives the code of its field, so no
-// client sees a part code. test/domain/level/level-problem.spec.ts classifies
-// each code, and a new code fails the type check until it has a class.
+// client sees a part code.
 export type LevelProblem =
   | 'game-without-levels'
   | 'invalid-order'
