@@ -14,10 +14,10 @@ describe('GetLevelLeaderboardUseCase (API-FR-03)', () => {
 
   // The use case asks the reader for the board of the level of the query,
   // and the board that it answers holds the rows that the reader gave,
-  // ranked by the domain (DS-4). The PlayerProgress spec pins each step of
-  // the order of a level result through the root, so these rows differ only
-  // in stars. The userId order differs from the board order, so the order
-  // of a tie cannot make the test pass.
+  // ranked by the domain (DS-4). These rows differ only in stars. The two
+  // cases after this one pin the moves and the time. The userId order
+  // differs from the board order, so the order of a tie cannot make the
+  // test pass.
   it('should_rank_the_level_board_through_the_domain_when_the_reader_gives_entries_in_no_order', async () => {
     board.givenTheReaderGives([
       { player: 4, stars: 2, moves: 10, elapsedMs: 40_000 },
@@ -35,6 +35,40 @@ describe('GetLevelLeaderboardUseCase (API-FR-03)', () => {
       { rank: 4, player: 3, stars: 0, moves: 10, elapsedMs: 40_000 },
     ]);
     board.thenTheReaderWasAskedOnceForTheLevelOfTheQuery();
+  });
+
+  // LDB-07 (DS-4): on equal stars, fewer moves rank first. The better row
+  // takes more time, so the time cannot rank it first. The reader gives the
+  // worse row first, and the better player has the higher userId.
+  it('should_rank_fewer_moves_first_when_the_stars_are_equal', async () => {
+    board.givenTheReaderGives([
+      { player: 1, stars: 2, moves: 31, elapsedMs: 10_000 },
+      { player: 2, stars: 2, moves: 30, elapsedMs: 900_000 },
+    ]);
+
+    await board.whenReadingTheBoardOf('hexa-fit', 'fit-01');
+
+    board.thenTheBoardIs([
+      { rank: 1, player: 2, stars: 2, moves: 30, elapsedMs: 900_000 },
+      { rank: 2, player: 1, stars: 2, moves: 31, elapsedMs: 10_000 },
+    ]);
+  });
+
+  // LDB-08 (DS-4): on equal stars and moves, less time ranks first. The
+  // reader gives the worse row first, and the better player has the higher
+  // userId.
+  it('should_rank_less_time_first_when_the_stars_and_the_moves_are_equal', async () => {
+    board.givenTheReaderGives([
+      { player: 1, stars: 2, moves: 30, elapsedMs: 60_000 },
+      { player: 2, stars: 2, moves: 30, elapsedMs: 59_999 },
+    ]);
+
+    await board.whenReadingTheBoardOf('hexa-fit', 'fit-01');
+
+    board.thenTheBoardIs([
+      { rank: 1, player: 2, stars: 2, moves: 30, elapsedMs: 59_999 },
+      { rank: 2, player: 1, stars: 2, moves: 30, elapsedMs: 60_000 },
+    ]);
   });
 
   // A full tie ranks neither player first: the tied rows share a rank, and

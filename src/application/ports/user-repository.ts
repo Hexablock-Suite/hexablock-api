@@ -6,8 +6,7 @@ import type { Username } from '../../domain/shared/username.js';
 // Port. The store of the User entities. No two users have names that
 // collide (Username.collidesWith(), #100), so their names never differ only
 // in letter case. add() fails with username-taken when such a user exists,
-// also after a lookup that missed it. test/support/user-repository.contract.ts
-// holds the cases that every adapter passes.
+// also after a lookup that missed it.
 export interface UserRepository {
   // Finds the user whose username collides with the name: the same lower-case
   // key that sign-up compares (#144). The user keeps the stored letter case.

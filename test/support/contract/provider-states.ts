@@ -10,7 +10,7 @@ import {
 import type { LevelRepository } from '../../../src/application/ports/level-repository.js';
 import { signIn, TEST_PASSWORD } from '../http/sign-in.js';
 import { levelJson } from '../level-format.js';
-import { brokenRow, storeLevel } from '../level-repository.contract.js';
+import { brokenRow, storeLevel } from '../level-store.js';
 import type { TestDatabase } from '../test-database.js';
 
 // What a state setup may use: the HTTP server of the provider, its level

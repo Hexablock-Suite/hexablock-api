@@ -154,11 +154,19 @@ Each principle has one example from the progress slice. Each link opens the sour
 - **Open/closed:** a new cross-cutting concern that keeps the request type extends
   [UseCaseAspect](src/application/aspects/use-case-aspect.ts) and changes one binding in
   [AppModule](src/infrastructure/app.module.ts); no use case changes, as `LoggingAspect` showed.
-- **Liskov substitution:**
-  [DrizzleProgressRepository](src/adapters/persistence/drizzle-progress-repository.ts) and the
-  in-memory fake pass the same
-  [ProgressRepository contract](test/support/progress-repository.contract.ts), so a use case
-  takes either one.
+- **Liskov substitution:** [SyncProgressUseCase](src/application/progress/sync-progress.use-case.ts)
+  takes any [ProgressRepository](src/application/ports/progress-repository.ts):
+  [DrizzleProgressRepository](src/adapters/persistence/drizzle-progress-repository.ts) in
+  production and [InMemoryProgressRepository](test/support/in-memory-progress-repository.ts) in the
+  use case tests, with no change in the use case.
+
+  ```ts
+  find(key: ProgressKey): Promise<PlayerProgress | null> {
+    const stored = this.progressByKey.get(textOf(key));
+    return Promise.resolve(stored === undefined ? null : copyOf(stored));
+  }
+  ```
+
 - **Interface segregation:** the [SyncProgress](src/application/progress/sync-progress.use-case.ts)
   input port has one `execute` method, and
   [ProgressController](src/adapters/http/progress.controller.ts) depends only on
@@ -297,8 +305,7 @@ SELECT lower(username), count(*) FROM users GROUP BY 1 HAVING count(*) > 1;
 
 When the query returns a row, the team decides which account keeps the name. That is a product
 decision, so no migration chooses the account or changes the rows
-([#69](https://github.com/Hexablock-Suite/hexablock-api/issues/69)). The test
-`test/integration/username-lower-unique.migration.spec.ts` pins this behavior.
+([#69](https://github.com/Hexablock-Suite/hexablock-api/issues/69)).
 
 The migration `drizzle/0003_username_key.sql` replaces that index
 ([#73](https://github.com/Hexablock-Suite/hexablock-api/issues/73)). It adds the column

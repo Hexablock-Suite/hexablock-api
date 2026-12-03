@@ -137,6 +137,86 @@ describe('SyncProgressUseCase (API-FR-02)', () => {
     },
   );
 
+  // DS-4 and DS-12: with equal stars, the result with fewer moves stays. The
+  // result with fewer moves takes more time, so only the moves decide.
+  const middle = { levelId: 'fit-01', stars: 2, moves: 12, elapsedMs: 45000 };
+
+  it('should_replace_the_stored_result_when_a_sync_brings_equal_stars_and_fewer_moves', async () => {
+    const fewerMoves = { ...middle, moves: 11, elapsedMs: 90000 };
+    sync.givenASync({ gameId: 'hexa-fit', score: undefined, results: [middle] });
+    sync.givenFiveMinutesPass();
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [fewerMoves] });
+
+    sync.thenTheSyncGivesTheStoredProgressOf('hexa-fit');
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      updatedAt: FIVE_MINUTES_LATER,
+      results: [fewerMoves],
+    });
+  });
+
+  it('should_keep_the_stored_result_when_a_sync_brings_equal_stars_and_more_moves', async () => {
+    const moreMoves = { ...middle, moves: 13, elapsedMs: 30000 };
+    sync.givenASync({ gameId: 'hexa-fit', score: undefined, results: [middle] });
+    sync.givenFiveMinutesPass();
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [moreMoves] });
+
+    sync.thenTheSyncGivesTheStoredProgressOf('hexa-fit');
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      updatedAt: FIVE_MINUTES_LATER,
+      results: [middle],
+    });
+  });
+
+  // DS-4 and DS-12: with equal stars and moves, the result with less time
+  // stays. One millisecond is enough.
+  it('should_replace_the_stored_result_when_a_sync_brings_equal_stars_and_moves_and_less_time', async () => {
+    const lessTime = { ...middle, elapsedMs: 44999 };
+    sync.givenASync({ gameId: 'hexa-fit', score: undefined, results: [middle] });
+    sync.givenFiveMinutesPass();
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [lessTime] });
+
+    sync.thenTheSyncGivesTheStoredProgressOf('hexa-fit');
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      updatedAt: FIVE_MINUTES_LATER,
+      results: [lessTime],
+    });
+  });
+
+  it('should_keep_the_stored_result_when_a_sync_brings_equal_stars_and_moves_and_more_time', async () => {
+    const moreTime = { ...middle, elapsedMs: 45001 };
+    sync.givenASync({ gameId: 'hexa-fit', score: undefined, results: [middle] });
+    sync.givenFiveMinutesPass();
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [moreTime] });
+
+    sync.thenTheSyncGivesTheStoredProgressOf('hexa-fit');
+    sync.thenTheStoredProgressIsExactly('hexa-fit', {
+      updatedAt: FIVE_MINUTES_LATER,
+      results: [middle],
+    });
+  });
+
+  // DS-12: one sync can bring two results of one level. Only the better one
+  // stays. A row gives the two results in the order of the request.
+  it.each([
+    [betterResult, worseResult],
+    [worseResult, betterResult],
+  ])(
+    'should_keep_only_the_better_result_when_one_sync_brings_two_results_of_one_level',
+    async (first, second) => {
+      await sync.whenSyncing({ gameId: 'hexa-fit', score: undefined, results: [first, second] });
+
+      sync.thenTheSyncGivesTheStoredProgressOf('hexa-fit');
+      sync.thenTheStoredProgressIsExactly('hexa-fit', {
+        updatedAt: START,
+        results: [betterResult],
+      });
+    },
+  );
+
   // updatedAt is the instant of the last sync, also when the sync improves
   // nothing (decision 3).
   it('should_change_only_the_update_instant_when_the_same_sync_is_repeated_later', async () => {
@@ -306,6 +386,18 @@ describe('SyncProgressUseCase and the stars of a level (DS-6)', () => {
     sync.thenTheSyncFailsWithTheKind('unknown-level');
   });
 
+  // A level of another game does not count for a result (DS-6). The level
+  // has the levelId of the result, and only its gameId differs.
+  it('should_fail_with_unknown_level_when_the_level_finder_gives_a_level_of_another_game', async () => {
+    const result = play('fit-01', 1);
+    sync.givenTheLevelFinderGivesOnlyTheLevel('hexa-fit', 'fit-01');
+
+    await sync.whenSyncing({ gameId: 'hexa-sort', results: [result] });
+
+    sync.thenTheSyncFailsWith({ kind: 'unknown-level', result });
+    sync.thenNoProgressIsStoredFor('hexa-sort');
+  });
+
   // A stored row that breaks a rule has no star thresholds (#147), so it
   // holds no level for a result.
   it('should_fail_with_unknown_level_when_the_stored_row_of_the_level_is_broken', async () => {
@@ -347,6 +439,27 @@ describe('SyncProgressUseCase and the stars of a level (DS-6)', () => {
 
     sync.thenTheSyncSucceeds();
     sync.thenTheStoredProgressIs('hexa-fit', { results: [play('fit-01', 3)] });
+  });
+
+  // The level has two star thresholds, so a Sort result of three stars
+  // passes the most of that level (DS-6).
+  it('should_fail_with_too_many_stars_when_a_sort_result_passes_the_thresholds_of_its_level', async () => {
+    const over = play('sort-01', 3);
+    sync.givenTheLevelStoreHoldsASortLevel('sort-01', 2);
+
+    await sync.whenSyncing({ gameId: 'hexa-sort', results: [over] });
+
+    sync.thenTheSyncFailsWith({ kind: 'too-many-stars', result: over, most: 2 });
+    sync.thenNoProgressIsStoredFor('hexa-sort');
+  });
+
+  it('should_save_the_result_when_it_has_zero_stars', async () => {
+    const noStar = play('fit-01', 0);
+
+    await sync.whenSyncing({ gameId: 'hexa-fit', results: [noStar] });
+
+    sync.thenTheSyncSucceeds();
+    sync.thenTheStoredProgressIs('hexa-fit', { results: [noStar] });
   });
 
   // A sync with no result reads no level, so Lines and Merge need no level (#171).

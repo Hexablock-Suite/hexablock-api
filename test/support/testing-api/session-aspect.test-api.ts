@@ -38,7 +38,7 @@ import { FixedClock } from '../fixed-clock.js';
 import { InMemoryLevelRepository } from '../in-memory-level-repository.js';
 import { InMemoryProgressRepository } from '../in-memory-progress-repository.js';
 import { levelJson, levelValidators } from '../level-format.js';
-import { storeLevel } from '../level-repository.contract.js';
+import { storeLevel } from '../level-store.js';
 import { incomingLevel } from '../level-update.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
