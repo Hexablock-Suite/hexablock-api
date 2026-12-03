@@ -9,7 +9,6 @@ import { PROVIDER_DATABASE, ProviderStatesController } from './provider-states.c
 
 export interface ProviderApp {
   readonly app: INestApplication<App>;
-  close(): Promise<void>;
 }
 
 // The provider composition of the contract job (#151): AppModule on an
@@ -20,7 +19,7 @@ export interface ProviderApp {
 // always off, whatever AUTH_RATE_LIMIT holds, because the contract job signs
 // in for each provider state (#170). The app CI starts this composition too.
 // scripts/contract/start-provider.js starts it.
-export async function createProviderApp(logger: false | LogLevel[] = false): Promise<ProviderApp> {
+export async function createProviderApp(logger: false | LogLevel[]): Promise<ProviderApp> {
   const database = await createTestDatabase();
   const moduleRef = await testModuleOf(database, {
     controllers: [ProviderStatesController],
@@ -32,11 +31,5 @@ export async function createProviderApp(logger: false | LogLevel[] = false): Pro
   const app = moduleRef.createNestApplication<INestApplication<App>>({ logger });
   configureHttpApp(app);
   await app.init();
-  return {
-    app,
-    async close() {
-      await app.close();
-      await database.close();
-    },
-  };
+  return { app };
 }
