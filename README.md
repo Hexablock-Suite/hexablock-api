@@ -366,11 +366,11 @@ selects every other test of `pnpm test`. `pnpm test` runs both suites, so `pnpm 
 of `pnpm test` is in no suite. Each suite reports the tests of `test/health.e2e-spec.ts` that belong
 to the other suite as skipped.
 
-On 2026-12-02 the Vitest JSON reporter counts 1,188 tests that run in `pnpm test`: 1,070 behavior
+On 2026-12-02 the Vitest JSON reporter counts 1,182 tests that run in `pnpm test`: 1,064 behavior
 tests and 118 gate tests. Each suite also reports as skipped the tests of `test/health.e2e-spec.ts`
 that belong to the other suite: 1 in the behavior suite and 2 in the gate suite.
 
-`pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the 754 tests of
+`pnpm test:fast` is the fast feedback command for the inner loop (#256). It runs the 629 tests of
 `test/unit/` and `test/domain/`, which start no database and no HTTP application. One gate is among
 them: `test/domain/level/level-problem.spec.ts`. The command skips the integration tests of
 `test/integration/`, the e2e tests and the other gates. `pnpm test`, `pnpm verify` and the CI
