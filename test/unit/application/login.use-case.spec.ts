@@ -183,15 +183,35 @@ describe('LoginUseCase', () => {
     login.thenTheSignInRejectsWithTheHasherFailure();
   });
 
-  // #105: AuthDtoMapper builds the Username and the PasswordAttempt. The use
-  // case passes the values of the request to its ports and builds no value
-  // from a request field. A username that breaks its rule stops in the
-  // mapper, so it never reaches the use case.
+  // #105: AuthDtoMapper builds the UsernameAttempt and the PasswordAttempt.
+  // The use case takes no primitive. It asks the username attempt for the
+  // Username, and it passes the password attempt of the request to its port.
   it('should_pass_the_username_and_the_attempt_of_the_request_to_the_ports_when_user_signs_in', async () => {
     await login.whenSigningIn('ada', 'correct horse');
 
     login.thenTheSignInGivesTheTokenOfUser(1);
     login.thenThePortsGotTheUsernameAndTheAttemptOfTheRequest();
+  });
+
+  // A username that breaks its rule fails as a wrong password does, so sign-in
+  // keeps one way to fail for bad credentials (#332). The names are too short,
+  // too long, and with a character that is not allowed.
+  it.each(['ab', 'a'.repeat(33), 'ada!'])(
+    'should_fail_with_invalid_credentials_when_the_username_breaks_its_rule',
+    async (typed) => {
+      await login.whenSigningIn(typed, 'correct horse');
+
+      login.thenTheSignInFailsWithInvalidCredentials();
+    },
+  );
+
+  // No stored user has such a name, so the sign-in costs no lookup and no
+  // hash work, and the answer time tells nothing about the stored names.
+  it('should_read_no_account_and_check_no_hash_when_the_username_breaks_its_rule', async () => {
+    await login.whenSigningIn('ada!', 'correct horse');
+
+    login.thenNoPortWasCalled();
+    login.thenNoPasswordWasCheckedOrHashed();
   });
 
   // The use case asks the attempt of the request before any port call. So a

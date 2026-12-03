@@ -6,6 +6,7 @@ import { err, ok, type Result } from '../../../src/domain/shared/result.js';
 import { Password, type PasswordProblem } from '../../../src/domain/user/password.js';
 import { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { Username, type UsernameProblem } from '../../../src/domain/shared/username.js';
+import { UsernameAttempt } from '../../../src/domain/user/username-attempt.js';
 import { valueOf } from '../result.js';
 
 // Builds the request of an account port from plain values, as AuthDtoMapper
@@ -38,6 +39,8 @@ export function registerRequest(username: string, password: string): RegisterUse
   return valueOf(registerRequestOf(username, password));
 }
 
+// The request of a sign-in. Each typed text becomes an attempt, so it can
+// also break the rule of a name.
 export function loginRequest(username: string, typed: string): LoginRequest {
-  return { username: valueOf(Username.create(username)), attempt: PasswordAttempt.of(typed) };
+  return { username: UsernameAttempt.of(username), attempt: PasswordAttempt.of(typed) };
 }

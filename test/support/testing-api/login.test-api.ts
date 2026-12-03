@@ -14,6 +14,7 @@ import type { Result } from '../../../src/domain/shared/result.js';
 import { Password } from '../../../src/domain/user/password.js';
 import { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
+import { Username } from '../../../src/domain/shared/username.js';
 import {
   InMemoryUserRepository,
   PrefixPasswordHasher,
@@ -62,6 +63,7 @@ export class LoginTestApi {
   private readonly signIn = new WhenOutcome<Result<SessionToken, LoginProblem>>();
   private unhandled: unknown[] = [];
   private request: LoginRequest | undefined;
+  private typedName: string | undefined;
   private builtOnce: Built | undefined;
 
   // The account signs up through RegisterUseCase, as a player does.
@@ -213,11 +215,14 @@ export class LoginTestApi {
     expect(this.issue).not.toHaveBeenCalled();
   }
 
-  // #105: the use case passes the values of the request to its ports.
+  // #105, #332: the repository gets the Username of the typed name of the
+  // request, and the hasher gets the very password attempt of the request.
   thenThePortsGotTheUsernameAndTheAttemptOfTheRequest(): void {
     this.signIn.ran();
     expect(this.find).toHaveBeenCalledOnce();
-    expect(this.find.mock.calls[0][0]).toBe(this.request?.username);
+    const [found] = this.find.mock.calls[0];
+    expect(found).toBeInstanceOf(Username);
+    expect(receiveValueOf(found)).toBe(this.typedName);
     expect(this.verify).toHaveBeenCalledOnce();
     expect(this.verify.mock.calls[0][0]).toBe(this.request?.attempt);
   }
@@ -258,6 +263,7 @@ export class LoginTestApi {
   private async signInWith(login: Login, username: string, typed: string): Promise<this> {
     const request = loginRequest(username, typed);
     this.request = request;
+    this.typedName = username;
     await this.signIn.record(() => login.execute(request));
     return this;
   }
