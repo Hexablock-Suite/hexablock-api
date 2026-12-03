@@ -18,8 +18,7 @@ export type HeldGame = readonly [gameId: string, levelIds: readonly string[]];
 // role that a sync depends on (#193). A sync reads the levels of all its
 // results through one findFor() (#135, #171, #217). The
 // double holds a level of each named gameId and levelId, with `stars` star
-// thresholds, also for a game with no strategy, such as the slug fit of the
-// concurrency suite. It holds no broken row, so findFor() gives each held
+// thresholds, also for a game with no strategy. It holds no broken row, so findFor() gives each held
 // level that one result names, through isLevelOf(). It has no other
 // operation of the port, because a sync calls none.
 export function heldLevels(games: readonly HeldGame[], stars = 3): LevelFinder {
