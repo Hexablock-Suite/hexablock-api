@@ -31,11 +31,12 @@ HexaBlock API is the REST backend of the four HexaBlock games. It serves the cli
 - **Errors (API-FR-06):** one error body shape for every HTTP error.
 
 `src/` builds each feature above. A client reaches the health endpoint `GET /v1/health`, sign-up,
-sign-in and the level read `GET /v1/levels` with no token. `JwtAuthGuard` guards
+sign-in and the level read `GET /v1/levels` with no token. These routes need a session:
 `GET /v1/auth/me`, the progress sync `POST /v1/progress` with its read `GET /v1/progress/{gameId}`,
 the level update `PUT /v1/levels` and the leaderboard reads `GET /v1/leaderboard/{gameId}` and
-`GET /v1/leaderboard/{gameId}/levels/{levelId}`. `HttpErrorFilter` gives every HTTP error the
-`ErrorDto` body. [docs/architecture/](docs/architecture/) draws the design of this code.
+`GET /v1/leaderboard/{gameId}/levels/{levelId}`. `SessionAspect` checks the bearer token of their use
+cases, and `GET /v1/auth/me` calls `AuthenticateToken` (#331). `HttpErrorFilter` gives every HTTP
+error the `ErrorDto` body. [docs/architecture/](docs/architecture/) draws the design of this code.
 
 ## Architecture
 
@@ -135,7 +136,7 @@ Design column links the view of [classes.md](docs/architecture/classes.md#patter
 | Pattern                            | Classes                                                                                              | Quality it protects                                 | Reason                                                                                                        | Source                                                                                                                                                                                                                                                                  | Design                                                                                                                                                       |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Strategy                           | `LevelValidator`, `FitLevelValidator`, `SortLevelValidator`; `LevelValidators` picks one by `gameId` | Extensibility: a new variant adds one validator     | Each `gameId` with levels registers the validator that checks its section (§3.3, DS-6, API-FR-04, A5).        | [level-validator.ts](src/domain/level/level-validator.ts), [fit-level-validator.ts](src/domain/level/fit/fit-level-validator.ts), [sort-level-validator.ts](src/domain/level/sort/sort-level-validator.ts), [level-validators.ts](src/domain/level/level-validators.ts) | [view 1.2](docs/architecture/classes.md#view-12-the-level-schema)                                                                                            |
-| Decorator                          | `UseCaseAspect`, `LoggingAspect`                                                                     | Separation: no cross-cutting code inside a use case | An aspect of §3.5 wraps any use case and adds no code to it (API-NFR-07, A2). Q12 put the aspects in layer 2. | [use-case-aspect.ts](src/application/aspects/use-case-aspect.ts), [logging-aspect.ts](src/application/aspects/logging-aspect.ts)                                                                                                                                        | [view 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects)                                                                       |
+| Decorator                          | `UseCaseAspect`, `LoggingAspect`, `SessionAspect`                                                    | Separation: no cross-cutting code inside a use case | An aspect of §3.5 wraps any use case and adds no code to it (API-NFR-07, A2). Q12 put the aspects in layer 2. | [use-case-aspect.ts](src/application/aspects/use-case-aspect.ts), [logging-aspect.ts](src/application/aspects/logging-aspect.ts), [session-aspect.ts](src/application/aspects/session-aspect.ts)                                                                        | [view 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects)                                                                       |
 | Adapter                            | The Drizzle repositories; `SystemClock`, `ScryptPasswordHasher`, `JwtTokenIssuer`                    | Replaceability: a new database engine or driver     | A new database engine means new adapters, and the use cases do not change (§3.3, §3.4, §8).                   | [src/adapters/persistence](src/adapters/persistence), [system-clock.ts](src/adapters/clock/system-clock.ts), [scrypt-password-hasher.ts](src/adapters/crypto/scrypt-password-hasher.ts), [jwt-token-issuer.ts](src/adapters/jwt/jwt-token-issuer.ts)                    | [views 3.1, 3.2, 3.4](docs/architecture/classes.md#part-3-adapters-and-drivers)                                                                              |
 | Singleton (single-scope injection) | `AppModule` and its providers                                                                        | Consistency: one shared instance of each adapter    | One instance of each adapter for the whole API (§3.3).                                                        | [app.module.ts](src/infrastructure/app.module.ts)                                                                                                                                                                                                                       | [view 3.4](docs/architecture/classes.md#view-34-wiring)                                                                                                      |
 | Memento                            | `PlayerProgress`, `User` and their receivers                                                         | Encapsulation: the aggregate hides its state        | The aggregate has no getter: it delivers its parts to the border, and `restore()` builds it again.            | [player-progress.ts](src/domain/progress/player-progress.ts), [user.ts](src/domain/user/user.ts), [received.ts](src/adapters/received.ts)                                                                                                                               | [views 1.1](docs/architecture/classes.md#view-11-progress-and-level-results), [1.3](docs/architecture/classes.md#view-13-the-user-and-its-credential-values) |
@@ -150,7 +151,7 @@ Each principle has one example from the progress slice. Each link opens the sour
 - **Single responsibility:** [LoggingAspect](src/application/aspects/logging-aspect.ts) only
   logs each call, so [SyncProgressUseCase](src/application/progress/sync-progress.use-case.ts)
   holds no logging code.
-- **Open/closed:** a new cross-cutting concern extends
+- **Open/closed:** a new cross-cutting concern that keeps the request type extends
   [UseCaseAspect](src/application/aspects/use-case-aspect.ts) and changes one binding in
   [AppModule](src/infrastructure/app.module.ts); no use case changes, as `LoggingAspect` showed.
 - **Liskov substitution:**
@@ -160,8 +161,9 @@ Each principle has one example from the progress slice. Each link opens the sour
   takes either one.
 - **Interface segregation:** the [SyncProgress](src/application/progress/sync-progress.use-case.ts)
   input port has one `execute` method, and
-  [ProgressController](src/adapters/http/progress.controller.ts) depends only on `SyncProgress`
-  and `GetProgress`, the two ports it calls. `SyncProgressUseCase` holds only
+  [ProgressController](src/adapters/http/progress.controller.ts) depends only on
+  [ProtectedSyncProgress and ProtectedGetProgress](src/application/aspects/protected-ports.ts), the
+  two ports it calls. `SyncProgressUseCase` holds only
   [LevelFinder](src/application/ports/level-repository.ts), the one role of `LevelRepository`
   that a sync calls (#193).
 - **Dependency inversion:** the application owns the
@@ -179,20 +181,31 @@ imports no package (rule R-application-pure).
 The aspects live in the application layer: **Q12** in [layers.md](docs/architecture/layers.md#resolved-questions).
 In the session of 2026-11-06 the professor answered that the aspects talk to the use case, so they
 belong there, built as decorators with one interface common to the use cases, without libraries.
-`UseCaseAspect`, `LoggingAspect` and `AuthorizationAspect` live in [src/application/aspects](src/application/aspects).
+`UseCaseAspect`, `LoggingAspect`, `AuthorizationAspect` and `SessionAspect` live in [src/application/aspects](src/application/aspects).
 `LoggingAspect` writes a typed entry to the `Logger` port
 ([src/application/ports/logger.ts](src/application/ports/logger.ts)), and `NestLogger` in
 [src/adapters/logging](src/adapters/logging) implements it and writes the text.
 `AppModule` wraps `RegisterUseCase`, `LoginUseCase`, `AuthenticateTokenUseCase`, `SyncProgressUseCase`, `GetProgressUseCase`,
 `GetLevelsUseCase`, `UpdateLevelsUseCase`, `GetGlobalLeaderboardUseCase` and `GetLevelLeaderboardUseCase` in `LoggingAspect`,
-each under the name of its input port, so a failed sign-in leaves a log entry (#170). For `UpdateLevelsUseCase`, `AuthorizationAspect` sits inside `LoggingAspect`, so a rejected level update leaves a log entry too (#180). It logs the use case name, the outcome and, for a failure, only its `kind`, so a
+each under the name of its input port, so a failed sign-in leaves a log entry (#170). For `UpdateLevelsUseCase`, `AuthorizationAspect` sits inside `SessionAspect`, which sits inside `LoggingAspect`, so a rejected level update leaves a log entry too (#180). It logs the use case name, the outcome and, for a failure, only its `kind`, so a
 value that the client sent never reaches the log. For `GetLevels`, the aspect also writes one entry per stored level
 row that breaks a rule, with its `gameId`, `levelId` and reason code, and no section, from `unavailableLevelEntries()`.
-No use case imports the `Logger` port (rule `only-aspects-import-logger-port`, #219). A request value that breaks its rule stops in its
-DTO mapper, such as `ProgressDtoMapper`, before the use case, so the aspect writes no entry for that
+No use case imports the `Logger` port (rule `only-aspects-import-logger-port`, #219). On sign-up and sign-in, a request
+value that breaks its rule stops in `AuthDtoMapper`, before the use case, so the aspect writes no entry for that
 request. `LoggingAspect` reads the `Stopwatch` port before and after each call, and the one entry of the call carries
 `elapsedMs`, the duration in milliseconds; `PerformanceStopwatch` in [src/adapters/clock](src/adapters/clock) reads the
 monotonic clock of `performance`. No second aspect writes a timing entry (#181).
+
+The session check is an aspect too (#331). `SessionAspect` implements `UseCase` over a request that holds the session
+token, which may be absent, and the input as a `Result`. It checks the token first, through the `AuthenticateToken`
+input port: no token gives `missing-token`, and a refused token gives `invalid-token`. Neither one looks at the input.
+Then it returns a failed input as it is, or it builds the request of the use case and calls it. `AppModule` wraps
+`SyncProgressUseCase`, `GetProgressUseCase`, `UpdateLevelsUseCase`, `GetGlobalLeaderboardUseCase` and
+`GetLevelLeaderboardUseCase` in it, inside `LoggingAspect`, and gives each chain a request builder: the first three set
+the user of the session over the input, and the two leaderboards pass the input as it is. `GetLevels` needs no session,
+and `GET /v1/auth/me` calls `AuthenticateToken`. So on these five use cases a call with a missing or refused token
+writes a `failure` entry, and a call with a valid token and a refused input writes one `failure` entry with the kind
+`invalid-input` and no value of the client.
 
 ## Getting Started
 
@@ -375,7 +388,7 @@ domain data with the public factories and know no double. Each `then…` step fa
 `when…` step ran. `pnpm lint` fails on a test that asserts neither with `expect` nor through a
 `then…` step (`vitest/expect-expect`), and on a `when…` step without `await`
 (`typescript/no-floating-promises`). Every test file of `test/unit/application/` has this shape, the
-tests of `LoggingAspect` and `AuthorizationAspect` included, and so has the test of the domain
+tests of the aspects included, and so has the test of the domain
 service `LevelValidators` in `test/domain/level/`: its `when…` steps are `async` too, although
 `check()` is synchronous.
 
