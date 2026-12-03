@@ -89,6 +89,9 @@ jobs:
           path: hexablock-app
           token: ${{ steps.app-token.outputs.token }}
           sparse-checkout: pacts
+          # The self-hosted runners keep the work folder, so the token does
+          # not stay in .git/config after the checkout.
+          persist-credentials: false
       - run: pnpm contract:verify
         env:
           PACT_FILE: hexablock-app/pacts/hexablock-app-hexablock-api.json
