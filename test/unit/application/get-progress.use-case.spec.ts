@@ -11,6 +11,14 @@ describe('GetProgressUseCase (API-FR-02)', () => {
     getProgress.thenTheProgressIs(stored);
   });
 
+  it('should_fail_with_progress_not_found_when_no_progress_is_stored', async () => {
+    const getProgress = new GetProgressTestApi();
+
+    await getProgress.whenGettingTheProgressOf(1, 'hexa-lines');
+
+    getProgress.thenNoProgressIsFound();
+  });
+
   it('should_fail_with_progress_not_found_when_only_another_user_has_progress_for_game', async () => {
     const getProgress = new GetProgressTestApi().givenAStoredProgress(
       ProgressMother.startedBy(2, 'hexa-lines'),
