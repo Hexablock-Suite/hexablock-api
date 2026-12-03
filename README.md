@@ -84,8 +84,8 @@ points toward the domain.
   `pnpm arch` checks them.
 
 Full layer diagram and the place of each piece: [docs/architecture/layers.md](docs/architecture/layers.md).
-Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The type, the owner
-and the layer of each business rule:
+Classes per layer: [docs/architecture/classes.md](docs/architecture/classes.md). The id, the type, the owner,
+the layer and the test cases of each business rule:
 [the table «Business rules»](docs/architecture/classes.md#business-rules). Extension points:
 [docs/architecture/extensibility.md](docs/architecture/extensibility.md). The class to add and the file that
 registers it, per axis: [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md).
@@ -206,7 +206,7 @@ pnpm install       # also installs the git hooks
 pnpm start:dev     # http://localhost:3000/v1/health, docs at /docs, JSON at /docs-json
 ```
 
-`.node-version` names the exact Node of the three CI jobs. `engines.node` of `package.json` accepts
+`.node-version` names the exact Node of the two CI jobs. `engines.node` of `package.json` accepts
 `>=26.13.1 <27`, so a newer Node 26 also works. `engineStrict: true` in `pnpm-workspace.yaml` makes
 `pnpm install` and every `pnpm` script stop on an older or another major version (#250):
 
