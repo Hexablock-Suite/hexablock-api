@@ -114,8 +114,8 @@ definitions that the engine plays, with generic types (decision D6):
 - **`Result<T, E>`** carries an expected failure as a value, never as an exception.
 - **[`Range<T>`](src/domain/shared/range.ts)** is a closed interval over a value that orders itself
   (`T extends Ordered<T>`), with `contains(value: T): boolean`. The username (3 to 32) and password
-  (8 to 128) length limits are the `Range<CharacterCount>` values `USERNAME_LENGTH` and
-  `PASSWORD_LENGTH` in `src/domain/user`. `CharacterCount` counts code points, so an emoji is one
+  (8 to 128) length limits are the `Range<CharacterCount>` values `USERNAME_LENGTH` in
+  `src/domain/shared` and `PASSWORD_LENGTH` in `src/domain/user`. `CharacterCount` counts code points, so an emoji is one
   character. The value objects ask the ranges, and the ranges deliver their bounds to the HTTP error messages and `CredentialsDto`. The professor modeled the limits
   of the statement as a generic range with a contains method in the session of 2026-11-06.
 
