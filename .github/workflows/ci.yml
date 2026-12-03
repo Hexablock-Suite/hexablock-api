@@ -73,7 +73,9 @@ jobs:
       # hexablock-app is private, so the raw URL of its pact answers 404.
       # The GitHub App of the organization gives a token that reads the
       # contents of hexablock-app and nothing else. PACT_FILE then points the
-      # verifier at the pact of the main branch of the client.
+      # verifier at the pact of the main branch of the client. The self-hosted
+      # runners keep the work folder, so persist-credentials: false keeps the
+      # token out of .git/config after the checkout.
       - name: create a token that reads hexablock-app
         id: app-token
         uses: actions/create-github-app-token@v3
@@ -89,8 +91,6 @@ jobs:
           path: hexablock-app
           token: ${{ steps.app-token.outputs.token }}
           sparse-checkout: pacts
-          # The self-hosted runners keep the work folder, so the token does
-          # not stay in .git/config after the checkout.
           persist-credentials: false
       - run: pnpm contract:verify
         env:
