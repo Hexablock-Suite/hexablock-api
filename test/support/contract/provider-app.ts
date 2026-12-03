@@ -19,8 +19,7 @@ export interface ProviderApp {
 // queried) and LEVEL_EDITOR_IDS. The rate limit of sign-up and sign-in is
 // always off, whatever AUTH_RATE_LIMIT holds, because the contract job signs
 // in for each provider state (#170). The app CI starts this composition too.
-// scripts/contract/start-provider.js starts it; the e2e tests call it in
-// process.
+// scripts/contract/start-provider.js starts it.
 export async function createProviderApp(logger: false | LogLevel[] = false): Promise<ProviderApp> {
   const database = await createTestDatabase();
   const moduleRef = await testModuleOf(database, {
