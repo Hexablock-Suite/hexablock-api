@@ -1869,7 +1869,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Before update(), the use case reads the levels of all results in one call of
-          LevelFinder.findFor() (#217). The first result with no valid level gives
+          LevelFinder.findFor() (#217). It checks the results in order, and the first one that fails
+          a check gives its refusal:
         </text>
         <text
           x="24"
@@ -1878,8 +1879,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          unknown-level, and the first one with more stars than its level has star thresholds gives
-          too-many-stars (DS-6, #135). Both end with a 400 and save nothing.
+          unknown-level with no valid level, or too-many-stars with more stars than its level has
+          star thresholds (DS-6, #135). Both end with a 400 and save nothing.
         </text>
         <!-- Legend -->
         <line
