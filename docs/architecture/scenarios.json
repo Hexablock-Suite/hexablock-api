@@ -60,6 +60,10 @@
         {
           "file": "src/infrastructure/database/connection.ts",
           "change": "the connection and the Database type of MongoDB"
+        },
+        {
+          "file": ".dependency-cruiser.cjs",
+          "change": "persistence-adapters-import-only-drizzle allows the MongoDB driver in src/adapters/persistence/"
         }
       ],
       "unchanged": [
