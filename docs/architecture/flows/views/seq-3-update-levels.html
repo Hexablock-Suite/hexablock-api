@@ -61,7 +61,7 @@
   <body>
     <div class="frame">
       <p class="eyebrow">Sequence diagram · Use case 3 of 3</p>
-      <h1>Update levels: one guarded request and the validator strategies</h1>
+      <h1>Update levels: one guarded request and the section factories</h1>
       <svg
         viewBox="0 0 1240 1696"
         xmlns="http://www.w3.org/2000/svg"
@@ -81,14 +81,14 @@
           LevelEditors gets a failed Result of kind not-a-level-editor in a break fragment, and the
           controller answers 403; otherwise the aspect calls UpdateLevelsUseCase and returns its
           Result unchanged (#180). For each level, the LevelValidators domain service finds the
-          LevelValidator strategy of its gameId with GameId.equals(); the strategy picks the section
-          type, the section checks its own shape and rules, and LevelValidators builds the level.
-          With no problem, the use case saves each level with LevelUpdater.update(gameId, levelId,
-          change), the role of the LevelRepository port that it holds (#193): DrizzleLevelRepository
-          opens one transaction, locks the gameId and the levelId, and the change asks the incoming
-          level: level.decideReplace(stored) decides the version rule of S3-10 over the stored
-          state, absent, valid or broken (#174). Otherwise the use case returns a failed Result, and
-          the controller answers a 400 whose details LevelDtoMapper writes. A note on the strategy
+          LevelValidator of its gameId with GameId.equals(); it creates the section, the section
+          checks its own shape and rules, and LevelValidators builds the level. With no problem, the
+          use case saves each level with LevelUpdater.update(gameId, levelId, change), the role of
+          the LevelRepository port that it holds (#193): DrizzleLevelRepository opens one
+          transaction, locks the gameId and the levelId, and the change asks the incoming level:
+          level.decideReplace(stored) decides the version rule of S3-10 over the stored state,
+          absent, valid or broken (#174). Otherwise the use case returns a failed Result, and the
+          controller answers a 400 whose details LevelDtoMapper writes. A note on the validator
           gives the Fit path: FitLevelValidator finds the Topology of the level in Topologies, and
           FitSection checks A5 on it; a topology with no entry gives unknown-topology. The same note
           gives the Sort path: SortLevelValidator asks SortSection.of(raw) to check the radius, the
@@ -96,7 +96,7 @@
           Coordinate values that the request carries, and GetLevels, which only calls
           LevelLister.list(). The footnote also says that LevelDefinition is an entity and the
           aggregate root of one level with private fields, that FitSection and SortSection are value
-          objects, and that LevelValidator and its validators form the Strategy pattern.
+          objects, and that LevelValidator and its validators form a Factory Method.
         </desc>
         <defs>
           <marker
@@ -1329,7 +1329,7 @@
         >
           Result&lt;TSection, …&gt;
         </text>
-        <!-- Note: the Fit and the Sort paths of the strategy, anchored to its activation -->
+        <!-- Note: the Fit and the Sort paths of the factory, anchored to its activation -->
         <line
           x1="1000.5"
           y1="774"
@@ -1436,7 +1436,7 @@
         >
           bad radius: invalid-radius
         </text>
-        <!-- Action: LevelValidators builds the level with the section that the strategy gave. A mask of the paper color keeps the LevelValidator lifeline out of each action text. -->
+        <!-- Action: LevelValidators builds the level with the section that the factory gave. A mask of the paper color keeps the LevelValidator lifeline out of each action text. -->
         <rect x="864" y="811" width="168" height="12" fill="#f3f5f6" />
         <text x="867" y="820" fill="#5b6873" font-size="8" font-family="'IBM Plex Mono', monospace">
           LevelDefinition.of(…, section)
@@ -1816,8 +1816,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the strategy that LevelValidators finds with GameId.equals() for the gameId of the level:
-          FitLevelValidator or SortLevelValidator. It picks the section
+          the validator that LevelValidators finds with GameId.equals() for the gameId of the level:
+          FitLevelValidator or SortLevelValidator. It creates the
         </text>
         <text
           x="24"
@@ -1826,8 +1826,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          type, the section checks its own shape and holds its rules, and LevelValidators builds the
-          level with LevelDefinition.of(), so no unchecked level exists.
+          section, the section checks its own shape and holds its rules, and LevelValidators builds
+          the level with LevelDefinition.of(), so no unchecked level exists.
         </text>
         <text
           x="24"
@@ -1886,8 +1886,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelValidator and its validators (FitLevelValidator, SortLevelValidator) form the
-          Strategy pattern.
+          LevelValidator and its validators (FitLevelValidator, SortLevelValidator) form a Factory
+          Method.
         </text>
         <text
           x="24"

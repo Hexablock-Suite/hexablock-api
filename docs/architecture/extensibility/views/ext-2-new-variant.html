@@ -72,12 +72,12 @@
         <desc id="ext2variant-desc">
           Extensibility diagram of layer 1 showing what a new variant with level files adds: a
           section type bound to TSection of the LevelDefinition aggregate root, which checks its own
-          shape and holds its rules, and a LevelValidator strategy that only picks that section
-          type. The composition root registers the strategy for its gameId in the LevelValidators
-          domain service, which creates each level. FitSection and SortSection are the existing
-          cases, and the declared Fill section and validator are placeholders. FitLevelValidator
-          finds the Topology of the level in Topologies, so a new topology adds one Topology class.
-          A dashed frame labelled Aggregate encloses LevelDefinition and its section types.
+          shape and holds its rules, and a LevelValidator that only creates that section type. The
+          composition root registers the validator for its gameId in the LevelValidators domain
+          service, which creates each level. FitSection and SortSection are the existing cases, and
+          the declared Fill section and validator are placeholders. FitLevelValidator finds the
+          Topology of the level in Topologies, so a new topology adds one Topology class. A dashed
+          frame labelled Aggregate encloses LevelDefinition and its section types.
         </desc>
         <defs>
           <marker
@@ -169,7 +169,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          STRATEGY · §3.3 · DS-6
+          FACTORY METHOD · DS-6
         </text>
         <!-- Group frame: the Aggregate frame of LevelDefinition encloses the root and its section types. -->
         <rect
@@ -392,7 +392,7 @@
         <text x="80" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - section: TSection
         </text>
-        <!-- Class: LevelValidators («domain service»: picks the strategy by gameId) -->
+        <!-- Class: LevelValidators («domain service»: picks the validator by gameId) -->
         <rect
           x="640"
           y="96"
@@ -453,7 +453,7 @@
         <text x="678" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Result&lt;LevelDefinition, LevelProblem&gt;
         </text>
-        <!-- Class: LevelValidator (focal, the strategy a variant implements) -->
+        <!-- Class: LevelValidator (focal, the factory a variant implements) -->
         <rect
           x="432"
           y="320"
@@ -746,7 +746,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A new variant with level files adds one section type, one strategy and one entry for its
+          A new variant with level files adds one section type, one validator and one entry for its
           gameId in the composition root (decision 5). LevelDefinition,
         </text>
         <text
@@ -766,8 +766,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          The section type checks its own shape and holds its rules, and the strategy only picks it.
-          LevelValidators finds a strategy with GameId.equals(), never a Map.
+          The section type checks its own shape and holds its rules, and the validator only creates
+          it. LevelValidators finds a validator with GameId.equals(), never a Map.
         </text>
         <text
           x="24"

@@ -61,7 +61,7 @@
   <body>
     <div class="frame">
       <p class="eyebrow">Class diagram · Use case slice 3 of 3</p>
-      <h1>Update levels: one guarded request and the validator strategies</h1>
+      <h1>Update levels: one guarded request and the section factories</h1>
       <svg
         viewBox="0 0 1240 1908"
         xmlns="http://www.w3.org/2000/svg"
@@ -84,16 +84,16 @@
           UpdateLevels and holds the LevelUpdater role and LevelValidators, and AuthorizationAspect,
           which carries the stereotype «aspect» (#182), holds LevelEditors and wraps the
           UpdateLevels port; UseCaseAspect declares the wrapped port, so view 2.1 draws that line
-          (#180). In layer 1, the LevelValidators domain service holds one LevelValidator strategy
-          per gameId in a list of entries and creates each LevelDefinition aggregate root;
-          FitLevelValidator and SortLevelValidator implement LevelValidator and pick their section
-          type. FitLevelValidator holds Topologies and gives FitSection the Topology of the level. A
+          (#180). In layer 1, the LevelValidators domain service holds one LevelValidator per gameId
+          in a list of entries and creates each LevelDefinition aggregate root; FitLevelValidator
+          and SortLevelValidator implement LevelValidator and create their section.
+          FitLevelValidator holds Topologies and gives FitSection the Topology of the level. A
           dashed frame labelled Aggregate marks the boundary of LevelDefinition; views 2 and 5 of
           Part 1 draw its members. The footnote says that a level that fails its check leaves the
           stored levels unchanged, that each save asks decideReplace() of the incoming level (S3-10,
           #174), that FitSection and SortSection are value objects of the aggregate of
-          LevelDefinition, that LevelValidator and its validators form the Strategy pattern, and
-          that AppModule binds UpdateLevels to
+          LevelDefinition, that LevelValidator and its validators form a Factory Method, and that
+          AppModule binds UpdateLevels to
           LoggingAspect(SessionAspect(AuthorizationAspect(UpdateLevelsUseCase))), so an account
           outside LevelEditors gets a 403 after LevelDtoMapper has checked the body.
         </desc>
@@ -1487,7 +1487,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           UpdateLevelsUseCase asks LevelValidators to check every level. The domain service finds
-          the strategy of the gameId with GameId.equals(), the strategy picks
+          the validator of the gameId with GameId.equals(), its sectionOf() creates
         </text>
         <text
           x="24"
@@ -1496,8 +1496,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          the section type, the section checks its own shape and holds its rules, and
-          LevelValidators creates the level with LevelDefinition.of() (decisions 4 and 5).
+          the section, the section checks its own shape and holds its rules, and LevelValidators
+          creates the level with LevelDefinition.of() (decisions 4 and 5).
         </text>
         <text
           x="24"
@@ -1527,7 +1527,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A LevelDefinition is a valid level whose section type only its strategy knows.
+          A LevelDefinition is a valid level whose section type only its validator knows.
           DrizzleLevelRepository saves one level per transaction and restores each row through
           LevelValidators (view 3.2).
         </text>
@@ -1579,8 +1579,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelValidator and its validators (FitLevelValidator, SortLevelValidator) form the
-          Strategy pattern.
+          LevelValidator and its validators (FitLevelValidator, SortLevelValidator) form a Factory
+          Method.
         </text>
         <text
           x="24"
