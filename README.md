@@ -9,6 +9,8 @@
 ## Project Title & Badges
 
 [![hexablock-api CI](https://img.shields.io/github/actions/workflow/status/Hexablock-Suite/hexablock-api/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=262830)](https://github.com/Hexablock-Suite/hexablock-api/actions/workflows/ci.yml)
+[![Types of tests: unit, integration, end to end, contract](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20e2e%20%7C%20contract-2ea44f?style=flat-square&labelColor=262830)](#running-tests)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=262830)](LICENSE)
 
 REST backend: users, progress, leaderboards and level definitions, with Drizzle and OpenAPI docs.
 
@@ -90,6 +92,36 @@ registers it, per axis: [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md).
 How one request crosses the layers, as a class view and a sequence diagram:
 [docs/architecture/flows.md](docs/architecture/flows.md).
 
+### Class diagram
+
+![All classes of the API in four Clean layer bands, with the frameworks and drivers at the top and the entities at the bottom, and every class, interface and type with its members and its lines](docs/architecture/classes/all-classes.png)
+
+This image is page 1 of [classes.drawio](docs/architecture/classes.drawio): every class, interface
+and type of the model once, by layer. The title of the image names the commit of the code that it
+shows. The image is large: open it at full size to read the class names.
+[docs/architecture/classes.md](docs/architecture/classes.md) draws each part in smaller views and
+gives the reasons.
+
+The image of all the classes does not mark the patterns. The three views below do.
+
+![View 1.2, the level schema: a Strategy frame around Topology, its three topologies and Topologies, and a Factory Method frame around LevelValidator, FitLevelValidator and SortLevelValidator](docs/architecture/classes/views/domain-2-levels.png)
+
+[View 1.2](docs/architecture/classes.md#view-12-the-level-schema), the level schema. `Topology` is a
+Strategy: each level topology holds, turns and moves a cell in its own way. `LevelValidator` is a
+Factory Method: each validator creates the section of its game.
+
+![View 2.1, the use case contract: a Decorator frame around UseCaseAspect, LoggingAspect, AuthorizationAspect and SessionAspect, which wrap the UseCase interface](docs/architecture/classes/views/uc-1-contract.png)
+
+[View 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects), the use case
+contract. The aspects are a Decorator over `UseCase`. `SessionAspect` changes the type of the
+request, so it is not a plain Decorator (decision 14 of `classes.md`).
+
+![View 3.4, wiring: AppModule with its bindings, an Adapter frame around SystemClock, ScryptPasswordHasher and JwtTokenIssuer, and a note that names the single-scope injection as the Singleton](docs/architecture/classes/views/ad-4-wiring.png)
+
+[View 3.4](docs/architecture/classes.md#view-34-wiring), wiring. `SystemClock`,
+`ScryptPasswordHasher` and `JwtTokenIssuer` are Adapters of the ports of layer 2. The note names the
+single-scope injection of `AppModule` as the Singleton.
+
 ## Generic Engine
 
 The API has no game engine; the generic engine lives in the app. The API stores the level
@@ -128,6 +160,13 @@ and one section DTO. The use cases, the aggregate and the ports do not change, a
 its own adds a `LevelProblem` code ([docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) lists the files).
 See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
 and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classes.md).
+
+![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects and the level validators](docs/architecture/extensibility/views/ext-1-overview.png)
+
+[View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes).
+The application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame
+around it is one extension axis. [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) gives, per axis, the
+class to add and the file that registers it.
 
 ## Design Patterns
 
@@ -288,14 +327,35 @@ ports share it.
 
 ## SOLID Principles
 
-Each principle has one example from the progress slice. Each link opens the source file.
+Each principle has one example from the progress slice. Each link opens the source file. Each snippet
+is a copy of lines of one linked file.
 
 - **Single responsibility:** [LoggingAspect](src/application/aspects/logging-aspect.ts) only
   logs each call, so [SyncProgressUseCase](src/application/progress/sync-progress.use-case.ts)
   holds no logging code.
+
+  ```ts
+    constructor(
+      private readonly progress: ProgressRepository,
+      private readonly levels: LevelFinder,
+      private readonly clock: Clock,
+    ) {}
+  ```
+
 - **Open/closed:** a new cross-cutting concern that keeps the request type extends
   [UseCaseAspect](src/application/aspects/use-case-aspect.ts) and changes one binding in
   [AppModule](src/infrastructure/app.module.ts); no use case changes, as `LoggingAspect` showed.
+
+  ```ts
+  export abstract class UseCaseAspect<TRequest, TResponse> implements UseCase<TRequest, TResponse> {
+    constructor(protected readonly inner: UseCase<TRequest, TResponse>) {}
+
+    execute(request: TRequest): Promise<TResponse> {
+      return this.inner.execute(request);
+    }
+  }
+  ```
+
 - **Liskov substitution:** [SyncProgressUseCase](src/application/progress/sync-progress.use-case.ts)
   takes any [ProgressRepository](src/application/ports/progress-repository.ts):
   [DrizzleProgressRepository](src/adapters/persistence/drizzle-progress-repository.ts) in
@@ -303,10 +363,10 @@ Each principle has one example from the progress slice. Each link opens the sour
   use case tests, with no change in the use case.
 
   ```ts
-  find(key: ProgressKey): Promise<PlayerProgress | null> {
-    const stored = this.progressByKey.get(textOf(key));
-    return Promise.resolve(stored === undefined ? null : copyOf(stored));
-  }
+    find(key: ProgressKey): Promise<PlayerProgress | null> {
+      const stored = this.progressByKey.get(textOf(key));
+      return Promise.resolve(stored === undefined ? null : copyOf(stored));
+    }
   ```
 
 - **Interface segregation:** the [SyncProgress](src/application/progress/sync-progress.use-case.ts)
@@ -316,10 +376,27 @@ Each principle has one example from the progress slice. Each link opens the sour
   two ports it calls. `SyncProgressUseCase` holds only
   [LevelFinder](src/application/ports/level-repository.ts), the one role of `LevelRepository`
   that a sync calls (#193).
+
+  ```ts
+    constructor(
+      @Inject(SYNC_PROGRESS) private readonly syncProgress: ProtectedSyncProgress,
+      @Inject(GET_PROGRESS) private readonly getProgress: ProtectedGetProgress,
+    ) {}
+  ```
+
 - **Dependency inversion:** the application owns the
   [ProgressRepository](src/application/ports/progress-repository.ts) port,
   [DrizzleProgressRepository](src/adapters/persistence/drizzle-progress-repository.ts) implements
   it, and [AppModule](src/infrastructure/app.module.ts) binds one to the other.
+
+  ```ts
+      {
+        provide: PROGRESS_REPOSITORY,
+        inject: [DATABASE],
+        useFactory: (database: Database): ProgressRepository =>
+          new DrizzleProgressRepository(database),
+      },
+  ```
 
 ## AOP
 
