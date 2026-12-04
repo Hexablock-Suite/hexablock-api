@@ -426,6 +426,14 @@ gives the options of both commands.
   `pnpm levels:check` as above before players get that release.
 - During a defense, nothing merges into `main`.
 
+**Level versions.** A new version of a level keeps at least as many star thresholds, and a level
+with results is not removed from the store by hand. The rule binds whoever edits a bundled level
+file of hexablock-app, and whoever works on the database. No gate holds it: `PUT /v1/levels`
+compares only the `version` (S3-10). A change that breaks it can make each sync of that game answer
+400 for a player with an old result. Decision 22 of
+[classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team) gives the reason and
+the limit.
+
 #### Limits of the free service
 
 - **One instance.** The sign-in throttle counts in the memory of that instance. It assumes that one
@@ -475,14 +483,6 @@ The first deploy must confirm these points:
 
 If Render cannot use the Node or the pnpm version, record the build log and open an issue for a
 Dockerfile.
-
-**Level versions.** A new version of a level keeps at least as many star thresholds, and a level
-with results is not removed from the store by hand. The rule binds whoever edits a bundled level
-file of hexablock-app, and whoever works on the database. No gate holds it: `PUT /v1/levels`
-compares only the `version` (S3-10). A change that breaks it can make each sync of that game answer
-400 for a player with an old result. Decision 22 of
-[classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team) gives the reason and
-the limit.
 
 ## Running Tests
 
