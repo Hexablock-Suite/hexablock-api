@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- Decision 11 of `docs/architecture/classes.md` says why one broken stored username fails the whole leaderboard and what that costs, and the text about the leaderboard reader says why it joins `users` and asks no port of the user module ([#237](https://github.com/Hexablock-Suite/hexablock-api/issues/237)).
 - The table «Business rules» lists the log and error rules `X-01`, `X-03` and `X-06` with their test cases and the new rows `ACC-17` and `X-07`, retypes `LVL-26`, `LVL-41` and `LVL-42` to enterprise, says when an application rule lives in the domain and makes `LVL-02` agree with decision 5 ([#326](https://github.com/Hexablock-Suite/hexablock-api/issues/326)).
 - `docs/architecture/classes.md` writes the reasons behind the code decisions, with the code that each one explains ([#298](https://github.com/Hexablock-Suite/hexablock-api/issues/298)). The pattern tables and the views now name `Topology` as the Strategy and `LevelValidator` as a Factory Method, `Topologies` is a plain class, and Memento leaves. The section «Deploy» of the README states a rule for a new level version. No file of `src/` or `test/` and no behavior changes.
 - `readAuthThrottle()` sets `blockDuration` of the sign-in limit to the one-minute window, so the block time is explicit and the behavior does not change; API-FR-01 says that the block lasts 60 s from the first request over the limit ([#329](https://github.com/Hexablock-Suite/hexablock-api/issues/329)).
