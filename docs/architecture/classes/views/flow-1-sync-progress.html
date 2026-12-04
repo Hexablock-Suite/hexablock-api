@@ -74,20 +74,22 @@
         <desc id="flow1syncprogress-desc">
           Cross-layer class diagram of the sync progress use case. In layer 3, ProgressController
           holds the ProtectedSyncProgress input port, whose request carries the session token, and
-          uses ProgressDtoMapper, DrizzleProgressRepository implements ProgressRepository, and
-          SystemClock implements Clock. In layer 2, SessionAspect, which carries «aspect»,
-          implements ProtectedSyncProgress, holds the AuthenticateToken input port and wraps
-          SyncProgress (#331). SyncProgressUseCase implements SyncProgress, takes a
-          SyncProgressRequest, which holds its LevelResult values through a use arrow results 0..*,
-          and holds the ProgressRepository and Clock ports, and the Clock gives a SyncInstant. Its
-          member levels has the type LevelFinder, the role of the LevelRepository port that a sync
-          calls (#193). In layer 1, the use case creates the ProgressKey of the userId and the
-          gameId of the request, and updates the PlayerProgress aggregate of that key at that
-          instant. The aggregate keeps its LevelResult values and the SyncInstant of its last sync.
-          LevelResult keeps its four value objects private, takes them built in of(), and delivers
-          all four to a LevelResultReceiver with deliverTo(). ProgressDtoMapper builds the GameId,
-          the Score and each value of a LevelResult through factories that return a Result. A dashed
-          frame labelled Aggregate encloses PlayerProgress and the value objects that it holds.
+          uses ProgressDtoMapper, which builds a SyncProgressInput, a SyncProgressRequest without
+          userId. DrizzleProgressRepository implements ProgressRepository, and SystemClock
+          implements Clock. In layer 2, SessionAspect, which carries «aspect», implements
+          ProtectedSyncProgress, holds the AuthenticateToken input port and wraps SyncProgress
+          (#331). A corner box gives its type parameters TInput, TRequest, TValue and TError.
+          SyncProgressUseCase implements SyncProgress, takes a SyncProgressRequest, which holds its
+          LevelResult values through a use arrow results 0..*, and holds the ProgressRepository and
+          Clock ports, and the Clock gives a SyncInstant. Its member levels has the type
+          LevelFinder, the role of the LevelRepository port that a sync calls (#193). In layer 1,
+          the use case creates the ProgressKey of the userId and the gameId of the request, and
+          updates the PlayerProgress aggregate of that key at that instant. The aggregate keeps its
+          LevelResult values and the SyncInstant of its last sync. LevelResult keeps its four value
+          objects private, takes them built in of(), and delivers all four to a LevelResultReceiver
+          with deliverTo(). ProgressDtoMapper builds the GameId, the Score and each value of a
+          LevelResult through factories that return a Result. A dashed frame labelled Aggregate
+          encloses PlayerProgress and the value objects that it holds.
         </desc>
         <defs>
           <marker
@@ -170,7 +172,7 @@
           Aggregate · PlayerProgress · decision 2
         </text>
         <!-- Relationships (drawn before boxes) -->
-        <!-- ProgressController holds SyncProgress: use -->
+        <!-- ProgressController holds ProtectedSyncProgress: use (#331) -->
         <path
           d="M560 376 L560 660"
           fill="none"
@@ -186,9 +188,17 @@
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
-        <!-- ProgressDtoMapper returns a SyncProgressRequest: use -->
+        <!-- ProgressDtoMapper builds a SyncProgressInput: use (#331) -->
         <path
-          d="M1010 576 L1010 830"
+          d="M1010 576 L1010 668"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flow1syncprogress-open)"
+        />
+        <!-- SyncProgressInput is a SyncProgressRequest without userId: use (#331) -->
+        <path
+          d="M1064 740 L1064 830"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -331,9 +341,9 @@
         >
           uses
         </text>
-        <rect x="1016" y="583" width="112" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="1016" y="583" width="40" height="12" rx="2" fill="#e2ebf8" />
         <text
-          x="1072"
+          x="1036"
           y="592"
           fill="#7d8a94"
           font-size="8"
@@ -341,7 +351,19 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          fills all but userId
+          builds
+        </text>
+        <rect x="1070" y="778" width="82" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="1111"
+          y="787"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          all but userId
         </text>
         <rect x="931" y="960" width="38" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -945,6 +967,48 @@
           Promise&lt;Result&lt;PlayerProgress, ProgressProblem&gt;&gt;
         </text>
 
+        <!-- Class: SyncProgressInput (a type alias of src/application/aspects/protected-ports.ts, #331) -->
+        <rect
+          x="948"
+          y="668"
+          width="212"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="1054"
+          y="688"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SyncProgressInput
+        </text>
+        <text
+          x="1054"
+          y="702"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          src/application/aspects/
+        </text>
+        <line x1="948" y1="712" x2="1160" y2="712" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="954"
+          y="728"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          = Omit&lt;SyncProgressRequest, 'userId'&gt;
+        </text>
         <!-- Class: SyncProgressRequest («request») -->
         <rect
           x="964"
@@ -1724,6 +1788,28 @@
         >
           ProgressKeyReceiver): void
         </text>
+        <!-- UML template boxes: type parameters on the top-right corner -->
+        <rect
+          x="304"
+          y="650"
+          width="176"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="392"
+          y="662"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          TInput, TRequest, TValue, TError
+        </text>
         <!-- Footnote -->
         <text
           x="24"
@@ -1742,7 +1828,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          ProgressController asks ProgressDtoMapper for the input of the sync and calls
+          ProgressController asks ProgressDtoMapper for the SyncProgressInput of the sync and calls
           ProtectedSyncProgress with it and the token. SyncProgressUseCase runs one
         </text>
         <text
@@ -1953,6 +2039,26 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           Aggregate frame · root and its members
+        </text>
+        <rect
+          x="760"
+          y="2134"
+          width="28"
+          height="12"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="796"
+          y="2143"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Corner box · type parameters
         </text>
       </svg>
     </div>

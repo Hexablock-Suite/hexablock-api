@@ -3,11 +3,38 @@
     "all-classes": {
       "1": [
         {
+          "group": "domain|aggregate PlayerProgress",
+          "types": ["PlayerProgress", "Score", "ProgressKey", "LevelResult", "SyncInstant", "Stars"]
+        },
+        {
+          "group": "domain|aggregate User",
+          "types": ["User", "PasswordHash", "Username"]
+        },
+        {
+          "group": "domain|aggregate LevelDefinition",
+          "types": [
+            "LevelDefinition",
+            "LevelOrder",
+            "LevelVersion",
+            "Coordinate",
+            "Rotation",
+            "TopologyId",
+            "FitSection",
+            "Placement",
+            "FitStarThreshold",
+            "PieceId",
+            "FitPiece",
+            "SortSection",
+            "BoardRadius",
+            "GoalCount",
+            "StackSource",
+            "Seed",
+            "TileColor"
+          ]
+        },
+        {
           "group": "domain|src/domain/progress",
           "types": [
-            "PlayerProgress",
-            "Score",
-            "ProgressKey",
             "LevelResultReceiver",
             "SyncInstantProblem",
             "StandingProblem",
@@ -17,9 +44,7 @@
             "ScoreProblem",
             "LevelsCompletedProblem",
             "ProgressKeyReceiver",
-            "LevelResult",
             "Standing",
-            "SyncInstant",
             "RankedBoard",
             "BoardEntry",
             "RankedBoardReceiver",
@@ -29,10 +54,8 @@
         {
           "group": "domain|src/domain/user",
           "types": [
-            "User",
             "PasswordAttempt",
             "UsernameAttempt",
-            "PasswordHash",
             "UserReceiver",
             "PasswordHashProblem",
             "PasswordProblem",
@@ -44,11 +67,6 @@
         {
           "group": "domain|src/domain/level",
           "types": [
-            "LevelDefinition",
-            "LevelOrder",
-            "LevelVersion",
-            "Coordinate",
-            "Rotation",
             "LevelSection",
             "LevelValidatorEntry",
             "Topologies",
@@ -63,7 +81,6 @@
             "LevelProblem",
             "StoredLevel",
             "LevelValidator",
-            "TopologyId",
             "StoredLevelProblem"
           ]
         },
@@ -73,26 +90,11 @@
         },
         {
           "group": "domain|src/domain/level/fit",
-          "types": [
-            "FitSection",
-            "FitLevelValidator",
-            "Placement",
-            "FitStarThreshold",
-            "PieceId",
-            "FitPiece"
-          ]
+          "types": ["FitLevelValidator"]
         },
         {
           "group": "domain|src/domain/level/sort",
-          "types": [
-            "SortLevelValidator",
-            "SortSection",
-            "BoardRadius",
-            "GoalCount",
-            "StackSource",
-            "Seed",
-            "TileColor"
-          ]
+          "types": ["SortLevelValidator"]
         }
       ],
       "2": [
@@ -303,11 +305,38 @@
     "part-domain": {
       "1": [
         {
-          "group": "domain|src/domain/level",
+          "group": "domain|aggregate PlayerProgress",
+          "types": ["PlayerProgress", "Score", "ProgressKey", "SyncInstant", "LevelResult", "Stars"]
+        },
+        {
+          "group": "domain|aggregate User",
+          "types": ["User", "PasswordHash", "Username"]
+        },
+        {
+          "group": "domain|aggregate LevelDefinition",
           "types": [
             "LevelDefinition",
             "LevelOrder",
             "LevelVersion",
+            "TopologyId",
+            "Coordinate",
+            "Rotation",
+            "FitSection",
+            "Placement",
+            "FitPiece",
+            "PieceId",
+            "FitStarThreshold",
+            "SortSection",
+            "BoardRadius",
+            "GoalCount",
+            "StackSource",
+            "Seed",
+            "TileColor"
+          ]
+        },
+        {
+          "group": "domain|src/domain/level",
+          "types": [
             "LevelSection",
             "LevelValidatorEntry",
             "Topologies",
@@ -322,18 +351,12 @@
             "Topology",
             "StoredLevel",
             "LevelValidator",
-            "TopologyId",
-            "Coordinate",
-            "Rotation",
             "StoredLevelProblem"
           ]
         },
         {
           "group": "domain|src/domain/progress",
           "types": [
-            "PlayerProgress",
-            "Score",
-            "ProgressKey",
             "StandingProblem",
             "ScoreProblem",
             "LevelsCompletedProblem",
@@ -342,8 +365,6 @@
             "StandingReceiver",
             "SyncInstantProblem",
             "ProgressKeyReceiver",
-            "SyncInstant",
-            "LevelResult",
             "LevelResultReceiver",
             "Rank",
             "RankedBoard",
@@ -358,34 +379,17 @@
         },
         {
           "group": "domain|src/domain/level/fit",
-          "types": [
-            "FitLevelValidator",
-            "FitSection",
-            "Placement",
-            "FitPiece",
-            "PieceId",
-            "FitStarThreshold"
-          ]
+          "types": ["FitLevelValidator"]
         },
         {
           "group": "domain|src/domain/level/sort",
-          "types": [
-            "SortLevelValidator",
-            "SortSection",
-            "BoardRadius",
-            "GoalCount",
-            "StackSource",
-            "Seed",
-            "TileColor"
-          ]
+          "types": ["SortLevelValidator"]
         },
         {
           "group": "domain|src/domain/user",
           "types": [
-            "User",
             "PasswordAttempt",
             "UsernameAttempt",
-            "PasswordHash",
             "PasswordHashProblem",
             "PasswordProblem",
             "Password",
@@ -691,7 +695,6 @@
           "group": "ref|usecases",
           "types": [
             "LeaderboardEntry",
-            "SyncProgress",
             "GetProgressRequest",
             "GetLevels",
             "Login",
@@ -712,7 +715,6 @@
             "AuthenticateToken",
             "RegisterUserRequest",
             "ProgressChange",
-            "UpdateLevels",
             "LoginRequest",
             "UpdateLevelsRequest",
             "IncomingLevel",
@@ -722,7 +724,6 @@
             "UnknownLevel",
             "LevelProblemReport",
             "InvalidLevels",
-            "SyncProgressRequest",
             "GlobalLeaderboard",
             "ThrownValue",
             "RegisterUser",
