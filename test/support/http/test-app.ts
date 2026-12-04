@@ -33,11 +33,13 @@ const UNUSED_DATABASE_URL = 'postgres://test:test@127.0.0.1:1/unused';
 // (#145). A LEVEL_EDITOR_IDS of the shell never reaches a test. The rate
 // limit of sign-up and sign-in is off, because the tests sign in many times
 // from one client (#170). An AUTH_RATE_LIMIT of the shell never reaches a test.
+// No proxy is trusted (#264). A TRUST_PROXY of the shell never reaches a test.
 export function stubTestEnvironment(): void {
   vi.stubEnv('JWT_SECRET', TEST_JWT_SECRET);
   vi.stubEnv('DATABASE_URL', UNUSED_DATABASE_URL);
   vi.stubEnv('LEVEL_EDITOR_IDS', '');
   vi.stubEnv('AUTH_RATE_LIMIT', 'off');
+  vi.stubEnv('TRUST_PROXY', '');
 }
 
 export interface TestApp {
@@ -66,6 +68,8 @@ export interface TestAppOptions extends Pick<TestModuleOptions, 'clock' | 'userI
   // The AUTH_RATE_LIMIT of the app (#170). Without it, the limit is off.
   // null leaves the variable unset, so the default limit applies.
   readonly authRateLimit?: string | null;
+  // The TRUST_PROXY of the app (#264). Without it, no proxy is trusted.
+  readonly trustProxy?: string;
 }
 
 // Builds the module of AppModule on the given database. The user, progress
@@ -119,6 +123,9 @@ export async function createTestApp(
   }
   if (options.authRateLimit !== undefined) {
     vi.stubEnv('AUTH_RATE_LIMIT', options.authRateLimit ?? undefined);
+  }
+  if (options.trustProxy !== undefined) {
+    vi.stubEnv('TRUST_PROXY', options.trustProxy);
   }
   const database = await createTestDatabase();
   const moduleRef = await testModuleOf(database, {

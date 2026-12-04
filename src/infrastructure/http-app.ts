@@ -27,7 +27,36 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   return document;
 }
 
+// Reads TRUST_PROXY: the number of proxy hops in front of the API (#264). The
+// rate limit of sign-up and sign-in counts by the client address. An unset or
+// empty variable gives no number, so the API trusts no proxy. Any other value
+// that is not a whole number of 1 or more stops the start, as a wrong
+// AUTH_RATE_LIMIT does. `true` stops the start too: Express would then take
+// the leftmost address of X-Forwarded-For, which a client can invent.
+function readTrustProxy(env: NodeJS.ProcessEnv = process.env): number | undefined {
+  const value = (env.TRUST_PROXY ?? '').trim();
+  if (value === '') {
+    return undefined;
+  }
+  const hops = Number(value);
+  if (!/^\d+$/.test(value) || hops < 1) {
+    throw new Error(
+      `TRUST_PROXY holds "${env.TRUST_PROXY}", which is not a whole number of 1 or more.`,
+    );
+  }
+  return hops;
+}
+
 export function configureHttpApp(app: INestApplication): void {
+  const proxyHops = readTrustProxy();
+  if (proxyHops !== undefined) {
+    // INestApplication has no `set` of Express, so the setting goes to the
+    // instance of the HTTP adapter.
+    const express = app.getHttpAdapter().getInstance() as {
+      set(setting: 'trust proxy', hops: number): void;
+    };
+    express.set('trust proxy', proxyHops);
+  }
   // Every route is served under the /v1 URI version prefix (decision of
   // 2026-11-23, recorded in docs/REQUIREMENTS.md). No other form of HTTP
   // versioning: the prefix is exactly v1.
