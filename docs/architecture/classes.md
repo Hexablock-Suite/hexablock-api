@@ -23,6 +23,8 @@ The file is generated from the code at `ae1d0de` plus the views of this page, by
 
 A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of the tool to write the order into `classes.layout.json`, and generate the file again. Commit `classes.drawio` and `classes.layout.json` together. Any other hand edit is lost at the next generation: a pixel position, a line route, a text or a style.
 
+[`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it ([#328](https://github.com/Hexablock-Suite/hexablock-api/issues/328)). The title of the image names the commit of the code that it shows. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
+
 ## How to read it
 
 - The colored zone is the Clean layer, with the colors of [layers.md](layers.md): yellow for layer 1, purple for layer 2, light blue for layer 3 and dark blue for layer 4.
@@ -544,3 +546,26 @@ The paragraphs that name #298, and the reasons about a broken stored username an
 ## Render the images
 
 The views come from the HTML files in [`classes/views/`](classes/views/). Each file holds one inline SVG drawn with the diagram-design skill and the HexaBlock profile. Open the file in a browser to see the drawing. The `.png` image next to it is that SVG alone, rendered at scale 2 by a headless browser in a page 1280 px wide. The page padding leaves the SVG 1216 px wide, so the image is 2432 px wide. This page width holds for every view of `docs/architecture`: the class views, the flow views of [flows.md](flows.md), the extensibility views and the layer view. After you edit a file, export the image again with `/diagram-design:export-diagram docs/architecture/classes/views/<view>.html --png-only`, then run `pnpm format`. The formatter changes the HTML layout only; the drawing stays the same. Commit each `.html` file together with its `.png` image. A member line that is wider than its class box carries `textLength` and `lengthAdjust="spacingAndGlyphs"`, so the browser fits the text inside the box.
+
+The image of the whole model, [`classes/all-classes.png`](classes/all-classes.png), comes from page 1 of [`classes.drawio`](classes.drawio), not from an HTML file. The commands are the ones of the app repository. The PNG export of draw.io fails at this size, so draw.io writes an SVG and a headless browser renders it at scale 1. The class names stay at their size of 12 px. The last step keeps 128 colors, which makes the file smaller. Run the commands from the root of the repository on Linux. They need the draw.io desktop application, `xvfb-run`, `rg`, Python 3 with Pillow, and a headless Chromium whose path is in `HEADLESS_SHELL`. None of them is a dependency of the repository.
+
+```bash
+out=$(mktemp -d)
+env -u DISPLAY -u WAYLAND_DISPLAY -u XDG_CONFIG_HOME ELECTRON_OZONE_PLATFORM_HINT=x11 HOME="$out" \
+  xvfb-run -a drawio --disable-update --user-data-dir="$out/drawio" -x -f svg -p 1 -b 8 \
+  --theme light --embed-svg-fonts false -o "$out/all.svg" docs/architecture/classes.drawio
+read -r width height <<< "$(rg -o 'width="(\d+)px" height="(\d+)px"' -r '$1 $2' "$out/all.svg" | head -n 1)"
+printf '<!doctype html><body style="margin:0;background:#fff;overflow:hidden"><img src="all.svg" width="%s" height="%s" style="display:block">' \
+  "$width" "$height" > "$out/all.html"
+"$HEADLESS_SHELL" --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --user-data-dir="$out/browser" --virtual-time-budget=8000 --window-size="$width,$height" \
+  --screenshot="$out/all.png" "file://$out/all.html"
+python3 -I -c 'import sys
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+image = Image.open(sys.argv[1]).convert("RGB")
+image.quantize(colors=128, dither=Image.Dither.NONE).save(sys.argv[2], optimize=True)' \
+  "$out/all.png" docs/architecture/classes/all-classes.png
+```
+
+Open the new image and read the names at full size before you commit it. Keep the file under 10 MB.
