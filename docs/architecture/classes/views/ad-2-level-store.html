@@ -79,8 +79,8 @@
           findFor(gameId, results) and update(gameId, levelId, change). LevelRepository declares
           none of them itself: it extends four role interfaces, LevelLister, LevelHolder,
           LevelFinder and LevelUpdater, one per use case, which view 2.3 draws (#193).
-          LevelRowMapper restores each stored row through the strategy that LevelValidators finds
-          for its gameId, so each LevelDefinition is valid; a row that no strategy accepts is a
+          LevelRowMapper restores each stored row through the validator that LevelValidators finds
+          for its gameId, so each LevelDefinition is valid; a row that no validator accepts is a
           broken row with its reason and its stored version: list() gives it apart, findFor() gives
           no level for it, and update() passes it to the change as the broken state (#147), whose
           change asks decideReplace() of the incoming level (#174).
@@ -849,7 +849,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          LevelRowMapper restores each row through the strategy that LevelValidators finds for its
+          LevelRowMapper restores each row through the validator that LevelValidators finds for its
           gameId, so every level that it gives is valid.
         </text>
         <text
@@ -859,7 +859,7 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A row that no strategy accepts is a broken row: list() gives it apart, findFor() gives no
+          A row that no validator accepts is a broken row: list() gives it apart, findFor() gives no
           level for it, and update() passes it to the change as the broken state (#147).
         </text>
         <text

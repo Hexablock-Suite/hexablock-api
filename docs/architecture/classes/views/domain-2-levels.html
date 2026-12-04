@@ -74,20 +74,21 @@
           its common part and a section of type TSection, which the class bounds by LevelSection, so
           a use arrow joins it to the LevelSection interface, which the FitSection and the
           SortSection value objects implement (#224). The LevelValidators domain service holds one
-          LevelValidator strategy per gameId in a list of entries, finds it with GameId.equals() and
-          creates each level. FitLevelValidator and SortLevelValidator implement the LevelValidator
-          interface and pick their section type. SortLevelValidator only picks SortSection, which
-          holds its rules. FitLevelValidator holds Topologies, finds the Topology of the level and
-          picks FitSection, which checks A5 on that Topology. A dashed frame labelled Aggregate
-          encloses LevelDefinition and its section types, FitSection and SortSection; the
-          LevelSection interface stays outside it. LevelDefinition.decideReplace(stored), called on
-          the incoming copy, decides the version rule of S3-10 over the stored state (#174). A
-          dashed frame labelled TOPOLOGY groups the Topology interface, with its three rules
-          holds(), turn() and move(), its three implementations HexTopology, SquareTopology and
-          TriangleTopology, and the Topologies domain service, which holds one Topology per
-          topologyId and finds it with TopologyId.equals(). A triangle move keeps the orientation of
-          the cell (#229). A dashed Rotation box in the TOPOLOGY frame stands for the Rotation value
-          object of src/domain/level/, which view 5 details: Topology turns a cell by it (#221).
+          LevelValidator per gameId in a list of entries, finds it with GameId.equals() and creates
+          each level. A dashed frame labelled FACTORY METHOD groups the LevelValidator interface,
+          whose sectionOf() is the factory method, and its creators FitLevelValidator and
+          SortLevelValidator. SortLevelValidator only creates a SortSection, which holds its rules.
+          FitLevelValidator holds Topologies, finds the Topology of the level and creates a
+          FitSection, which checks A5 on that Topology. A dashed frame labelled Aggregate encloses
+          LevelDefinition and its section types, FitSection and SortSection; the LevelSection
+          interface stays outside it. LevelDefinition.decideReplace(stored), called on the incoming
+          copy, decides the version rule of S3-10 over the stored state (#174). A dashed frame
+          labelled STRATEGY groups the Topology interface, with its three algorithms holds(), turn()
+          and move(), its three implementations HexTopology, SquareTopology and TriangleTopology,
+          and the plain class Topologies, which holds one Topology per topologyId and picks it with
+          TopologyId.equals(). A triangle move keeps the orientation of the cell (#229). A dashed
+          Rotation box in the STRATEGY frame stands for the Rotation value object of
+          src/domain/level/, which view 5 details: Topology turns a cell by it (#221).
         </desc>
         <defs>
           <marker
@@ -125,7 +126,7 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <!-- Pattern and group frames: the STRATEGY frame, and the Aggregate frame of LevelDefinition, which encloses the root and its section types. LevelSection, an interface, stays outside (#224). -->
+        <!-- Pattern and group frames: the FACTORY METHOD frame, and the Aggregate frame of LevelDefinition, which encloses the root and its section types. LevelSection, an interface, stays outside (#224). -->
         <rect
           x="536"
           y="304"
@@ -146,7 +147,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          STRATEGY · §3.3 · DS-6
+          FACTORY METHOD · DS-6 · decision 8
         </text>
         <rect
           x="36"
@@ -170,7 +171,7 @@
         >
           Aggregate · LevelDefinition · decision 4
         </text>
-        <!-- Group frame: the TOPOLOGY group, the rules of each topology and the collection that finds them -->
+        <!-- Group frame: the Strategy of the topologies and the plain class that picks one -->
         <rect
           x="36"
           y="880"
@@ -191,7 +192,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.14em"
         >
-          TOPOLOGY · D4 · §8 · decision 6
+          STRATEGY · TOPOLOGY · §3.3 · D4 · decision 6
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- LevelDefinition holds section: TSection, and TSection extends LevelSection: a use arrow to LevelSection with role and multiplicity (decision 13, #224) -->
@@ -258,7 +259,7 @@
           stroke-dasharray="5,4"
           marker-end="url(#domain2levels-triangle)"
         />
-        <!-- FitLevelValidator picks FitSection: it calls FitSection.of() with the Topology of the level, so a use with a verb -->
+        <!-- FitLevelValidator creates a FitSection: it calls FitSection.of() with the Topology of the level, so a use with a verb -->
         <path
           d="M560 576 L320 576"
           fill="none"
@@ -266,7 +267,7 @@
           stroke-width="1"
           marker-end="url(#domain2levels-open)"
         />
-        <!-- SortLevelValidator picks SortSection: it calls SortSection.of(), so a use with a verb -->
+        <!-- SortLevelValidator creates a SortSection: it calls SortSection.of(), so a use with a verb -->
         <path
           d="M892 600 L892 764 Q892 772 884 772 L320 772"
           fill="none"
@@ -372,7 +373,7 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          PICKS
+          CREATES
         </text>
         <rect x="422" y="561" width="36" height="12" rx="2" fill="#f9f4dc" />
         <text
@@ -384,7 +385,7 @@
           text-anchor="middle"
           letter-spacing="0.06em"
         >
-          PICKS
+          CREATES
         </text>
         <rect x="784" y="287" width="72" height="12" rx="2" fill="#f9f4dc" />
         <text
@@ -1093,7 +1094,7 @@
         >
           + move(cell: Coordinate, at: Coordinate): Coordinate
         </text>
-        <!-- Class: Topologies («domain service») -->
+        <!-- Class: Topologies (a plain class, decision 6) -->
         <rect
           x="720"
           y="908"
@@ -1106,18 +1107,7 @@
         />
         <text
           x="860"
-          y="926"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «domain service»
-        </text>
-        <text
-          x="860"
-          y="944"
+          y="934"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1128,7 +1118,7 @@
         </text>
         <text
           x="860"
-          y="958"
+          y="952"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1488,8 +1478,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          A level is born valid. LevelValidators picks the strategy of the gameId outside any level,
-          the strategy picks the section type, and the section checks
+          A level is born valid. LevelValidators picks the validator of the gameId outside any
+          level, its sectionOf() creates the section, and the section checks
         </text>
         <text
           x="24"
@@ -1509,7 +1499,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           with the gameId and the levelId as its identity (decision 4). LevelValidators finds a
-          strategy with GameId.equals(), never with a Map (decision 5).
+          validator with GameId.equals(), never with a Map (decision 5).
         </text>
         <text
           x="24"
