@@ -417,6 +417,8 @@ gives the options of both commands.
 - **One instance.** The sign-in throttle counts in the memory of that instance. Render puts a proxy
   in front of the service, and the API counts by the address of the connection
   ([#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264) changes and measures this).
+  Until then, the players that arrive through one address of the proxy share one count: one client
+  can use up the limit, and the others get 429. The addresses of that proxy are not measured.
 - **Sleep.** A free web service sleeps after 15 minutes with no inbound traffic, and its wake takes
   about one minute ([Render, free services](https://render.com/docs/free)). No scheduled ping keeps
   it awake. **Warm-up before a demo:** a few minutes before it, open `/v1/health` of the service and
