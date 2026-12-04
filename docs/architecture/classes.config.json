@@ -16,8 +16,43 @@
   "views": { "domain-": "domain", "uc-": "usecases", "ad-": "adapters", "flow-": null },
   "patterns": {
     "Topologies->Topology": "Strategy",
-    "UseCaseAspect->UseCase": "Decorator"
+    "UseCaseAspect->UseCase": "Decorator",
+    "SessionAspect->UseCase": "Decorator"
   },
+  "aggregates": [
+    {
+      "root": "PlayerProgress",
+      "title": "Aggregate · PlayerProgress · decision 2 · outside, in shared: UserId, GameId, LevelId, Moves, ElapsedTime",
+      "members": ["ProgressKey", "LevelResult", "Score", "SyncInstant", "Stars"]
+    },
+    {
+      "root": "User",
+      "title": "Aggregate · User · decision 16 · outside, in shared: UserId",
+      "members": ["Username", "PasswordHash"]
+    },
+    {
+      "root": "LevelDefinition",
+      "title": "Aggregate · LevelDefinition · decision 4 · outside, in shared: GameId, LevelId, Moves, ElapsedTime",
+      "members": [
+        "LevelOrder",
+        "LevelVersion",
+        "TopologyId",
+        "Coordinate",
+        "Rotation",
+        "FitSection",
+        "FitPiece",
+        "PieceId",
+        "Placement",
+        "FitStarThreshold",
+        "SortSection",
+        "BoardRadius",
+        "GoalCount",
+        "StackSource",
+        "Seed",
+        "TileColor"
+      ]
+    }
+  ],
   "stereotypeFor": { "AppModule": "module" },
   "stereotypes": {
     "LevelsCompleted": "value object",
