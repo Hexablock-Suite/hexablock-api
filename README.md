@@ -8,7 +8,7 @@
 
 ## Project Title & Badges
 
-[![hexablock-api CI](https://img.shields.io/github/actions/workflow/status/Hexablock-Suite/hexablock-api/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=262830)](https://github.com/Hexablock-Suite/hexablock-api/actions/workflows/ci.yml)
+[![hexablock-api CI](https://github.com/Hexablock-Suite/hexablock-api/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Hexablock-Suite/hexablock-api/actions/workflows/ci.yml)
 [![Types of tests: unit, integration, end to end, contract](https://img.shields.io/badge/tests-unit%20%7C%20integration%20%7C%20e2e%20%7C%20contract-2ea44f?style=flat-square&labelColor=262830)](#running-tests)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=262830)](LICENSE)
 
