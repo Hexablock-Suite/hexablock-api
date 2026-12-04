@@ -133,18 +133,158 @@ and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classe
 
 Each pattern below is code. The Source column links the files that implement it, and the
 Design column links the view of [classes.md](docs/architecture/classes.md#patterns) that draws it.
+One subsection per pattern follows the table, with a fragment copied from `src/`.
 
 | Pattern                            | Classes                                                                                                              | Quality it protects                                           | Reason                                                                                                                                                                                  | Source                                                                                                                                                                                                                                                                                                                         | Design                                                                                 |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | Strategy                           | `Topology`; `HexTopology`, `SquareTopology`, `TriangleTopology`; `Topologies` picks one by `topology`                | Extensibility: a new topology adds one class                  | Each topology swaps the cells, the turn and the move of the Fit check (§3.3, §8, D4, A5).                                                                                               | [topology.ts](src/domain/level/topology.ts), [hex-topology.ts](src/domain/level/hex-topology.ts), [square-topology.ts](src/domain/level/square-topology.ts), [triangle-topology.ts](src/domain/level/triangle-topology.ts), [topologies.ts](src/domain/level/topologies.ts)                                                    | [view 1.2](docs/architecture/classes.md#view-12-the-level-schema)                      |
 | Factory Method                     | `LevelValidator`, `FitLevelValidator`, `SortLevelValidator`, `LevelSection`; `LevelValidators` picks one by `gameId` | Extensibility: a new variant adds one creator and one section | `sectionOf()` of each `LevelValidator` decides which section it creates (DS-6, API-FR-04, A5).                                                                                          | [level-validator.ts](src/domain/level/level-validator.ts), [fit-level-validator.ts](src/domain/level/fit/fit-level-validator.ts), [sort-level-validator.ts](src/domain/level/sort/sort-level-validator.ts), [level-section.ts](src/domain/level/level-section.ts), [level-validators.ts](src/domain/level/level-validators.ts) | [view 1.2](docs/architecture/classes.md#view-12-the-level-schema)                      |
-| Decorator                          | `UseCaseAspect`, `LoggingAspect`, `SessionAspect`                                                                    | Separation: no cross-cutting code inside a use case           | An aspect of §3.5 wraps any use case and adds no code to it (API-NFR-07, A2). Q12 put the aspects in layer 2. `SessionAspect` changes the request type, so it is not a plain Decorator. | [use-case-aspect.ts](src/application/aspects/use-case-aspect.ts), [logging-aspect.ts](src/application/aspects/logging-aspect.ts), [session-aspect.ts](src/application/aspects/session-aspect.ts)                                                                                                                               | [view 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects) |
+| Decorator                          | `UseCaseAspect`, `LoggingAspect`, `AuthorizationAspect`, `SessionAspect`                                             | Separation: no cross-cutting code inside a use case           | An aspect of §3.5 wraps any use case and adds no code to it (API-NFR-07, A2). Q12 put the aspects in layer 2. `SessionAspect` changes the request type, so it is not a plain Decorator. | [use-case-aspect.ts](src/application/aspects/use-case-aspect.ts), [logging-aspect.ts](src/application/aspects/logging-aspect.ts), [authorization-aspect.ts](src/application/aspects/authorization-aspect.ts), [session-aspect.ts](src/application/aspects/session-aspect.ts)                                                   | [view 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects) |
 | Adapter                            | The Drizzle repositories; `SystemClock`, `ScryptPasswordHasher`, `JwtTokenIssuer`                                    | Replaceability: a new database engine or driver               | A new database engine means new adapters, and the use cases do not change (§3.3, §3.4, §8).                                                                                             | [src/adapters/persistence](src/adapters/persistence), [system-clock.ts](src/adapters/clock/system-clock.ts), [scrypt-password-hasher.ts](src/adapters/crypto/scrypt-password-hasher.ts), [jwt-token-issuer.ts](src/adapters/jwt/jwt-token-issuer.ts)                                                                           | [views 3.1, 3.2, 3.4](docs/architecture/classes.md#part-3-adapters-and-drivers)        |
 | Singleton (single-scope injection) | `AppModule` and its providers                                                                                        | Consistency: one shared instance of each adapter              | One instance of each adapter for the whole API (§3.3).                                                                                                                                  | [app.module.ts](src/infrastructure/app.module.ts)                                                                                                                                                                                                                                                                              | [view 3.4](docs/architecture/classes.md#view-34-wiring)                                |
 
 Abstract Factory is also mandatory in §3.3. The app holds it, one factory per variant. The API
 does not use it: `LevelValidator` is a Factory Method, which creates one product, the section of a
 variant, and not a family of products (decision 8 of `classes.md`).
+
+### Strategy
+
+[topology.ts](src/domain/level/topology.ts) declares the interface, and
+[fit-piece.ts](src/domain/level/fit/fit-piece.ts) calls it:
+
+```ts
+export interface Topology {
+  // Tells if a coordinate is a cell of this topology, for example [q, r] on hex.
+  holds(cell: Coordinate): boolean;
+
+  // Gives the cell that a cell of this topology becomes when it turns around
+  // the origin by a count of steps of this topology.
+  turn(cell: Coordinate, rotation: Rotation): Coordinate;
+
+  // Gives the cell that a cell of this topology becomes when it moves by the
+  // offset `at` of a placement. Each topology says what an offset counts, so
+  // a move on triangles keeps the orientation of each cell (#229).
+  move(cell: Coordinate, at: Coordinate): Coordinate;
+}
+```
+
+```ts
+  coveredCells(rotation: Rotation, at: Coordinate, topology: Topology): readonly Coordinate[] {
+    return this.cells.map((cell) => topology.move(topology.turn(cell, rotation), at));
+  }
+```
+
+`Topology` is the Strategy interface, with one class for each topology. The call
+`topology.move(topology.turn(cell, rotation), at)` is the substitution: `FitPiece` runs the
+algorithms of the `Topology` that it gets, and it names no concrete class.
+
+### Factory Method
+
+[level-validator.ts](src/domain/level/level-validator.ts) declares the creator, and
+[sort-level-validator.ts](src/domain/level/sort/sort-level-validator.ts) is one concrete creator:
+
+```ts
+export interface LevelValidator<TSection extends LevelSection> {
+  // Builds the section of a level of its game from the section as it
+  // arrives. The topology of the level comes with it, because a rule of the
+  // section can need it: A5 rotates the Fit pieces by the steps of the
+  // topology (decision 6).
+  sectionOf(raw: unknown, topology: TopologyId): Result<TSection, LevelProblem>;
+}
+```
+
+```ts
+export class SortLevelValidator implements LevelValidator<SortSection> {
+  // No rule of the Sort section needs the topology, so the section does not
+  // get it. A failed section gives its own level problem: a negative star
+  // threshold gives invalid-stars, never a thrown error.
+  sectionOf(raw: unknown, _topology: TopologyId): Result<SortSection, LevelProblem> {
+    return SortSection.of(raw);
+  }
+}
+```
+
+`LevelValidator.sectionOf()` is the factory method, and `LevelSection` is the product.
+`SortLevelValidator` decides which section it creates: its `sectionOf()` creates a `SortSection`.
+
+### Decorator
+
+[use-case-aspect.ts](src/application/aspects/use-case-aspect.ts) is the abstract Decorator, and
+[app.module.ts](src/infrastructure/app.module.ts) gives `UPDATE_LEVELS` this chain:
+
+```ts
+export abstract class UseCaseAspect<TRequest, TResponse> implements UseCase<TRequest, TResponse> {
+  constructor(protected readonly inner: UseCase<TRequest, TResponse>) {}
+
+  execute(request: TRequest): Promise<TResponse> {
+    return this.inner.execute(request);
+  }
+}
+```
+
+```ts
+        new LoggingAspect(
+          new SessionAspect(
+            new AuthorizationAspect(
+              new UpdateLevelsUseCase(levels, validators),
+              readLevelEditors(),
+            ),
+            authenticate,
+            requestOfSessionUser,
+          ),
+          'UpdateLevels',
+          logger,
+          stopwatch,
+        ),
+```
+
+`UseCaseAspect` implements `UseCase` and keeps the `inner` use case that it wraps. The nesting is
+the wrapping order, from the outside in: `LoggingAspect`, `SessionAspect` (not a plain Decorator,
+because it changes the request type), `AuthorizationAspect` and `UpdateLevelsUseCase`.
+
+### Adapter
+
+[clock.ts](src/application/ports/clock.ts) declares the port, and
+[system-clock.ts](src/adapters/clock/system-clock.ts) is one adapter:
+
+```ts
+export interface Clock {
+  now(): SyncInstant;
+}
+```
+
+```ts
+export class SystemClock implements Clock {
+  now(): SyncInstant {
+    const instant = SyncInstant.of(Date.now());
+    if (!instant.ok) {
+      throw new Error(`The system clock breaks the rule ${instant.error}.`);
+    }
+    return instant.value;
+  }
+}
+```
+
+`SystemClock` is the Adapter: it turns the system clock, `Date.now()`, into the `Clock` port that
+the application calls.
+
+### Singleton (single-scope injection)
+
+[app.module.ts](src/infrastructure/app.module.ts) binds one reader to two ports:
+
+```ts
+    {
+      provide: DrizzleLeaderboardReader,
+      inject: [DATABASE],
+      useFactory: (database: Database) => new DrizzleLeaderboardReader(database),
+    },
+    { provide: GLOBAL_BOARD_READER, useExisting: DrizzleLeaderboardReader },
+    { provide: LEVEL_BOARD_READER, useExisting: DrizzleLeaderboardReader },
+```
+
+Nest creates one instance of the `DrizzleLeaderboardReader` provider: that is the single-scope
+injection. Each `useExisting` entry gives that same instance to a port token, so both board reader
+ports share it.
 
 ## SOLID Principles
 
@@ -183,8 +323,10 @@ Each principle has one example from the progress slice. Each link opens the sour
 
 ## AOP
 
-The cross-cutting aspect is logging (§3.5, API-NFR-07): each entry of a call holds the use case, the outcome and the duration. It wraps use cases as
-a decorator: `UseCaseAspect` implements `UseCase`, the generic interface that each input port binds, and `LoggingAspect` extends it ([View 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects)).
+Two aspects of §3.5 extend one abstract decorator (API-NFR-07). `LoggingAspect` records each call: its
+entry holds the use case, the outcome and the duration. `AuthorizationAspect` lets only a level editor
+reach the level update. `UseCaseAspect` implements `UseCase`, the generic interface that each input
+port binds, and both aspects extend it ([View 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects)).
 They are custom decorators or proxies, never Nest interceptors, because `src/application`
 imports no package (rule R-application-pure).
 
