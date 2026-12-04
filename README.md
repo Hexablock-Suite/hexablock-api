@@ -280,8 +280,18 @@ number of requests that one IP address may send to `POST /v1/auth/register`, and
 `NODE_ENV=production`, `off` stops the start, as the example `JWT_SECRET` does. Any other value that
 is not a whole number of 1 or more stops the start. Each answer under the limit carries
 `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. A request over the limit
-answers 429 with the `ErrorDto` body and a `Retry-After` header. The API counts by the IP address of the connection, so behind a proxy every
-client shares the address of the proxy.
+answers 429 with the `ErrorDto` body and a `Retry-After` header. The count is in the memory of the
+process, so it assumes one instance of the API: a second instance counts alone.
+
+`TRUST_PROXY` holds the number of proxy hops in front of the API
+([#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264)). Unset or empty, the API trusts
+no forwarded header and counts by the IP address of the connection, so behind a proxy every client
+shares the address of the proxy. With a number, `configureHttpApp()` sets `trust proxy` of Express
+to it, and the API counts by the address of `X-Forwarded-For` at that position from the right: with
+`1`, the rightmost address. Any other value that is not a whole number of 1 or more stops the start.
+Never use `true`: Express then takes the leftmost address, which a client can invent
+([Express, behind proxies](https://expressjs.com/en/guide/behind-proxies.html)). A number higher than
+the real number of hops also lets a client invent its address.
 
 For database work, start the local Postgres from `compose.yaml` and point `DATABASE_URL` at it:
 
@@ -357,8 +367,10 @@ service.
 | `JWT_SECRET`                       | Render generates the value (`generateValue: true`).                                                                       |
 | `DATABASE_URL`, `LEVEL_EDITOR_IDS` | A person enters the values in the Render dashboard (`sync: false`).                                                       |
 
-`AUTH_RATE_LIMIT` stays unset, so the limit is 10. No secret goes into `render.yaml`, an issue or a
-pull request. The API sets no CORS header: the delivered client is the Android app.
+`AUTH_RATE_LIMIT` stays unset, so the limit is 10. `render.yaml` sets no `TRUST_PROXY` yet: the
+number of proxy hops comes from a measurement on the published service (see
+[Limits of the free service](#limits-of-the-free-service)). No secret goes into `render.yaml`, an
+issue or a pull request. The API sets no CORS header: the delivered client is the Android app.
 
 #### First publication
 
@@ -414,11 +426,17 @@ gives the options of both commands.
 
 #### Limits of the free service
 
-- **One instance.** The sign-in throttle counts in the memory of that instance. Render puts a proxy
-  in front of the service, and the API counts by the address of the connection
-  ([#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264) changes and measures this).
-  Until then, the players that arrive through one address of the proxy share one count: one client
-  can use up the limit, and the others get 429. The addresses of that proxy are not measured.
+- **One instance.** The sign-in throttle counts in the memory of that instance. It assumes that one
+  instance runs: a second instance would count alone.
+- **Proxy.** Render puts a proxy in front of the service. `render.yaml` sets no `TRUST_PROXY` yet,
+  so the API counts by the address of the connection. The players that arrive through one address of
+  the proxy share one count: one client can use up the limit, and the others get 429.
+  [#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264) stays open
+  until a person measures the number of proxy hops on the published service. Set `TRUST_PROXY` in the
+  Render dashboard, redeploy, and read `X-RateLimit-Remaining` of `POST /v1/auth/login`. The number is
+  right when both checks pass: from two different networks the remaining count falls independently,
+  and a request with an invented `X-Forwarded-For` header gets no new count. Then write that number
+  into `render.yaml`, and record it with both checks on the issue.
 - **Sleep.** A free web service sleeps after 15 minutes with no inbound traffic, and its wake takes
   about one minute ([Render, free services](https://render.com/docs/free)). No scheduled ping keeps
   it awake. **Warm-up before a demo:** a few minutes before it, open `/v1/health` of the service and
@@ -440,6 +458,7 @@ The first deploy must confirm these points:
   Node.js version and native runtime pages do not say that it reads `packageManager` of
   `package.json` (pnpm 11.23.0).
 - That `pg` connects to Neon with its TLS connection string.
+- The number of proxy hops in front of the service, for `TRUST_PROXY`.
 - That the Blueprint form accepts an empty `LEVEL_EDITOR_IDS`. Enter no placeholder: a value that is
   not a user id stops the start.
 
