@@ -30,7 +30,7 @@ This file explains every entry of the `dependencies` and the `devDependencies` m
 - `@types/supertest` — the types of the `supertest` calls in the e2e specs and `test/support/http`.
 - `@vitest/coverage-v8` — the V8 coverage provider that the `test:cov` script resolves.
 - `dependency-cruiser` — the layer rules of `.dependency-cruiser.cjs`, enforced by the `arch` script.
-- `drizzle-kit` — the `db:generate` and `db:migrate` scripts and `drizzle.config.ts`: it writes and applies the migrations of `drizzle/`.
+- `drizzle-kit` — the `db:generate` and `db:migrate` scripts and `drizzle.config.ts`: it writes and applies the migrations of `drizzle/`. The start command of [`render.yaml`](../render.yaml) runs `drizzle-kit migrate` too, before it starts the API (#312). So the build command of that file installs the development dependencies with `--prod=false`, although the service sets `NODE_ENV=production`.
 - `source-map-support` — part of the Nest scaffold's dependency set; no source file or test imports it today. Keeping or removing it is a separate decision, recorded on [#84](https://github.com/Hexablock-Suite/hexablock-api/issues/84).
 - `supertest` — the HTTP requests of every e2e spec and of `test/support/http`.
 - `typescript` — the compiler of the `typecheck` script (`tsc --noEmit`), of `nest build` and of the type-aware lint rules.
