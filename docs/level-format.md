@@ -17,7 +17,7 @@ A level is one JSON object with a common part and a typed section (DS-6). The co
 | `topology` | string      | A lowercase slug that names how to read the coordinates: `hex`, `square` or `triangle`.                                            | `TopologyId`                  |
 | `section`  | JSON object | The section of the game: the Fit section or the Sort section below.                                                                | `FitSection` or `SortSection` |
 
-The level object holds exactly these six fields. The `gameId` and the `levelId` are the identity of a level: two copies of one level have the same `gameId` and `levelId`. DS-11 decides which copy wins in the app: the higher `version`, and the bundled copy when the versions are equal. S3-10 decides what the API accepts: it rejects a copy with a lower `version` than the stored copy, and it accepts an equal or a higher one.
+The level object holds exactly these six fields. The `gameId` and the `levelId` are the identity of a level: two copies of one level have the same `gameId` and `levelId`. DS-11 decides which copy wins in the app: the higher `version`, and the bundled copy when the versions are equal. S3-10 decides what the API accepts: it rejects a copy with a lower `version` than the stored copy, and it accepts an equal or a higher one. The API checks no more than that, but a new version of a level keeps at least as many star thresholds: see «Level versions» in the section [Deploy](../README.md#deploy) of the README.
 
 ## Coordinates
 

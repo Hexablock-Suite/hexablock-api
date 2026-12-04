@@ -15,7 +15,7 @@
   ],
   "views": { "domain-": "domain", "uc-": "usecases", "ad-": "adapters", "flow-": null },
   "patterns": {
-    "LevelValidators->LevelValidator": "Strategy",
+    "Topologies->Topology": "Strategy",
     "UseCaseAspect->UseCase": "Decorator"
   },
   "stereotypeFor": { "AppModule": "module" },
