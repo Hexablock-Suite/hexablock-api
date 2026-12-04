@@ -432,11 +432,20 @@ gives the options of both commands.
   so the API counts by the address of the connection. The players that arrive through one address of
   the proxy share one count: one client can use up the limit, and the others get 429.
   [#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264) stays open
-  until a person measures the number of proxy hops on the published service. Set `TRUST_PROXY` in the
-  Render dashboard, redeploy, and read `X-RateLimit-Remaining` of `POST /v1/auth/login`. The number is
-  right when both checks pass: from two different networks the remaining count falls independently,
-  and a request with an invented `X-Forwarded-For` header gets no new count. Then write that number
-  into `render.yaml`, and record it with both checks on the issue.
+  until a person measures the number of proxy hops on the published service.
+- **Measure `TRUST_PROXY`.** Start with `1` in the Render dashboard and redeploy. Then, from one
+  network and within one minute, send `POST /v1/auth/login` three times with no `X-Forwarded-For`
+  header, and three more times with a different invented address in that header each time. Read
+  `X-RateLimit-Remaining`. The number is too high when the plain requests fall by one each time
+  (`9`, `8`, `7`) and each invented request gets a new count (`9`, `9`, `9`). On any other reading,
+  raise the number by one and repeat. At the first number that is too high, take one less: if `1` is
+  too high, set no value. One reading at a lower number proves nothing, because a number that is too
+  low counts the address of a proxy, and an invented header gets no new count there either. If `5` is
+  not too high yet, set no value and record the readings on the issue.
+- **Check the chosen number.** Redeploy with it. The plain requests of one network fall by one each
+  time, an invented `X-Forwarded-For` header gets no new count, and from two different networks the
+  remaining count falls independently. Then write the number into `render.yaml`, and record it with
+  these checks on the issue.
 - **Sleep.** A free web service sleeps after 15 minutes with no inbound traffic, and its wake takes
   about one minute ([Render, free services](https://render.com/docs/free)). No scheduled ping keeps
   it awake. **Warm-up before a demo:** a few minutes before it, open `/v1/health` of the service and
