@@ -1,0 +1,34 @@
+# Render Blueprint of the published API (#312).
+# Field reference: https://render.com/docs/blueprint-spec
+# The README section «Deploy» gives the steps that a person runs.
+# This file holds no secret. Render asks for each `sync: false` value when it creates the Blueprint.
+services:
+  - type: web
+    name: hexablock-api
+    runtime: node
+    plan: free
+    # The sign-in throttle counts in the memory of one instance.
+    numInstances: 1
+    region: virginia
+    # `nest` and `drizzle-kit` are development dependencies, so the install keeps them.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm build
+    # The migrations run before the API starts. A failed migration stops the start.
+    startCommand: node_modules/.bin/drizzle-kit migrate && exec node dist/main.js
+    # This path answers without the database.
+    healthCheckPath: /v1/health
+    # Render deploys a commit only after its CI checks pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # The install adds no Git hook on the build machine.
+      - key: VP_GIT_HOOKS
+        value: '0'
+      - key: JWT_SECRET
+        generateValue: true
+      # The connection string of the Neon database, with TLS required.
+      - key: DATABASE_URL
+        sync: false
+      # The user ids of the accounts that may update the levels.
+      - key: LEVEL_EDITOR_IDS
+        sync: false
