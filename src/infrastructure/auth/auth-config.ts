@@ -52,6 +52,8 @@ export function readLevelEditors(env: NodeJS.ProcessEnv = process.env): LevelEdi
 }
 
 // The window of the rate limit of sign-up and sign-in: one minute (#170).
+// It is also the time of the block that the first request over the limit
+// starts (#329).
 const AUTH_RATE_WINDOW_MS = 60 * 1000;
 // The requests of one client to each of the two routes in one window when
 // AUTH_RATE_LIMIT is not set (decided on 2026-11-28, #170). Ten sign-ins in
@@ -78,7 +80,13 @@ export function readAuthThrottle(env: NodeJS.ProcessEnv = process.env): Throttle
       );
     }
     return {
-      throttlers: [{ ttl: AUTH_RATE_WINDOW_MS, limit: DEFAULT_AUTH_RATE_LIMIT }],
+      throttlers: [
+        {
+          ttl: AUTH_RATE_WINDOW_MS,
+          blockDuration: AUTH_RATE_WINDOW_MS,
+          limit: DEFAULT_AUTH_RATE_LIMIT,
+        },
+      ],
       skipIf: () => true,
     };
   }
@@ -89,7 +97,7 @@ export function readAuthThrottle(env: NodeJS.ProcessEnv = process.env): Throttle
     );
   }
   return {
-    throttlers: [{ ttl: AUTH_RATE_WINDOW_MS, limit }],
+    throttlers: [{ ttl: AUTH_RATE_WINDOW_MS, blockDuration: AUTH_RATE_WINDOW_MS, limit }],
     errorMessage: TOO_MANY_REQUESTS_MESSAGE,
   };
 }

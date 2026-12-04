@@ -7,6 +7,8 @@ import { createTestApp, type TestApp } from './support/http/test-app.js';
 // AUTH_RATE_LIMIT sets the number of requests of one client to each of the
 // two routes in one minute. A request over the limit answers 429 before any
 // use case runs, so it costs no hash work and stores nothing.
+// TRUST_PROXY holds the number of proxy hops in front of the API (#264). It
+// decides which address is the client.
 const PASSWORD = 'correct horse battery';
 const REGISTER = '/v1/auth/register';
 const LOGIN = '/v1/auth/login';
@@ -33,6 +35,8 @@ describe('rate limit of sign-up and sign-in (API-FR-01)', () => {
 
   const server = () => testApp.app.getHttpServer();
   const post = (path: string, body: object) => request(server()).post(path).send(body);
+  const signInForwardedFor = (addresses: string) =>
+    post(LOGIN, { username: 'ada', password: PASSWORD }).set('X-Forwarded-For', addresses);
   const storedNames = async () =>
     (await testApp.database.db.select().from(users)).map((row) => row.username).sort();
   const expectRetryAfterWithinTheWindow = (header: unknown) => {
@@ -110,6 +114,25 @@ describe('rate limit of sign-up and sign-in (API-FR-01)', () => {
     }
 
     expect(statuses).toEqual([...Array<number>(10).fill(401), 429]);
+  });
+
+  it('should_count_each_forwarded_client_apart_and_not_an_invented_leftmost_address_when_trust_proxy_is_1', async () => {
+    testApp = await createTestApp([], { authRateLimit: '1', trustProxy: '1' });
+
+    const first = await signInForwardedFor('203.0.113.1');
+    const other = await signInForwardedFor('203.0.113.2');
+    const invented = await signInForwardedFor('198.51.100.9, 203.0.113.1');
+
+    expect([first.status, other.status, invented.status]).toEqual([401, 401, 429]);
+  });
+
+  it('should_give_no_new_count_to_a_forwarded_address_when_trust_proxy_is_not_set', async () => {
+    testApp = await createTestApp([], { authRateLimit: '1' });
+
+    const first = await signInForwardedFor('203.0.113.1');
+    const other = await signInForwardedFor('203.0.113.2');
+
+    expect([first.status, other.status]).toEqual([401, 429]);
   });
 
   it('should_answer_no_429_when_the_test_harness_signs_in_more_times_than_the_default_limit', async () => {
