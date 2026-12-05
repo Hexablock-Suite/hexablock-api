@@ -8,6 +8,7 @@ import { err, ok, type Result } from '../../../src/domain/shared/result.js';
 import type { Password } from '../../../src/domain/user/password.js';
 import type { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
+import type { PasswordVerifier } from '../../../src/domain/user/password-verifier.js';
 import type { User } from '../../../src/domain/user/user.js';
 import { UserId } from '../../../src/domain/shared/user-id.js';
 import type { Username } from '../../../src/domain/shared/username.js';
