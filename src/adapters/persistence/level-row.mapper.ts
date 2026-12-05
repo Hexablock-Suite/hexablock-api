@@ -1,5 +1,5 @@
 import type { ListedLevels, UnavailableLevel } from '../../application/levels/listed-levels.js';
-import type { LevelDefinition, StoredLevel } from '../../domain/level/level-definition.js';
+import { StoredLevel, type LevelDefinition } from '../../domain/level/level-definition.js';
 import { LevelOrder } from '../../domain/level/level-order.js';
 import type { LevelValidators } from '../../domain/level/level-validators.js';
 import { LevelVersion } from '../../domain/level/level-version.js';
@@ -15,25 +15,23 @@ export type LevelRow = typeof levels.$inferSelect;
 
 // Turns a levels row into a LevelDefinition and back (DS-6, classes.md
 // decision 5). A level is born valid (#77), also from the database:
-// toStoredLevel() builds the values of the common part and asks
+// restoredLevel() builds the values of the common part and asks
 // LevelValidators for the strategy of the row's gameId, which builds the
 // section. The mapper never picks a section type, so a new variant with
 // level files changes no code here. A row that no strategy accepts is a
 // broken row, not a level (#147): it keeps the code of its first broken rule
 // and its version when the version column passes the rule of LevelVersion.
-// toRow() receives the value of each part, and the section delivers its
+// toStoredLevel() builds each state of StoredLevel through its factories,
+// and toRow() receives the value of each part, while the section delivers its
 // parts as the JSON of the shared level format.
 export const LevelRowMapper = {
-  toStoredLevel(
-    row: LevelRow,
-    validators: LevelValidators,
-  ): Exclude<StoredLevel, { readonly state: 'absent' }> {
-    const level = restored(row, validators);
+  toStoredLevel(row: LevelRow, validators: LevelValidators): StoredLevel {
+    const level = restoredLevel(row, validators);
     if (level.ok) {
-      return { state: 'valid', level: level.value };
+      return StoredLevel.valid(level.value);
     }
     const version = LevelVersion.of(row.version);
-    return { state: 'broken', reason: level.error, version: version.ok ? version.value : null };
+    return StoredLevel.broken(level.error, version.ok ? version.value : null);
   },
 
   // Sorts nothing: the rows come in the order of the port.
@@ -41,11 +39,11 @@ export const LevelRowMapper = {
     const levels: LevelDefinition[] = [];
     const unavailable: UnavailableLevel[] = [];
     for (const row of rows) {
-      const stored = LevelRowMapper.toStoredLevel(row, validators);
-      if (stored.state === 'valid') {
-        levels.push(stored.level);
+      const level = restoredLevel(row, validators);
+      if (level.ok) {
+        levels.push(level.value);
       } else {
-        unavailable.push({ gameId: row.gameId, levelId: row.levelId, reason: stored.reason });
+        unavailable.push({ gameId: row.gameId, levelId: row.levelId, reason: level.error });
       }
     }
     return { levels, unavailable };
@@ -65,7 +63,9 @@ export const LevelRowMapper = {
 };
 
 // The first broken value stops the restore, in the order of the format.
-function restored(
+// The mapper gives the Result to the caller, which builds the state of
+// StoredLevel through the factories of the domain (#293).
+export function restoredLevel(
   row: LevelRow,
   validators: LevelValidators,
 ): Result<LevelDefinition, StoredLevelProblem> {
