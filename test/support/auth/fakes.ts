@@ -88,3 +88,23 @@ export class SequenceUserIdGenerator implements UserIdGenerator {
     return valueOf(UserId.from(testUserId(this.count)));
   }
 }
+
+// Test double for the PasswordVerifier port. It keeps each call and gives
+// the answer that the caller sets.
+export class RecordingVerifier implements PasswordVerifier {
+  readonly calls: (readonly [PasswordAttempt, PasswordHash])[] = [];
+
+  constructor(private readonly answer: boolean) {}
+
+  verify(attempt: PasswordAttempt, hash: PasswordHash): Promise<boolean> {
+    this.calls.push([attempt, hash]);
+    return Promise.resolve(this.answer);
+  }
+}
+
+// A verifier that rejects with the given failure, as a broken hasher does.
+export function failingVerifier(failure: unknown): PasswordVerifier {
+  return {
+    verify: () => Promise.reject(failure),
+  };
+}
