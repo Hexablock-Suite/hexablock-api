@@ -202,7 +202,7 @@ describe('LevelValidators.check() and the Fit section', () => {
     validators.thenTheAnswersAre(['invalid-pieces']);
   });
 
-  it('should_return_invalid_pieces_when_a_fit_piece_has_no_cells', async () => {
+  it('should_return_invalid_pieces_when_a_fit_piece_has_no_id', async () => {
     const { pieceA, pieceB, pieceC, placeA, placeB } = LevelMother.fitParts();
 
     await validators.whenCheckingTheLevels([
@@ -420,7 +420,7 @@ describe('LevelValidators.check() and the Fit section', () => {
   // negative limit (#103), so a bad level file never gives a server error. A
   // throw of the service records as a rejection of the when step, so the
   // then step of the answers fails on it.
-  it('should_return_invalid_stars_without_a_throw_when_a_fit_threshold_has_no_moves_limit', async () => {
+  it('should_return_invalid_stars_without_a_throw_when_a_fit_threshold_has_no_elapsed_limit', async () => {
     const threshold = { maxMoves: 8, maxElapsedMs: 60000 };
 
     await validators.whenCheckingTheLevels([
@@ -1312,7 +1312,7 @@ describe('LevelValidators.check() and the Sort section', () => {
     validators.thenTheAnswersAre(['invalid-source']);
   });
 
-  it('should_return_invalid_source_when_a_fixed_source_has_no_stacks', async () => {
+  it('should_return_invalid_source_when_a_fixed_source_has_an_empty_list_of_stacks', async () => {
     await validators.whenCheckingTheLevels([LevelMother.sortLevelWith({ source: { stacks: [] } })]);
 
     validators.thenTheAnswersAre(['invalid-source']);
@@ -2025,12 +2025,11 @@ describe('LevelValidators.check() and the level that it builds', () => {
   });
 
   // A negative zero is stored as 0, so two equal values deliver the same number.
-  it('should_deliver_zero_when_a_fit_cell_and_rotation_are_negative_zero', async () => {
-    const { section, figure, placeA, placeB, placeC } = LevelMother.fitParts();
+  it('should_deliver_zero_when_a_fit_cell_is_a_negative_zero', async () => {
+    const { section, figure } = LevelMother.fitParts();
     const fit = {
       ...section,
       figure: [[-0, 0], ...figure.slice(1)],
-      witness: [{ ...placeA, rotation: -0 }, placeB, placeC],
     };
 
     await validators.whenCheckingTheLevels([LevelMother.fitLevel(fit)]);
@@ -2041,6 +2040,25 @@ describe('LevelValidators.check() and the level that it builds', () => {
         section: {
           ...fit,
           figure: [[0, 0], ...figure.slice(1)],
+        },
+      },
+    ]);
+  });
+
+  it('should_deliver_zero_when_a_fit_rotation_is_a_negative_zero', async () => {
+    const { section, placeA, placeB, placeC } = LevelMother.fitParts();
+    const fit = {
+      ...section,
+      witness: [{ ...placeA, rotation: -0 }, placeB, placeC],
+    };
+
+    await validators.whenCheckingTheLevels([LevelMother.fitLevel(fit)]);
+
+    validators.thenTheDeliveredLevelsAre([
+      {
+        ...levelExample('hexa-fit'),
+        section: {
+          ...fit,
           witness: [{ ...placeA, rotation: 0 }, placeB, placeC],
         },
       },
@@ -2061,13 +2079,23 @@ describe('LevelValidators.check() and the level that it builds', () => {
   });
 
   // The level keeps its own copy of each cell, so a change to the raw
-  // section or to a delivered list does not change it.
-  it('should_keep_its_cells_when_the_raw_section_or_a_delivered_section_changes', async () => {
+  // section does not change it.
+  it('should_keep_its_cells_when_the_raw_section_changes', async () => {
     const { section, figure } = LevelMother.fitParts();
 
     await validators.whenCheckingTheLevels([LevelMother.fitLevel(section)]);
 
     figure[0][0] = 9;
+
+    validators.thenTheDeliveredLevelIs(levelExample('hexa-fit'));
+  });
+
+  // The level keeps its own copy of each cell, so a change to a delivered
+  // list does not change the level that the service built.
+  it('should_keep_its_cells_when_a_delivered_section_changes', async () => {
+    const { section } = LevelMother.fitParts();
+
+    await validators.whenCheckingTheLevels([LevelMother.fitLevel(section)]);
 
     validators.thenTheDeliveredLevelKeepsItsCells(levelExample('hexa-fit'));
   });
