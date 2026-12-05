@@ -1,5 +1,5 @@
 import { levelExample } from '../../support/level-format.js';
-import { LevelMother, type OneCellPlacement } from '../../support/object-mother/level-mother.js';
+import { LevelMother } from '../../support/object-mother/level-mother.js';
 import { LevelValidatorsTestApi } from '../../support/testing-api/level-validators.test-api.js';
 
 // The rules of a level enter through the domain service (#255): check()
@@ -1447,14 +1447,6 @@ describe('LevelValidators.check() and the Sort section', () => {
   });
 });
 
-// The placements that turn a cell by a count of steps and move it by no offset.
-const turns = (rows: readonly [number[], number, number[]][]): OneCellPlacement[] =>
-  rows.map(([cell, rotation, figure]) => ({ cell, rotation, at: [0, 0], figure }));
-
-// The placements that move a cell by an offset and turn it by no step.
-const moves = (rows: readonly [number[], number[], number[]][]): OneCellPlacement[] =>
-  rows.map(([cell, at, figure]) => ({ cell, rotation: 0, at, figure }));
-
 describe('LevelValidators.check() and the topologies of the Fit section', () => {
   let validators: LevelValidatorsTestApi;
 
@@ -1463,139 +1455,445 @@ describe('LevelValidators.check() and the topologies of the Fit section', () => 
   });
 
   // One hex step is a sixth of a turn: [q, r] turns to [-r, q + r].
-  it('should_turn_q_r_to_minus_r_q_plus_r_when_a_hex_piece_turns_one_step', async () => {
-    const placements = turns([
-      [[1, 0], 1, [0, 1]],
-      [[0, 1], 1, [-1, 1]],
-      [[2, -1], 1, [1, 1]],
-      [[0, 0], 1, [0, 0]],
+  it('should_turn_1_0_to_0_1_when_a_hex_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: 1, at: [0, 0], figure: [0, 1] }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('hex', placement)),
-    );
+    validators.thenTheAnswersAre(['ok']);
+  });
 
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+  it('should_turn_0_1_to_minus_1_1_when_a_hex_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [0, 1], rotation: 1, at: [0, 0], figure: [-1, 1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_2_minus_1_to_1_1_when_a_hex_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [2, -1], rotation: 1, at: [0, 0], figure: [1, 1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_0_0_to_0_0_when_a_hex_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [0, 0], rotation: 1, at: [0, 0], figure: [0, 0] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
   });
 
   // Six steps make a full turn, and a negative count turns the other way. A
   // count turns only the steps left after its whole turns, so the largest
   // safe integer runs no long loop.
-  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_count_is_negative_or_a_full_turn_or_more', async () => {
-    const placements = turns([
-      [[1, 0], 0, [1, 0]],
-      [[1, 0], 2, [-1, 1]],
-      [[1, 0], 6, [1, 0]],
-      [[1, 0], 7, [0, 1]],
-      [[1, 0], -1, [1, -1]],
-      [[1, 0], -6, [1, 0]],
-      [[1, 0], Number.MAX_SAFE_INTEGER, [0, 1]],
+  it('should_turn_no_step_when_a_hex_piece_turns_zero_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: 0, at: [0, 0], figure: [1, 0] }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('hex', placement)),
-    );
+    validators.thenTheAnswersAre(['ok']);
+  });
 
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_piece_turns_two_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: 2, at: [0, 0], figure: [-1, 1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_piece_turns_six_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: 6, at: [0, 0], figure: [1, 0] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_piece_turns_seven_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: 7, at: [0, 0], figure: [0, 1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_piece_turns_one_step_the_other_way', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: -1, at: [0, 0], figure: [1, -1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_piece_turns_six_steps_the_other_way', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, 0], rotation: -6, at: [0, 0], figure: [1, 0] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_hex_piece_turns_the_largest_safe_integer_of_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', {
+        cell: [1, 0],
+        rotation: Number.MAX_SAFE_INTEGER,
+        at: [0, 0],
+        figure: [0, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
   });
 
   // One square step is a quarter turn: [col, row] turns to [-row, col], as
   // SquareCoord.turned() of the app does. Four steps make a full turn.
-  it('should_turn_col_row_to_minus_row_col_when_a_square_piece_turns_one_step', async () => {
-    const placements = turns([
-      [[1, 0], 1, [0, 1]],
-      [[0, 1], 1, [-1, 0]],
-      [[2, 3], 1, [-3, 2]],
-      [[0, 0], 1, [0, 0]],
+  it('should_turn_1_0_to_0_1_when_a_square_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', { cell: [1, 0], rotation: 1, at: [0, 0], figure: [0, 1] }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('square', placement)),
-    );
-
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+    validators.thenTheAnswersAre(['ok']);
   });
 
-  it('should_turn_the_steps_left_after_whole_turns_when_a_square_count_is_negative_or_a_full_turn_or_more', async () => {
-    const placements = turns([
-      [[1, 0], 0, [1, 0]],
-      [[1, 0], 2, [-1, 0]],
-      [[1, 0], 4, [1, 0]],
-      [[1, 0], 5, [0, 1]],
-      [[1, 0], -1, [0, -1]],
-      [[1, 0], Number.MAX_SAFE_INTEGER, [0, -1]],
+  it('should_turn_0_1_to_minus_1_0_when_a_square_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', {
+        cell: [0, 1],
+        rotation: 1,
+        at: [0, 0],
+        figure: [-1, 0],
+      }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('square', placement)),
-    );
+    validators.thenTheAnswersAre(['ok']);
+  });
 
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+  it('should_turn_2_3_to_minus_3_2_when_a_square_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', {
+        cell: [2, 3],
+        rotation: 1,
+        at: [0, 0],
+        figure: [-3, 2],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_0_0_to_0_0_when_a_square_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', { cell: [0, 0], rotation: 1, at: [0, 0], figure: [0, 0] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_no_step_when_a_square_piece_turns_zero_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', { cell: [1, 0], rotation: 0, at: [0, 0], figure: [1, 0] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_square_piece_turns_two_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', {
+        cell: [1, 0],
+        rotation: 2,
+        at: [0, 0],
+        figure: [-1, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_square_piece_turns_four_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', { cell: [1, 0], rotation: 4, at: [0, 0], figure: [1, 0] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_square_piece_turns_five_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', { cell: [1, 0], rotation: 5, at: [0, 0], figure: [0, 1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_square_piece_turns_one_step_the_other_way', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', {
+        cell: [1, 0],
+        rotation: -1,
+        at: [0, 0],
+        figure: [0, -1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_square_piece_turns_the_largest_safe_integer_of_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', {
+        cell: [1, 0],
+        rotation: Number.MAX_SAFE_INTEGER,
+        at: [0, 0],
+        figure: [0, -1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
   });
 
   // One triangle step is a sixth of a turn around the vertex at the origin,
   // as TriangleCoord.turned() of the app does. The six triangles around that
   // vertex follow each other, and each step flips the orientation: a cell
   // with an even col + row points up, and an odd one points down.
-  it('should_take_each_triangle_to_the_next_one_around_the_origin_vertex_when_a_triangle_piece_turns_one_step', async () => {
-    const placements = turns([
-      [[0, 0], 1, [1, 0]],
-      [[1, 0], 1, [2, 0]],
-      [[2, 0], 1, [2, 1]],
-      [[2, 1], 1, [1, 1]],
-      [[1, 1], 1, [0, 1]],
-      [[0, 1], 1, [0, 0]],
-      [[-1, 1], 1, [-1, 0]],
-      [[3, 2], 1, [0, 2]],
-      [[-2, -3], 1, [5, -3]],
+  it('should_turn_0_0_to_1_0_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 1,
+        at: [0, 0],
+        figure: [1, 0],
+      }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('triangle', placement)),
-    );
-
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+    validators.thenTheAnswersAre(['ok']);
   });
 
-  it('should_turn_the_steps_left_after_whole_turns_when_a_triangle_count_is_negative_or_a_full_turn_or_more', async () => {
-    const placements = turns([
-      [[0, 0], 0, [0, 0]],
-      [[0, 0], 2, [2, 0]],
-      [[0, 0], 6, [0, 0]],
-      [[0, 0], 7, [1, 0]],
-      [[0, 0], -1, [0, 1]],
-      [[0, 0], Number.MAX_SAFE_INTEGER, [1, 0]],
+  it('should_turn_1_0_to_2_0_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [1, 0],
+        rotation: 1,
+        at: [0, 0],
+        figure: [2, 0],
+      }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('triangle', placement)),
-    );
+    validators.thenTheAnswersAre(['ok']);
+  });
 
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+  it('should_turn_2_0_to_2_1_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [2, 0],
+        rotation: 1,
+        at: [0, 0],
+        figure: [2, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_2_1_to_1_1_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [2, 1],
+        rotation: 1,
+        at: [0, 0],
+        figure: [1, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_1_1_to_0_1_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [1, 1],
+        rotation: 1,
+        at: [0, 0],
+        figure: [0, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_0_1_to_0_0_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 1],
+        rotation: 1,
+        at: [0, 0],
+        figure: [0, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_minus_1_1_to_minus_1_0_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [-1, 1],
+        rotation: 1,
+        at: [0, 0],
+        figure: [-1, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_3_2_to_0_2_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [3, 2],
+        rotation: 1,
+        at: [0, 0],
+        figure: [0, 2],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_minus_2_minus_3_to_5_minus_3_when_a_triangle_piece_turns_one_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [-2, -3],
+        rotation: 1,
+        at: [0, 0],
+        figure: [5, -3],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_no_step_when_a_triangle_piece_turns_zero_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 0,
+        at: [0, 0],
+        figure: [0, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_triangle_piece_turns_two_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 2,
+        at: [0, 0],
+        figure: [2, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_triangle_piece_turns_six_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 6,
+        at: [0, 0],
+        figure: [0, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_triangle_piece_turns_seven_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 7,
+        at: [0, 0],
+        figure: [1, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_triangle_piece_turns_one_step_the_other_way', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: -1,
+        at: [0, 0],
+        figure: [0, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_turn_the_steps_left_after_whole_turns_when_a_triangle_piece_turns_the_largest_safe_integer_of_steps', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: Number.MAX_SAFE_INTEGER,
+        at: [0, 0],
+        figure: [1, 0],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
   });
 
   // An offset of hex and square adds one value at a time, as the Fit example
   // of docs/level-format.md places piece b at [2, 0].
-  it('should_add_the_offset_to_each_value_when_a_hex_or_a_square_piece_moves', async () => {
-    const placements = moves([
-      [
-        [0, 1],
-        [2, 0],
-        [2, 1],
-      ],
-      [
-        [1, -2],
-        [-3, 4],
-        [-2, 2],
-      ],
-    ]);
-
+  it('should_add_the_offset_to_each_value_when_a_hex_piece_moves_by_2_0', async () => {
     await validators.whenCheckingTheLevels([
-      ...placements.map((placement) => LevelMother.oneCellLevel('hex', placement)),
-      ...placements.map((placement) => LevelMother.oneCellLevel('square', placement)),
+      LevelMother.oneCellLevel('hex', { cell: [0, 1], rotation: 0, at: [2, 0], figure: [2, 1] }),
     ]);
 
-    validators.thenTheAnswersAre(['ok', 'ok', 'ok', 'ok']);
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_add_the_offset_to_each_value_when_a_hex_piece_moves_by_minus_3_4', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('hex', { cell: [1, -2], rotation: 0, at: [-3, 4], figure: [-2, 2] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_add_the_offset_to_each_value_when_a_square_piece_moves_by_2_0', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', { cell: [0, 1], rotation: 0, at: [2, 0], figure: [2, 1] }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_add_the_offset_to_each_value_when_a_square_piece_moves_by_minus_3_4', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('square', {
+        cell: [1, -2],
+        rotation: 0,
+        at: [-3, 4],
+        figure: [-2, 2],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
   });
 
   // An offset of triangle counts lattice cells: one step of col is two
@@ -1603,35 +1901,56 @@ describe('LevelValidators.check() and the topologies of the Fit section', () => 
   // triangle to the right. So a move never flips a triangle, as
   // TriangleCoord.translated() of the app does. A plain sum of the values
   // would take [0, 0] by [1, 0] to the down triangle [1, 0].
-  it('should_keep_the_orientation_when_a_triangle_piece_moves_by_a_lattice_offset', async () => {
-    const placements = moves([
-      [
-        [0, 0],
-        [1, 0],
-        [2, 0],
-      ],
-      [
-        [0, 0],
-        [0, 1],
-        [1, 1],
-      ],
-      [
-        [1, 0],
-        [-1, 1],
-        [0, 1],
-      ],
-      [
-        [0, 1],
-        [-1, 1],
-        [-1, 2],
-      ],
+  it('should_keep_the_orientation_when_a_triangle_piece_moves_from_0_0_by_1_0', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 0,
+        at: [1, 0],
+        figure: [2, 0],
+      }),
     ]);
 
-    await validators.whenCheckingTheLevels(
-      placements.map((placement) => LevelMother.oneCellLevel('triangle', placement)),
-    );
+    validators.thenTheAnswersAre(['ok']);
+  });
 
-    validators.thenTheAnswersAre(placements.map(() => 'ok'));
+  it('should_keep_the_orientation_when_a_triangle_piece_moves_from_0_0_by_0_1', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 0,
+        at: [0, 1],
+        figure: [1, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_keep_the_orientation_when_a_triangle_piece_moves_from_1_0_by_minus_1_1', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [1, 0],
+        rotation: 0,
+        at: [-1, 1],
+        figure: [0, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
+
+  it('should_keep_the_orientation_when_a_triangle_piece_moves_from_0_1_by_minus_1_1', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 1],
+        rotation: 0,
+        at: [-1, 1],
+        figure: [-1, 2],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
   });
 });
 
@@ -1645,57 +1964,60 @@ describe('LevelValidators.check() and the level that it builds', () => {
     validators = new LevelValidatorsTestApi().givenTheFitAndTheSortStrategies();
   });
 
-  it('should_deliver_the_level_of_the_format_document_when_the_service_builds_an_example', async () => {
+  it('should_deliver_the_level_of_the_format_document_when_the_service_builds_the_fit_example', async () => {
+    await validators.whenCheckingTheLevels([LevelMother.fitLevel()]);
+
+    validators.thenTheDeliveredLevelsAre([levelExample('hexa-fit')]);
+  });
+
+  it('should_deliver_the_level_of_the_format_document_when_the_service_builds_the_sort_example', async () => {
+    await validators.whenCheckingTheLevels([LevelMother.sortLevel()]);
+
+    validators.thenTheDeliveredLevelsAre([levelExample('hexa-sort')]);
+  });
+
+  it('should_deliver_the_fixed_stacks_when_the_service_builds_the_sort_level_with_a_fixed_source', async () => {
     const fixed = { stacks: [['red', 'red', 'blue'], ['green'], ['blue', 'green']] };
 
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevel(),
-      LevelMother.sortLevel(),
-      LevelMother.sortLevelWith({ source: fixed }),
-    ]);
+    await validators.whenCheckingTheLevels([LevelMother.sortLevelWith({ source: fixed })]);
 
     validators.thenTheDeliveredLevelsAre([
-      levelExample('hexa-fit'),
-      levelExample('hexa-sort'),
       { ...levelExample('hexa-sort'), section: { ...LevelMother.sortSection(), source: fixed } },
     ]);
   });
 
   // A piece id and a color compare as written, as the app compares them.
-  it('should_deliver_each_text_as_it_arrives_when_a_piece_id_or_a_color_has_spaces_or_capitals', async () => {
+  it('should_deliver_the_text_as_it_arrives_when_a_fit_piece_id_has_spaces', async () => {
     const { section, pieceA, pieceB, pieceC, placeA, placeB, placeC } = LevelMother.fitParts();
     const fit = {
       ...section,
       pieces: [{ ...pieceA, id: ' long piece ' }, pieceB, pieceC],
       witness: [{ ...placeA, piece: ' long piece ' }, placeB, placeC],
     };
+
+    await validators.whenCheckingTheLevels([LevelMother.fitLevel(fit)]);
+
+    validators.thenTheDeliveredLevelsAre([{ ...levelExample('hexa-fit'), section: fit }]);
+  });
+
+  it('should_deliver_the_text_as_it_arrives_when_a_sort_color_has_a_capital', async () => {
     const sort = { ...LevelMother.sortSection(), source: { seed: 7, colors: ['Red', 'red'] } };
 
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevel(fit),
-      LevelMother.sortLevel(sort),
-    ]);
+    await validators.whenCheckingTheLevels([LevelMother.sortLevel(sort)]);
 
-    validators.thenTheDeliveredLevelsAre([
-      { ...levelExample('hexa-fit'), section: fit },
-      { ...levelExample('hexa-sort'), section: sort },
-    ]);
+    validators.thenTheDeliveredLevelsAre([{ ...levelExample('hexa-sort'), section: sort }]);
   });
 
   // A negative zero is stored as 0, so two equal values deliver the same number.
-  it('should_deliver_zero_when_a_cell_a_rotation_or_a_seed_is_a_negative_zero', async () => {
+  it('should_deliver_zero_when_a_fit_cell_and_rotation_are_negative_zero', async () => {
     const { section, figure, placeA, placeB, placeC } = LevelMother.fitParts();
     const fit = {
       ...section,
       figure: [[-0, 0], ...figure.slice(1)],
       witness: [{ ...placeA, rotation: -0 }, placeB, placeC],
     };
-    const sort = { ...LevelMother.sortSection(), source: { seed: -0, colors: ['red'] } };
 
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevel(fit),
-      LevelMother.sortLevel(sort),
-    ]);
+    await validators.whenCheckingTheLevels([LevelMother.fitLevel(fit)]);
 
     validators.thenTheDeliveredLevelsAre([
       {
@@ -1706,6 +2028,15 @@ describe('LevelValidators.check() and the level that it builds', () => {
           witness: [{ ...placeA, rotation: 0 }, placeB, placeC],
         },
       },
+    ]);
+  });
+
+  it('should_deliver_zero_when_a_sort_seed_is_a_negative_zero', async () => {
+    const sort = { ...LevelMother.sortSection(), source: { seed: -0, colors: ['red'] } };
+
+    await validators.whenCheckingTheLevels([LevelMother.sortLevel(sort)]);
+
+    validators.thenTheDeliveredLevelsAre([
       {
         ...levelExample('hexa-sort'),
         section: { ...sort, source: { seed: 0, colors: ['red'] } },
