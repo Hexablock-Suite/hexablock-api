@@ -1,14 +1,18 @@
 import { levelJson } from '../../support/level-format.js';
-import { a5FailingFitJson } from '../../support/level-update.js';
+import { a5FailingFitJson, changedStarsFitJson } from '../../support/level-update.js';
 import { UpdateLevelsTestApi } from '../../support/testing-api/update-levels.test-api.js';
 
 // The update of API-FR-04 (#81). The use case checks every level of the
-// batch through LevelValidators before it saves any level. Then it saves
-// level by level, each in its own transaction, through
+// batch through LevelValidators before it saves any level: a level that
+// breaks a rule gives one problem, and a key that comes twice gives
+// repeated-level to every entry after the first, so no level is saved. Then
+// it saves level by level, each in its own transaction, through
 // LevelRepository.update(). The change of each update runs the version rule
-// of S3-10, so a lower version fails and an equal version passes. The
-// request carries the UserId of the account, as LevelDtoMapper builds it.
-// The use case reads no user id: AuthorizationAspect checks it before (#180).
+// of S3-10, so a lower version fails, and an equal version passes only when
+// it repeats the stored content; the other levels of the batch are saved.
+// The request carries the UserId of the account, as LevelDtoMapper builds
+// it. The use case reads no user id: AuthorizationAspect checks it before
+// (#180).
 describe('UpdateLevelsUseCase (API-FR-04)', () => {
   let update: UpdateLevelsTestApi;
 
@@ -49,6 +53,31 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
     update.thenTheStoredLevelsAre([levelJson('hexa-sort')]);
   });
 
+  // A key that comes twice in the batch is a rule of the batch itself: the
+  // second entry of the key gets repeated-level in the check, whatever its
+  // content, and no level of the batch is saved.
+  it('should_save_no_level_and_report_the_repeated_level_when_a_level_key_comes_twice_in_the_batch', async () => {
+    const changed = { ...levelJson('hexa-fit'), order: 2 };
+
+    await update.whenUpdating([levelJson('hexa-fit'), levelJson('hexa-fit', 'fit-02'), changed]);
+
+    update.thenTheUpdateFailsWith([['hexa-fit', 'fit-01', 'repeated-level']]);
+    update.thenNoLevelWasSaved();
+  });
+
+  // One problem per level, in the order of the batch: an entry that breaks
+  // its own rule keeps that problem, and the plain duplicate of the key
+  // gets repeated-level.
+  it('should_report_one_problem_per_level_when_a_repeated_level_also_breaks_its_own_rule', async () => {
+    await update.whenUpdating([levelJson('hexa-fit'), levelJson('hexa-fit'), a5FailingFitJson()]);
+
+    update.thenTheUpdateFailsWith([
+      ['hexa-fit', 'fit-01', 'repeated-level'],
+      ['hexa-fit', 'fit-01', 'inexact-witness'],
+    ]);
+    update.thenNoLevelWasSaved();
+  });
+
   // The version rule runs inside update(), under the lock of the level. A
   // lower version saves nothing for that level. Each level is its own
   // aggregate, so the other levels of the batch are saved.
@@ -59,6 +88,33 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
 
     update.thenTheUpdateFailsWith([['hexa-fit', 'fit-01', 'older-version']]);
     update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 2), levelJson('hexa-sort')]);
+  });
+
+  // An equal version with other content would overwrite the stored content
+  // without raising the version, so the level problem changed-content stops
+  // that level. Each level is its own aggregate, so the other levels of the
+  // batch are saved: the untouched copy of fit-02, a level of no stored
+  // key. One problem comes from the order and one from the section, each
+  // through the content comparison of its own level.
+  it('should_reject_the_level_with_changed_content_and_save_the_other_levels_when_a_level_keeps_the_stored_version_with_other_content', async () => {
+    const changedOrder = { ...levelJson('hexa-sort', 'sort-01'), order: 2 };
+    update.givenTheStoredLevels([levelJson('hexa-sort', 'sort-01'), levelJson('hexa-fit')]);
+
+    await update.whenUpdating([
+      changedOrder,
+      changedStarsFitJson(),
+      levelJson('hexa-fit', 'fit-02'),
+    ]);
+
+    update.thenTheUpdateFailsWith([
+      ['hexa-sort', 'sort-01', 'changed-content'],
+      ['hexa-fit', 'fit-01', 'changed-content'],
+    ]);
+    update.thenTheStoredLevelsAre([
+      levelJson('hexa-fit'),
+      levelJson('hexa-fit', 'fit-02'),
+      levelJson('hexa-sort', 'sort-01'),
+    ]);
   });
 
   // #147: a stored row that breaks a rule has no level, but its version
@@ -122,7 +178,8 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
     update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 2)]);
   });
 
-  // S3-10: an equal version passes, so a repeated batch is safe.
+  // S3-10: an equal version passes, so a repeated batch is safe. The copies
+  // of the second call repeat the content that the first call saved.
   it('should_accept_the_equal_version_and_keep_each_level_when_the_same_batch_is_sent_again', async () => {
     const batch = [levelJson('hexa-fit'), levelJson('hexa-sort')];
     update.givenAnUpdateOf(batch);
