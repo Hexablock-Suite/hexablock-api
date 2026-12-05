@@ -1952,6 +1952,22 @@ describe('LevelValidators.check() and the topologies of the Fit section', () => 
 
     validators.thenTheAnswersAre(['ok']);
   });
+
+  // #229: the bundled fit-triangle-01 of the app turns a piece one step and
+  // moves it one lattice step, so only a turn and a move of the triangle
+  // topology cover its figure. The Object Mother builds that level here.
+  it('should_build_the_level_when_a_triangle_piece_turns_one_step_and_moves_one_lattice_step', async () => {
+    await validators.whenCheckingTheLevels([
+      LevelMother.oneCellLevel('triangle', {
+        cell: [0, 0],
+        rotation: 1,
+        at: [0, 1],
+        figure: [2, 1],
+      }),
+    ]);
+
+    validators.thenTheAnswersAre(['ok']);
+  });
 });
 
 // The border reads a level that the service builds only through the delivery
