@@ -81,13 +81,19 @@ describe('SessionAspect', () => {
   });
 
   // The log is outside the session check, so it sees each rejected call.
-  // AuthenticateToken writes its own entry for a token that it refuses.
-  it('should_log_the_rejected_call_when_the_logging_aspect_wraps_the_session_aspect', async () => {
+  it('should_log_the_call_that_the_session_refuses_when_the_logging_aspect_wraps_the_session_aspect', async () => {
     await session.whenCallingThroughTheLoggingAspect('UpdateLevels', 'no-token');
-    await session.whenCallingThroughTheLoggingAspect('UpdateLevels', 'not-valid-token');
 
     session.thenTheLogEntriesAre([
       { useCase: 'UpdateLevels', outcome: 'failure', kind: 'missing-token', elapsedMs: 0 },
+    ]);
+  });
+
+  // AuthenticateToken writes its own entry for a token that it refuses.
+  it('should_log_the_call_that_the_token_check_refuses_when_the_logging_aspect_wraps_the_session_aspect', async () => {
+    await session.whenCallingThroughTheLoggingAspect('UpdateLevels', 'not-valid-token');
+
+    session.thenTheLogEntriesAre([
       { useCase: 'AuthenticateToken', outcome: 'failure', kind: 'invalid-token', elapsedMs: 0 },
       { useCase: 'UpdateLevels', outcome: 'failure', kind: 'invalid-token', elapsedMs: 0 },
     ]);

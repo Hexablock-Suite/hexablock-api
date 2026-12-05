@@ -191,11 +191,8 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
   });
 
   // Each level is saved in its own transaction. A save that throws stops
-  // the batch and keeps the levels saved before it. A retry of the same
-  // batch saves each level again: an equal version passes. The use case
-  // depends only on the LevelUpdater role, so the level store of this case
-  // has only update() (#193).
-  it('should_keep_the_levels_saved_before_a_failed_save_and_save_every_level_when_the_batch_is_retried', async () => {
+  // the batch and keeps the levels saved before it.
+  it('should_keep_the_levels_saved_before_a_failed_save_when_a_save_of_the_batch_fails', async () => {
     const batch = [levelJson('hexa-fit'), levelJson('hexa-sort'), levelJson('hexa-fit', 'fit-02')];
     update.givenTheSecondSaveFails();
 
@@ -203,6 +200,15 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
 
     update.thenTheUpdateRejectsWithTheSaveFailure();
     update.thenTheStoredLevelsAre([levelJson('hexa-fit')]);
+  });
+
+  // Each level is saved in its own transaction, so a retry of the same batch
+  // saves each level again: an equal version passes (S3-10). The use case
+  // depends only on the LevelUpdater role, so the level store of this case
+  // has only update() (#193).
+  it('should_save_every_level_when_the_same_batch_is_retried_after_a_failed_save', async () => {
+    const batch = [levelJson('hexa-fit'), levelJson('hexa-sort'), levelJson('hexa-fit', 'fit-02')];
+    update.givenAFailedUpdateOf(batch);
 
     await update.whenUpdating(batch);
 

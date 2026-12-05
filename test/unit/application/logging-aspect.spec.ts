@@ -86,16 +86,22 @@ describe('LoggingAspect', () => {
 
   // The duration is a datum of the one entry of the call. No second entry
   // holds it, so each call still writes one entry.
-  it('should_write_one_entry_with_its_own_duration_per_call_when_the_aspect_runs_two_calls', async () => {
-    logging.givenTheInnerUseCaseSucceedsWith('done').givenTheInnerCallsTake([30, 12]);
+  it('should_write_one_entry_with_its_own_duration_when_the_aspect_runs_the_first_call', async () => {
+    logging.givenTheInnerUseCaseSucceedsWith('done').givenTheInnerCallsTake([30]);
 
     await logging.whenCallingTheAspectWith('ping');
+
+    logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 30 }]);
+  });
+
+  // The second call also writes one entry, and it carries the duration of
+  // that call, not the duration of the first one.
+  it('should_write_one_entry_with_its_own_duration_when_the_aspect_runs_the_second_call', async () => {
+    logging.givenTheInnerUseCaseSucceedsWith('done').givenTheInnerCallsTake([12]);
+
     await logging.whenCallingTheAspectWith('pong');
 
-    logging.thenTheLogEntriesAre([
-      { useCase: 'Echo', outcome: 'success', elapsedMs: 30 },
-      { useCase: 'Echo', outcome: 'success', elapsedMs: 12 },
-    ]);
+    logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 12 }]);
   });
 
   // An extra entry, such as a broken level row, is not a call. Only the

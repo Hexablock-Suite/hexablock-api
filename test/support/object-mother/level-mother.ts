@@ -64,6 +64,18 @@ export class LevelMother {
     return { ...incomingLevel({ ...levelExample('hexa-sort'), topology }), section };
   }
 
+  // The Fit level of the format document with a section that changes one
+  // part of the section of the example.
+  static fitLevelWith(changes: Record<string, unknown>): IncomingLevel {
+    return LevelMother.fitLevel({ ...LevelMother.fitParts().section, ...changes });
+  }
+
+  // The Sort level of the format document with a section that changes one
+  // part of the section of the example.
+  static sortLevelWith(changes: Record<string, unknown>): IncomingLevel {
+    return LevelMother.sortLevel({ ...LevelMother.sortSection(), ...changes });
+  }
+
   // A Fit level with one piece of one cell on a topology. The witness turns
   // the cell and moves it, and the figure is one cell. So the level passes A5
   // only when the topology takes the cell of the piece to the cell of the
