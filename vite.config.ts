@@ -15,6 +15,15 @@ const NO_AMBIENT_GLOBAL =
 // A use case reads all items of a request in one call of a port, so the
 // cost of a request does not grow with its count of items (#217).
 const APPLICATION_FILES = ['**/src/application/**'];
+// A clean test names no test double (#297): the given, when and then steps
+// of a Testing API run the scenario, and the doubles stay in the Testing API.
+const CLEAN_TEST_FILES = [
+  'test/unit/application/**',
+  'test/domain/level/level-validators.spec.ts',
+  'test/domain/level/level-validators-check.spec.ts',
+];
+const NO_TEST_DOUBLE =
+  'A clean test names no test double. The Testing API of test/support/testing-api/ creates and configures the doubles.';
 // A use case test asserts through the then steps of its Testing API (#254,
 // API-NFR-01). The steps assert outside a test block by design.
 const TESTING_API_FILES = ['test/support/testing-api/**'];
@@ -72,6 +81,18 @@ export default defineConfig({
         files: APPLICATION_FILES,
         rules: {
           'no-await-in-loop': 'error',
+        },
+      },
+      {
+        files: CLEAN_TEST_FILES,
+        rules: {
+          'no-restricted-properties': [
+            'error',
+            { object: 'vi', property: 'fn', message: NO_TEST_DOUBLE },
+            { object: 'vi', property: 'spyOn', message: NO_TEST_DOUBLE },
+            { object: 'vi', property: 'mock', message: NO_TEST_DOUBLE },
+            { object: 'vi', property: 'each', message: NO_TEST_DOUBLE },
+          ],
         },
       },
       {
