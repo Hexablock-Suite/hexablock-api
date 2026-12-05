@@ -75,13 +75,19 @@ describe('LoginUseCase', () => {
   });
 
   // The constructor starts the dummy hash. Its failure is not an unhandled
-  // rejection, and the first unknown username still gets the failure.
-  it('should_reject_unknown_username_login_with_hash_failure_when_dummy_hash_fails_early', async () => {
+  // rejection.
+  it('should_leave_no_rejection_unhandled_when_the_dummy_hash_fails_early', async () => {
     const early = new LoginTestApi().givenTheHasherFailsEveryHash();
 
     await early.whenTheUseCaseIsBuilt();
 
     early.thenNoRejectionWasUnhandled();
+  });
+
+  // The constructor starts the dummy hash, and the first unknown username
+  // still gets its failure.
+  it('should_reject_the_unknown_username_login_with_the_hasher_failure_when_the_dummy_hash_fails_early', async () => {
+    const early = new LoginTestApi().givenTheHasherFailsEveryHash();
 
     await early.whenSigningIn('grace', 'correct horse');
 
@@ -158,8 +164,13 @@ describe('LoginUseCase', () => {
     login.thenThePasswordWasCheckedOnceAgainstTheStoredHashOf('correct horse', 'correct horse');
   });
 
-  it('should_issue_no_token_when_the_password_is_wrong_or_the_username_is_unknown', async () => {
+  it('should_issue_no_token_when_the_password_is_wrong', async () => {
     await login.whenSigningIn('ada', 'wrong horse');
+
+    login.thenNoTokenWasIssued();
+  });
+
+  it('should_issue_no_token_when_the_username_is_unknown', async () => {
     await login.whenSigningIn('grace', 'correct horse');
 
     login.thenNoTokenWasIssued();

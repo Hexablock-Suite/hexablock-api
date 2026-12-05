@@ -96,6 +96,24 @@ export class UpdateLevelsTestApi {
     return this;
   }
 
+  // The batch was updated once and its second save rejected, so the levels
+  // saved before the failure stay in the level store. A rejection other than
+  // the save failure is a defect of the scenario, so the given step lets it
+  // escape.
+  givenAFailedUpdateOf(levels: readonly LevelJson[]): this {
+    this.givenTheSecondSaveFails();
+    this.arrangements.add(async () => {
+      await this.useCase()
+        .execute(this.requestOf(1, levels))
+        .catch((reason: unknown) => {
+          if (reason !== this.saveFailure) {
+            throw reason;
+          }
+        });
+    });
+    return this;
+  }
+
   // The level store plays only the LevelUpdater role: update() alone. Its
   // second save rejects, once. The other saves reach the level store.
   givenTheSecondSaveFails(): this {

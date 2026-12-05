@@ -315,18 +315,24 @@ describe('SyncProgressUseCase (API-FR-02)', () => {
   // another value, so it is a fault of the server, not of the request
   // (decision 11). The guard of the aggregate throws, so the client gets a
   // 500, not a 400.
-  it('should_reject_and_save_nothing_when_clock_gives_no_sync_instant', async () => {
-    const level = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
+  it('should_reject_and_save_nothing_when_the_clock_gives_no_sync_instant', async () => {
     sync.givenASync({ gameId: 'hexa-fit', score: 120 }).givenTheClockGivesNoSyncInstant();
 
     await sync.whenSyncing();
 
     sync.thenTheSyncRejectsWith(new TypeError('The instant must be a SyncInstant.'));
+    sync.thenNoProgressIsStoredFor('hexa-lines');
+  });
+
+  // A sync with results also saves nothing: the stored progress of hexa-fit
+  // stays as the given sync left it (decision 11).
+  it('should_keep_the_stored_progress_when_a_sync_with_results_gets_no_sync_instant', async () => {
+    const level = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
+    sync.givenASync({ gameId: 'hexa-fit', score: 120 }).givenTheClockGivesNoSyncInstant();
 
     await sync.whenSyncing({ gameId: 'hexa-fit', score: 900, results: [level] });
 
     sync.thenTheSyncRejectsWith(new TypeError('The instant must be a SyncInstant.'));
-    sync.thenNoProgressIsStoredFor('hexa-lines');
     sync.thenTheStoredProgressIs('hexa-fit', { highScore: 120, updatedAt: START, results: [] });
   });
 
