@@ -22,6 +22,21 @@ export function a5FailingFitJson(levelId = 'fit-01', version = 1): LevelJson {
   return { ...json, section: { ...json.section, witness } };
 }
 
+// The Fit level of the format document with another first star threshold:
+// 11 moves instead of 12. The level still passes its own rules, so it is a
+// valid copy whose section differs from the stored one (S3-10).
+export function changedStarsFitJson(levelId = 'fit-01', version = 1): LevelJson {
+  const json = levelJson('hexa-fit', levelId, version);
+  const stars = json.section.stars as { maxMoves: number; maxElapsedMs: number }[];
+  return {
+    ...json,
+    section: {
+      ...json.section,
+      stars: [{ maxMoves: 11, maxElapsedMs: 120000 }, ...stars.slice(1)],
+    },
+  };
+}
+
 // One level of an update request, as LevelDtoMapper builds it: the values
 // of the common part as domain values, and the section as it arrives.
 export function incomingLevel(json: LevelJson): IncomingLevel {

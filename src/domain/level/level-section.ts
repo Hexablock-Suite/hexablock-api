@@ -7,6 +7,13 @@ import { Stars } from '../shared/stars.js';
 // SortSection implement it.
 export interface LevelSection {
   mostStars(): Stars;
+
+  // Two sections are equal when they hold equal fields in the same order.
+  // The version rule of S3-10 calls it on two copies of one level, so the
+  // caller gives a section of the same game: same key, same game, same
+  // section type. A section of another type is a defect of the caller, as
+  // for the version rule of LevelDefinition.accepts().
+  equals(other: LevelSection): boolean;
 }
 
 // The most stars of a list of star thresholds: its count. A count is a

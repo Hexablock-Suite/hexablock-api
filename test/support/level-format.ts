@@ -62,10 +62,19 @@ export function levelExample(gameId: 'hexa-fit' | 'hexa-sort'): LevelJson {
 }
 
 // A section for a test that needs a level and no real section: a name, so
-// two sections differ, and the count of its star thresholds (DS-6).
-export function testSection(name: string, stars = 3): LevelSection & { readonly name: string } {
+// two sections differ, and the count of its star thresholds (DS-6). Two
+// sections of one level are equal when their name is equal, the way the
+// sections of the domain compare their fields.
+export function testSection(
+  name: string,
+  stars = 3,
+): LevelSection & { readonly name: string; equals(other: LevelSection): boolean } {
   const most = valueOf(Stars.of(stars));
-  return { name, mostStars: () => most };
+  return {
+    name,
+    mostStars: () => most,
+    equals: (other) => (other as { readonly name?: string }).name === name,
+  };
 }
 
 // Builds a level as the border does: the domain values of the common part

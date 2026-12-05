@@ -54,23 +54,27 @@ interface CheckedLevel {
 }
 
 // Checks every level of the batch through LevelValidators before it saves
-// any level. A broken level gives one problem, and no level is saved. Then
-// it saves level by level, each in its own transaction, through
-// LevelRepository.update(). Each level is the root of its own aggregate, so
-// one transaction changes one level (section «Domain design rules»). It
-// holds only the LevelUpdater role of that port (decision 23, #193).
-// The change of each update asks the incoming level: decideReplace() runs
-// the version rule of S3-10 in LevelDefinition, under the lock of the level.
-// A lower version saves nothing for that level, and the use
-// case reports it as a level problem. A stored row that breaks a rule has
-// no level, and the level of the update replaces it (#147). The version rule
+// any level. A broken level gives one problem, and a key that an earlier
+// entry of the batch holds gives repeated-level to every entry after the
+// first, so no level is saved while a problem stands. Then it saves level
+// by level, each in its own transaction, through LevelRepository.update().
+// Each level is the root of its own aggregate, so one transaction changes
+// one level (section «Domain design rules»). It holds only the LevelUpdater
+// role of that port (decision 23, #193). The change of each update asks the
+// incoming level: decideReplace() runs the version rule of S3-10 in
+// LevelDefinition, under the lock of the level. A lower version saves
+// nothing for that level, and the use case reports it as a level problem. A
+// level that keeps the version of the stored copy with other content saves
+// nothing too, with changed-content. A stored row that breaks a rule has no
+// level, and the level of the update replaces it (#147). The version rule
 // still compares with the version of that row when its version column holds
 // a valid version. When that column breaks the rule of LevelVersion, there
-// is no version to compare, and any valid version replaces the row. This also covers a race: another
-// update can save a newer copy between the check and the save. The other
-// levels of the batch are still saved. An equal version passes, so a retry
-// of the same batch is safe. A save that throws stops the batch: the levels
-// saved before it stay saved, and the error reaches the caller.
+// is no version to compare, and any valid version replaces the row. This
+// also covers a race: another update can save a newer copy between the
+// check and the save. The other levels of the batch are still saved. An
+// equal version that repeats the stored content passes, so a retry of the
+// same batch is safe. A save that throws stops the batch: the levels saved
+// before it stay saved, and the error reaches the caller.
 export class UpdateLevelsUseCase implements UpdateLevels {
   constructor(
     private readonly levels: LevelUpdater,
@@ -97,18 +101,30 @@ export class UpdateLevelsUseCase implements UpdateLevels {
     return problems.length === 0 ? ok(undefined) : err(invalidLevels(problems));
   }
 
-  // Builds each level through the strategy of its gameId. No level exists
-  // before its strategy builds the section (#77).
+  // Builds each level through the strategy of its gameId, and finds the
+  // keys that the batch holds twice. No level exists before its strategy
+  // builds the section (#77). Two entries of one key are two copies of one
+  // level: the first one stands for the batch, and every entry after it
+  // gets repeated-level, because each save would compare its copy against
+  // the copy that the entry before it just saved. An entry that breaks its
+  // own rule keeps that problem, so the report holds one problem per entry,
+  // in the order of the batch (LVL-32).
   private check(incoming: readonly IncomingLevel[]): Result<CheckedLevel[], InvalidLevels> {
     const checked: CheckedLevel[] = [];
     const problems: LevelProblemReport[] = [];
+    // The keys of the batch collect in a list, as LevelValidators keeps its
+    // strategies: no map keyed by a value of a value object (decision 2).
+    const seen: { gameId: GameId; levelId: LevelId }[] = [];
     for (const { gameId, levelId, order, version, topology, section } of incoming) {
       const level = this.rules.check(gameId, levelId, order, version, topology, section);
-      if (level.ok) {
-        checked.push({ gameId, levelId, level: level.value });
-      } else {
+      if (!level.ok) {
         problems.push({ gameId, levelId, problem: level.error });
+      } else if (seen.some((key) => key.gameId.equals(gameId) && key.levelId.equals(levelId))) {
+        problems.push({ gameId, levelId, problem: 'repeated-level' });
+      } else {
+        checked.push({ gameId, levelId, level: level.value });
       }
+      seen.push({ gameId, levelId });
     }
     return problems.length === 0 ? ok(checked) : err(invalidLevels(problems));
   }

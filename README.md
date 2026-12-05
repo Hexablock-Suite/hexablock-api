@@ -627,8 +627,9 @@ Render sends traffic to the service when its health check passes. It does not wa
 Until the load runs, the board of a bundled level answers 404 (API-FR-03), and a sync that carries
 a result of a bundled level answers 400 with `unknown-level` and stores nothing of that sync
 (DS-6). The load is safe to repeat: an equal `version` replaces the stored copy with the same level,
-and a lower `version` keeps the stored copy and gets `older-version`. The README of hexablock-app
-gives the options of both commands.
+because the copy repeats the stored content; an equal `version` with other content gets
+`changed-content`, and a lower `version` keeps the stored copy and gets `older-version`. The README
+of hexablock-app gives the options of both commands.
 
 #### Later updates
 
@@ -648,7 +649,8 @@ gives the options of both commands.
 **Level versions.** A new version of a level keeps at least as many star thresholds, and a level
 with results is not removed from the store by hand. The rule binds whoever edits a bundled level
 file of hexablock-app, and whoever works on the database. No gate holds it: `PUT /v1/levels`
-compares only the `version` (S3-10). A change that breaks it can make each sync of that game answer
+accepts an equal `version` only when the copy repeats the stored content, and a higher `version`
+whatever its content (S3-10). A change that breaks it can make each sync of that game answer
 400 for a player with an old result. Decision 22 of
 [classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team) gives the reason and
 the limit.
@@ -725,7 +727,7 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-05, one run of `pnpm test` with Node v26.13.1 passed 445 tests in 41 files: 393 tests in
+On 2026-12-05, one run of `pnpm test` with Node v26.13.1 passed 453 tests in 41 files: 401 tests in
 30 files of unit, integration and gate tests, then 52 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
