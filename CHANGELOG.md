@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- The clean tests name no test double and hold one behavior per test: `pnpm lint` bans every member access of `vi` in the clean tests of `test/unit/application/` and of the two `LevelValidators` specs, the seven tests with two `when` steps split into one behavior per test, and the tests of `LevelValidators` run on the real Fit and Sort strategies through their Testing API ([#297](https://github.com/Hexablock-Suite/hexablock-api/issues/297)). No file of `src/` changes and no behavior changes.
 - `AI_USAGE.md` has the rows of pull requests #1 to #8, #11 and #346, which had merged with no entry (API-NFR-14), added from the pull requests and the kept records of those tasks, and «Share of AI-assisted code» counts them: 28,437 of 28,872 lines at `d3a60f5` ([Hexablock-Suite/hexablock-app#61](https://github.com/Hexablock-Suite/hexablock-app/issues/61)). No file of `src/` or `test/` changed.
 - The CI badge of the README is the workflow badge of GitHub, not an image of img.shields.io, which has no access to this private repository ([#328](https://github.com/Hexablock-Suite/hexablock-api/issues/328)).
 - The table «Business rules» has the new row `SES-13`: the first request over the sign-up or sign-in limit blocks that client on that route for 60 s ([#326](https://github.com/Hexablock-Suite/hexablock-api/issues/326), [#329](https://github.com/Hexablock-Suite/hexablock-api/issues/329)). No file of `src/` or `test/` and no behavior changes.

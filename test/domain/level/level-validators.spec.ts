@@ -1,4 +1,5 @@
 import { LevelValidatorsTestApi } from '../../support/testing-api/level-validators.test-api.js';
+import { LevelMother } from '../../support/object-mother/level-mother.js';
 
 // LevelValidators is a domain service: check() picks the strategy of the
 // game of a level. Its when steps are async and return the Testing API, as
@@ -10,53 +11,60 @@ describe('LevelValidators', () => {
     validators = new LevelValidatorsTestApi();
   });
 
+  // The strategy of the game reads the section and builds the level. The
+  // composition root registers Fit for hexa-fit and Sort for hexa-sort, so
+  // the Fit strategy of the level serves it.
   it('should_build_the_level_with_the_strategy_of_its_game_when_the_game_has_level_files', async () => {
-    validators.givenAStrategyFor('hexa-fit').givenAStrategyFor('hexa-sort');
+    validators.givenAFitStrategyFor('hexa-fit').givenASortStrategyFor('hexa-sort');
 
-    await validators.whenCheckingALevelOf('hexa-fit');
+    await validators.whenCheckingALevelOf('hexa-fit', LevelMother.fitParts().section);
 
-    validators.thenTheStrategyOfGotTheSectionOnce('hexa-fit');
-    validators.thenTheStrategyOfWasNotAsked('hexa-sort');
-    validators.thenTheCheckGivesTheLevelOf('hexa-fit');
+    validators.thenTheCheckSucceeds();
   });
 
   // A Map compares object keys by reference, so a GameId built again would
   // find nothing. The registry compares with GameId.equals().
   it('should_find_one_strategy_when_the_same_game_id_is_built_twice', async () => {
-    validators.givenAStrategyFor('hexa-fit');
+    validators.givenAFitStrategyFor('hexa-fit');
 
-    await validators.whenCheckingALevelOf('hexa-fit');
+    await validators.whenCheckingALevelOf('hexa-fit', LevelMother.fitParts().section);
 
     validators.thenTheCheckSucceeds();
-    validators.thenTheStrategyOfWasAskedOnce('hexa-fit');
   });
 
-  // Lines and Merge have no level files (API-FR-04).
+  // Lines and Merge have no level files (API-FR-04). The section stays as it
+  // arrives: no strategy reads it, so the answer names the missing files.
   it('should_fail_with_a_level_problem_when_no_strategy_serves_the_game', async () => {
-    validators.givenAStrategyFor('hexa-fit');
+    validators.givenAFitStrategyFor('hexa-fit');
 
-    await validators.whenCheckingALevelOf('hexa-lines');
+    await validators.whenCheckingALevelOf('hexa-lines', LevelMother.fitParts().section);
 
     validators.thenTheCheckFailsWith('game-without-levels');
-    validators.thenTheStrategyOfWasNotAsked('hexa-fit');
   });
 
+  // The check answers the problem that the strategy of the game returns for
+  // the section as it arrives. The raw section below is no object with the
+  // four fields, so the Fit strategy rejects it with its own problem.
   it('should_return_the_problem_of_the_section_when_the_strategy_rejects_the_section', async () => {
-    validators.givenAStrategyThatRejectsTheSectionOf('hexa-fit', 'invalid-section');
+    validators.givenAFitStrategyFor('hexa-fit');
 
-    await validators.whenCheckingALevelOf('hexa-fit');
+    await validators.whenCheckingALevelOf('hexa-fit', { any: 'section' });
 
     validators.thenTheCheckFailsWith('invalid-section');
   });
 
   // FitLevelValidator (#79) picks the Fit section, and SortLevelValidator
   // (#78) picks the Sort section. The composition root registers both.
-  it('should_build_each_example_when_the_strategies_pick_the_fit_and_the_sort_section', async () => {
+  it('should_build_the_fit_example_when_the_fit_strategy_picks_its_section', async () => {
     validators.givenTheFitAndTheSortStrategies();
 
     await validators.whenCheckingTheExampleOf('hexa-fit');
 
     validators.thenTheCheckSucceeds();
+  });
+
+  it('should_build_the_sort_example_when_the_sort_strategy_picks_its_section', async () => {
+    validators.givenTheFitAndTheSortStrategies();
 
     await validators.whenCheckingTheExampleOf('hexa-sort');
 
@@ -66,7 +74,7 @@ describe('LevelValidators', () => {
   // Two strategies for one game are a defect of the composition root, not a
   // datum of a level, so the factory throws.
   it('should_throw_when_two_entries_name_one_game', async () => {
-    validators.givenAStrategyFor('hexa-fit').givenAStrategyFor('hexa-fit');
+    validators.givenAFitStrategyFor('hexa-fit').givenAFitStrategyFor('hexa-fit');
 
     await validators.whenBuildingTheRegistry();
 
