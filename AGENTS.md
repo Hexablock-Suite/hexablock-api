@@ -5,7 +5,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 ## Commands
 
 - `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, in that order.
-- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-05 it passed 445 tests in 41 files: 393 tests in 30 files, then 52 e2e tests in 11 files.
+- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-05 it passed 599 tests in 40 files: 547 tests in 29 files, then 52 e2e tests in 11 files.
 - `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database.
 - `pnpm arch`: dependency-cruiser layer rules.
 - `pnpm contract:verify`: verify the client pact against the API at `BACKEND_URL`. `PACT_FILE` picks a local pact. The API must be the provider composition: `node --env-file=.env.example scripts/contract/start-provider.js` starts it with the state-change endpoint of the pact provider states (#151).
