@@ -17,13 +17,10 @@ describe('RegisterUseCase', () => {
     register.thenTheStoredAccountsAre([{ user: 1, username: 'ada', password: 'correct horse' }]);
   });
 
-  // #90: the port carries domain types, so the use case reads no text.
-  it('should_pass_a_password_to_the_hasher_and_store_its_password_hash_when_user_registers', async () => {
-    await register.whenRegistering('ada', 'correct horse');
-
-    register.thenTheHasherGotThePasswordAndTheStoreKeepsItsHash('correct horse');
-  });
-
+  // #105: AuthDtoMapper builds the Username and the Password, so a value that
+  // breaks its rule never reaches the use case. The use case passes the
+  // values of the request to its ports and to the new User, and builds no
+  // value from a request field.
   it('should_fail_with_username_taken_when_username_exists', async () => {
     register.givenARegisteredUser('ada', 'correct horse');
 

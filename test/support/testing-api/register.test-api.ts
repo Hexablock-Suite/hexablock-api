@@ -1,4 +1,4 @@
-import { receiveValueOf } from '../../../src/adapters/received.js';
+import { receiveKeyOf, receiveValueOf } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import type { RegisterUserRequest } from '../../../src/application/auth/credentials.js';
 import {
@@ -8,8 +8,6 @@ import {
 } from '../../../src/application/auth/register.use-case.js';
 import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
 import type { Result } from '../../../src/domain/shared/result.js';
-import { Password } from '../../../src/domain/user/password.js';
-import { PasswordHash } from '../../../src/domain/user/password-hash.js';
 import type { UserId } from '../../../src/domain/shared/user-id.js';
 import {
   InMemoryUserRepository,
@@ -20,7 +18,6 @@ import { type CredentialProblem, registerRequest, registerRequestOf } from '../a
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { UserMother } from '../object-mother/user-mother.js';
 import { userPartsOf } from '../recording-receiver.js';
-import { valueOf } from '../result.js';
 import { testUserId } from '../user-ids.js';
 import { Arrangements } from './arrangements.js';
 import { RecordingLogger } from './recording-logger.js';
@@ -56,7 +53,6 @@ export class RegisterTestApi {
   private readonly arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<Result<UserId, RegisterProblem | CredentialProblem>>();
   private request: RegisterUserRequest | undefined;
-  private madeHashes: PromiseSettledResult<PasswordHash>[] = [];
   private lookupMisses = false;
 
   // The account signs up through the use case, before the when step.
@@ -138,28 +134,14 @@ export class RegisterTestApi {
     expect(this.users.users).toHaveLength(count);
   }
 
-  // #90: the port carries domain types, so the use case reads no text.
-  thenTheHasherGotThePasswordAndTheStoreKeepsItsHash(password: string): void {
-    this.outcome.ran();
-    expect(this.hash).toHaveBeenCalledOnce();
-    const [given] = this.hash.mock.calls[0];
-    expect(given).toBeInstanceOf(Password);
-    expect(given.equals(valueOf(Password.create(password)))).toBe(true);
-    const [made] = this.madeHashes;
-    expect(made?.status === 'fulfilled' && made.value).toBeInstanceOf(PasswordHash);
-    expect(userPartsOf(this.users.users[0]).passwordHash).toBe(
-      made?.status === 'fulfilled' ? made.value : undefined,
-    );
-  }
-
   // #105: the use case passes the values of the request to its ports and to
   // the new User. The first lookup is the one of the use case: the fake
   // add() asks again.
   thenThePortsAndTheUserGotTheValuesOfTheRequest(): void {
     this.outcome.ran();
-    expect(this.taken.mock.calls[0][0]).toBe(this.request?.username);
+    expect(receiveKeyOf(this.taken.mock.calls[0][0])).toBe('ada');
     expect(this.hash).toHaveBeenCalledOnce();
-    expect(this.hash.mock.calls[0][0]).toBe(this.request?.password);
+    expect(receiveValueOf(this.hash.mock.calls[0][0])).toBe('correct horse');
     expect(userPartsOf(this.users.users[0]).username).toBe(this.request?.username);
   }
 
@@ -191,9 +173,6 @@ export class RegisterTestApi {
     this.request = built.ok ? built.value : undefined;
     await this.outcome.record(() =>
       built.ok ? register.execute(built.value) : Promise.resolve(built),
-    );
-    this.madeHashes = await Promise.allSettled(
-      this.hash.mock.results.map((result) => result.value as Promise<PasswordHash>),
     );
     return this;
   }

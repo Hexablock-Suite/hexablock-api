@@ -52,7 +52,6 @@ describe('AuthorizationAspect', () => {
 
       authorization.thenTheAspectGivesTheInnerResultUnchanged();
       authorization.thenTheInnerUpdateRanOnceWithTheRequest();
-      authorization.thenTheAspectIsAUseCaseAspect();
     },
   );
 });

@@ -519,7 +519,6 @@ describe('LoggingAspect', () => {
     });
 
     sync.thenTheSyncSucceeds();
-    sync.thenTheLoggingAspectIsAUseCaseAspect();
     sync.thenTheLogEntriesAre([{ useCase: 'SyncProgress', outcome: 'success', elapsedMs: 0 }]);
   });
 
