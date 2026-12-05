@@ -84,15 +84,19 @@ export const LeaderboardDtoMapper = {
 function levelRows(board: RankedBoard<LevelResult>): LevelEntryDto[] {
   const rows: LevelEntryDto[] = [];
   board.deliverTo({
-    receive(rank, userId, username, result) {
-      const { stars, moves, elapsedMs } = receiveLevelResultOf(result);
-      rows.push({
-        rank: receiveValueOf(rank),
-        userId: receiveValueOf(userId),
-        username: receiveValueOf(username),
-        stars,
-        moves,
-        elapsedMs,
+    receive(rank, entry) {
+      entry.deliverTo({
+        receive(userId, username, result) {
+          const { stars, moves, elapsedMs } = receiveLevelResultOf(result);
+          rows.push({
+            rank: receiveValueOf(rank),
+            userId: receiveValueOf(userId),
+            username: receiveValueOf(username),
+            stars,
+            moves,
+            elapsedMs,
+          });
+        },
       });
     },
   });
@@ -102,12 +106,16 @@ function levelRows(board: RankedBoard<LevelResult>): LevelEntryDto[] {
 function scoreRows(board: RankedBoard<Score>): ScoreEntryDto[] {
   const rows: ScoreEntryDto[] = [];
   board.deliverTo({
-    receive(rank, userId, username, result) {
-      rows.push({
-        rank: receiveValueOf(rank),
-        userId: receiveValueOf(userId),
-        username: receiveValueOf(username),
-        highScore: receiveValueOf(result),
+    receive(rank, entry) {
+      entry.deliverTo({
+        receive(userId, username, result) {
+          rows.push({
+            rank: receiveValueOf(rank),
+            userId: receiveValueOf(userId),
+            username: receiveValueOf(username),
+            highScore: receiveValueOf(result),
+          });
+        },
       });
     },
   });
@@ -118,25 +126,29 @@ function scoreRows(board: RankedBoard<Score>): ScoreEntryDto[] {
 function standingRows(board: RankedBoard<Standing>): StandingEntryDto[] {
   const rows: StandingEntryDto[] = [];
   board.deliverTo({
-    receive(rank, userId, username, result) {
-      const before = rows.length;
-      result.deliverTo({
-        receive(stars, levelsCompleted, moves, elapsedTime) {
-          rows.push({
-            rank: receiveValueOf(rank),
-            userId: receiveValueOf(userId),
-            username: receiveValueOf(username),
-            stars: receiveValueOf(stars),
-            levelsCompleted: receiveValueOf(levelsCompleted),
-            moves: receiveValueOf(moves),
-            elapsedMs: receiveValueOf(elapsedTime),
+    receive(rank, entry) {
+      entry.deliverTo({
+        receive(userId, username, result) {
+          const before = rows.length;
+          result.deliverTo({
+            receive(stars, levelsCompleted, moves, elapsedTime) {
+              rows.push({
+                rank: receiveValueOf(rank),
+                userId: receiveValueOf(userId),
+                username: receiveValueOf(username),
+                stars: receiveValueOf(stars),
+                levelsCompleted: receiveValueOf(levelsCompleted),
+                moves: receiveValueOf(moves),
+                elapsedMs: receiveValueOf(elapsedTime),
+              });
+            },
           });
+          // A Standing that delivers nothing breaks its contract.
+          if (rows.length === before) {
+            throw new Error('The Standing delivered no totals.');
+          }
         },
       });
-      // A Standing that delivers nothing breaks its contract.
-      if (rows.length === before) {
-        throw new Error('The Standing delivered no totals.');
-      }
     },
   });
   return rows;

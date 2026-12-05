@@ -8,6 +8,7 @@ import type { LevelId } from '../../domain/shared/level-id.js';
 import type { LevelResult } from '../../domain/progress/level-result.js';
 import { LevelsCompleted } from '../../domain/progress/levels-completed.js';
 import { Moves } from '../../domain/shared/moves.js';
+import { BoardEntry } from '../../domain/progress/ranked-board.js';
 import { Score } from '../../domain/progress/score.js';
 import { Standing } from '../../domain/progress/standing.js';
 import { Stars } from '../../domain/shared/stars.js';
@@ -46,11 +47,11 @@ export class DrizzleLeaderboardReader implements GlobalBoardReader, LevelBoardRe
     // The reader builds the four value objects of each stored result.
     return rows.map((row) => {
       const stored = rowsOf('level_results', row.userId);
-      return {
-        userId: storedValue(UserId.from(row.userId), stored),
-        username: usernameOf(row.userId, row.username),
-        result: storedValue(buildLevelResult(row), stored),
-      };
+      return BoardEntry.of(
+        storedValue(UserId.from(row.userId), stored),
+        usernameOf(row.userId, row.username),
+        storedValue(buildLevelResult(row), stored),
+      );
     });
   }
 
@@ -69,11 +70,11 @@ export class DrizzleLeaderboardReader implements GlobalBoardReader, LevelBoardRe
       if (highScore === null) return [];
       const stored = rowsOf('progress', userId);
       return [
-        {
-          userId: storedValue(UserId.from(userId), stored),
-          username: usernameOf(userId, username),
-          result: storedValue(Score.of(highScore), stored),
-        },
+        BoardEntry.of(
+          storedValue(UserId.from(userId), stored),
+          usernameOf(userId, username),
+          storedValue(Score.of(highScore), stored),
+        ),
       ];
     });
   }
@@ -104,11 +105,11 @@ export class DrizzleLeaderboardReader implements GlobalBoardReader, LevelBoardRe
         storedValue(Moves.of(moves), stored),
         storedValue(ElapsedTime.ofMs(elapsedMs), stored),
       );
-      return {
-        userId: storedValue(UserId.from(userId), stored),
-        username: usernameOf(userId, username),
-        result: storedValue(standing, stored),
-      };
+      return BoardEntry.of(
+        storedValue(UserId.from(userId), stored),
+        usernameOf(userId, username),
+        storedValue(standing, stored),
+      );
     });
   }
 }

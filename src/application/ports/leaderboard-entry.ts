@@ -8,7 +8,10 @@ import type { BoardEntry } from '../../domain/progress/ranked-board.js';
 // hexablock-app#47).
 // It is a response type of layer 2 with no rule of its own. Each order lives
 // in the value object that TResult names (classes.md decision 2). It is an
-// alias of BoardEntry of the domain, the type that RankedBoard.of() takes,
-// so the shape has one declaration (#213). The alias adds no bound on
-// TResult.
-export type LeaderboardEntry<TResult> = BoardEntry<TResult>;
+// alias of BoardEntry of the domain, the entry that RankedBoard.of() takes,
+// so the shape has one declaration (#213). Since #293, BoardEntry is the
+// value object class of the domain, and the bound on TResult is its bound:
+// the alias names the same bound, because a type alias repeats the bound of
+// the type that it aliases.
+export type LeaderboardEntry<TResult extends { isBetterThan(other: TResult): boolean }> =
+  BoardEntry<TResult>;
