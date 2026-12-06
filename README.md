@@ -854,6 +854,22 @@ run:
 | `src/domain/shared`        | `bounds-receiver.ts`, `ordered.ts`, `value-receiver.ts`                    |
 | `src/domain/user`          | `password-verifier.ts`                                                     |
 
+### CI-only checks of the verify job
+
+Two steps of the CI `verify` job run checks that a local `pnpm verify` does not run, because a local
+run cannot repeat them the same way:
+
+```bash
+pnpm audit --prod --audit-level high   # audits the production dependencies against the npm registry
+docker compose config -q               # validates compose.yaml without starting anything
+```
+
+The audit step reads the npm registry, so it lives only in the job: CI has the network access that a
+local verify run does not assume. The compose step needs the Docker CLI with the compose plugin, not
+a running daemon, so it also lives only in the job. Neither check is part of the `verify` script of
+`package.json`, and rule R-verify-parity of [AGENTS.md](AGENTS.md) names both steps with their
+reason.
+
 ## AI Usage Documentation
 
 The team used two AI tools. Claude Code, with the models Claude Opus 5.5 and Claude Fable 5.2, wrote most logged tasks: the tests first and then the code, the architecture documents, the class views and the flows, and the requirement and decision records. OpenCode, with the model GLM-5.3-Flash, wrote eight issues between 2026-11-21 and 2026-11-26, tests first. Each row of the log gives what the AI produced and what the team changed. The full log lives in [AI_USAGE.md](AI_USAGE.md).
