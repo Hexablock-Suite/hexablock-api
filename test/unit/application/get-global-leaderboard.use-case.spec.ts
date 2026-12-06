@@ -1,6 +1,7 @@
 import { GetGlobalLeaderboardTestApi } from '../../support/testing-api/get-global-leaderboard.test-api.js';
 
-// API-FR-03. The reader only filters and sums. The domain ranks each board:
+// API-FR-03. The reader only filters, and the fold of Standing.of() adds the
+// results of each player up. The domain ranks each board:
 // the use case builds RankedBoard.of() with the rows of the reader and
 // orders nothing (decision of #83). These cases pin the order of each board,
 // the rank of each row and the shared rank of a tie through the use case
