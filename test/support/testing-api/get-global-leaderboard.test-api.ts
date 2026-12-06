@@ -104,6 +104,17 @@ export class GetGlobalLeaderboardTestApi {
     });
   }
 
+  // The fold of the standings refused the read: the when step rejected with
+  // the defect of the added totals, so no board came out. A then step fails
+  // when the when step resolved.
+  thenTheReadRejectsWithTheDefect(message: string): void {
+    const rejection = this.outcome.rejection();
+    expect(rejection).toBeInstanceOf(RangeError);
+    if (rejection instanceof RangeError) {
+      expect(rejection.message).toBe(message);
+    }
+  }
+
   thenTheReaderWasAskedOnceForEachBoardOfTheGame(): void {
     this.outcome.ran();
     expect(this.reader.highScores).toHaveBeenCalledExactlyOnceWith(this.gameId);

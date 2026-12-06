@@ -1,7 +1,7 @@
 import type { GameId } from '../../domain/shared/game-id.js';
-import { RankedBoard } from '../../domain/progress/ranked-board.js';
+import { BoardEntry, RankedBoard } from '../../domain/progress/ranked-board.js';
+import { Standing } from '../../domain/progress/standing.js';
 import type { Score } from '../../domain/progress/score.js';
-import type { Standing } from '../../domain/progress/standing.js';
 import { ok, type Result } from '../../domain/shared/result.js';
 import type { GlobalBoardReader } from '../ports/global-board-reader.js';
 import type { UseCase } from '../use-case.js';
@@ -26,9 +26,11 @@ export type GetGlobalLeaderboard = UseCase<GameId, Result<GlobalLeaderboard, nev
 export const GET_GLOBAL_LEADERBOARD = Symbol('GetGlobalLeaderboard');
 
 // Reads both global boards of a game through the GlobalBoardReader port,
-// which only filters and sums. The domain ranks each board: the use case
-// builds RankedBoard.of() with the rows that the reader gives and orders
-// nothing (classes.md decision 2). It reads no Clock and saves nothing.
+// which only filters. The domain ranks each board: the fold of Standing.of()
+// adds the results of each player up and leaves the player out when the
+// results are none, and RankedBoard.of() ranks the entries that survive
+// (classes.md decision 2). The fold is domain work of one synchronous pass,
+// so no loop awaits a port call (#217). It reads no Clock and saves nothing.
 export class GetGlobalLeaderboardUseCase implements GetGlobalLeaderboard {
   constructor(private readonly boards: GlobalBoardReader) {}
 
@@ -37,10 +39,14 @@ export class GetGlobalLeaderboardUseCase implements GetGlobalLeaderboard {
       this.boards.highScores(gameId),
       this.boards.standings(gameId),
     ]);
+    const standingEntries = standings.flatMap((entry) => {
+      const standing = Standing.of(entry.results);
+      return standing.ok ? [BoardEntry.of(entry.userId, entry.username, standing.value)] : [];
+    });
     return ok({
       gameId,
       highScores: RankedBoard.of(highScores),
-      standings: RankedBoard.of(standings),
+      standings: RankedBoard.of(standingEntries),
     });
   }
 }

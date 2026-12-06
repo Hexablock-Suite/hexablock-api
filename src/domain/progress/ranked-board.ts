@@ -77,7 +77,8 @@ interface Row<T extends { isBetterThan(other: T): boolean }> {
 // that are strictly better. So a full tie shares a rank, and the next rank
 // skips: 1, 1, 3 (decision of #83). When neither entry beats the other, the
 // tie is full, and the entries come out by userId ascending, so the board
-// has one fixed order. A reader port only filters and sums; the use case
+// has one fixed order. A reader port only filters; the fold of Standing.of()
+// adds the results of each player up, the use case
 // holds the board that this factory builds and orders nothing, and the
 // adapter adds no order (classes.md decision 2).
 export class RankedBoard<T extends { isBetterThan(other: T): boolean }> {

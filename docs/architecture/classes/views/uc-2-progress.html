@@ -79,13 +79,13 @@
           definitions hold the level; it fails with UnknownLevel when they do not (#146). Both roles
           are two of the four roles of LevelRepository, which view 2.3 draws (#193).
           GetGlobalLeaderboardUseCase holds the GlobalBoardReader port and never fails. Each reader
-          only filters and sums, and the RankedBoard value object of the domain ranks the entries
-          that the reader gives: the use cases build no order. Each progress use case joins the
-          userId and the gameId of its request in a ProgressKey, and ProgressRepository finds and
-          updates one progress by that key. A footnote names LeaderboardController and
-          LeaderboardDtoMapper of layer 3, which call each port from its own route and translate its
-          request and answer, and says that LeaderboardEntry is a response type of layer 2 with no
-          tactical stereotype.
+          only filters, and the fold of Standing.of() adds the results of each player up before the
+          RankedBoard value object of the domain ranks the entries that survive: the use cases build
+          no order. Each progress use case joins the userId and the gameId of its request in a
+          ProgressKey, and ProgressRepository finds and updates one progress by that key. A footnote
+          names LeaderboardController and LeaderboardDtoMapper of layer 3, which call each port from
+          its own route and translate its request and answer, and says that LeaderboardEntry is a
+          response type of layer 2 with no tactical stereotype.
         </desc>
         <defs>
           <marker
@@ -758,14 +758,14 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          API-FR-03 · DS-5 · S3-03 · filters and sums
+          API-FR-03 · DS-5 · S3-03 · filters
         </text>
         <line x1="568" y1="740" x2="984" y2="740" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="584" y="756" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + highScores(gameId: GameId): Promise&lt;LeaderboardEntry&lt;Score&gt;[]&gt;
         </text>
         <text x="584" y="772" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + standings(gameId: GameId): Promise&lt;LeaderboardEntry&lt;Standing&gt;[]&gt;
+          + standings(gameId: GameId): Promise&lt;PlayerResultsEntry[]&gt;
         </text>
         <!-- Class: GetProgressUseCase («use case») -->
         <rect
@@ -872,7 +872,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           under a lock per ProgressKey, and passes it to the domain. GlobalBoardReader and
-          LevelBoardReader only filter and sum: RankedBoard of the domain ranks
+          LevelBoardReader only filter: Standing.of() adds the results of each player up, and
+          RankedBoard of the domain ranks
         </text>
         <text
           x="24"

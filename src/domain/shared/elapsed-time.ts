@@ -20,6 +20,19 @@ export class ElapsedTime {
     receiver.receive(this.value);
   }
 
+  // The total of both values: the time of one play or total added to the
+  // time of another. The parts are built, so the only broken rule left is
+  // a total outside the safe non-negative integers, which is a defect of
+  // the code, as the position of a row of a board is (#195). The largest
+  // time of a play added to itself stays inside them.
+  plus(other: ElapsedTime): ElapsedTime {
+    const total = this.value + other.value;
+    if (!Number.isSafeInteger(total) || total < 0) {
+      throw new RangeError(`The total of time ${total} is not a non-negative safe integer.`);
+    }
+    return new ElapsedTime(total);
+  }
+
   equals(other: ElapsedTime): boolean {
     return this.value === other.value;
   }

@@ -1,6 +1,7 @@
 import { GetGlobalLeaderboardTestApi } from '../../support/testing-api/get-global-leaderboard.test-api.js';
 
-// API-FR-03. The reader only filters and sums. The domain ranks each board:
+// API-FR-03. The reader only filters, and the fold of Standing.of() adds the
+// results of each player up. The domain ranks each board:
 // the use case builds RankedBoard.of() with the rows of the reader and
 // orders nothing (decision of #83). These cases pin the order of each board,
 // the rank of each row and the shared rank of a tie through the use case
@@ -125,6 +126,135 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
         { rank: 2, player: 2, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
         { rank: 2, player: 3, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
       ],
+    });
+  });
+
+  // The totals of a standing add up the stars, the moves and the time of
+  // every level result of the player (S3-03), also a result with 0 stars,
+  // which still counts its level as completed. The reader gives the results
+  // of each player, and the fold of the domain adds them up (#330).
+  it('should_add_up_the_stars_levels_moves_and_time_of_each_player_when_the_reader_gives_their_level_results', async () => {
+    boards.givenTheReaderGives({
+      standings: [
+        {
+          player: 1,
+          results: [
+            { stars: 3, moves: 12, elapsedMs: 40_000 },
+            { stars: 2, moves: 20, elapsedMs: 60_000 },
+          ],
+        },
+        { player: 2, results: [{ stars: 0, moves: 5, elapsedMs: 10_000 }] },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-fit');
+
+    boards.thenTheBoardsAre({
+      standings: [
+        { rank: 1, player: 1, stars: 5, levels: 2, moves: 32, elapsedMs: 100_000 },
+        { rank: 2, player: 2, stars: 0, levels: 1, moves: 5, elapsedMs: 10_000 },
+      ],
+    });
+  });
+
+  // A standing ranks a player who completed at least one level of the game.
+  // A player whose entry arrives with no level result completed no level, so
+  // the standings leave the player out (S3-03, LDB-12, #330).
+  it('should_leave_a_player_out_of_the_standings_when_the_player_arrives_with_no_level_result', async () => {
+    boards.givenTheReaderGives({
+      standings: [
+        { player: 1, results: [{ stars: 2, moves: 10, elapsedMs: 40_000 }] },
+        { player: 2, results: [] },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-fit');
+
+    boards.thenTheBoardsAre({
+      standings: [{ rank: 1, player: 1, stars: 2, levels: 1, moves: 10, elapsedMs: 40_000 }],
+    });
+  });
+
+  // The standings rank by the added totals of each player, not by the best
+  // single result: the player with more levels of fewer stars each adds more
+  // stars in total and ranks first, though every one of their results has
+  // fewer stars than the best result of the other player (S3-03, #330).
+  it('should_rank_by_the_added_totals_when_one_player_has_more_levels_with_fewer_stars_each', async () => {
+    boards.givenTheReaderGives({
+      standings: [
+        {
+          player: 1,
+          results: [
+            { stars: 1, moves: 10, elapsedMs: 40_000 },
+            { stars: 1, moves: 10, elapsedMs: 40_000 },
+            { stars: 1, moves: 10, elapsedMs: 40_000 },
+          ],
+        },
+        {
+          player: 2,
+          results: [
+            { stars: 0, moves: 5, elapsedMs: 20_000 },
+            { stars: 2, moves: 4, elapsedMs: 20_000 },
+          ],
+        },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-fit');
+
+    boards.thenTheBoardsAre({
+      standings: [
+        { rank: 1, player: 1, stars: 3, levels: 3, moves: 30, elapsedMs: 120_000 },
+        { rank: 2, player: 2, stars: 2, levels: 2, moves: 9, elapsedMs: 40_000 },
+      ],
+    });
+  });
+
+  // The added time of a player is a total. A total outside the safe
+  // non-negative integers is a defect of the code, and the read refuses the
+  // standings with it, as the position of a row of a board does (#195): two
+  // times of 8 000 000 000 000 000 ms each exceed the safe integers when
+  // they add up (#330).
+  it('should_reject_the_standings_when_the_added_time_of_a_player_is_not_a_safe_integer', async () => {
+    boards.givenTheReaderGives({
+      standings: [
+        {
+          player: 1,
+          results: [
+            { stars: 1, moves: 1, elapsedMs: 8_000_000_000_000_000 },
+            { stars: 1, moves: 1, elapsedMs: 8_000_000_000_000_000 },
+          ],
+        },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-fit');
+
+    boards.thenTheReadRejectsWithTheDefect(
+      'The total of time 16000000000000000 is not a non-negative safe integer.',
+    );
+  });
+
+  // The largest time that a level result can hold adds up with itself: the
+  // total 4294967294 stays a safe integer, so the read gives the standings
+  // (#330).
+  it('should_add_up_the_times_when_each_one_is_the_largest_incoming_time', async () => {
+    boards.givenTheReaderGives({
+      standings: [
+        {
+          player: 1,
+          results: [
+            { stars: 1, moves: 1, elapsedMs: 2_147_483_647 },
+            { stars: 1, moves: 1, elapsedMs: 2_147_483_647 },
+          ],
+        },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-fit');
+
+    boards.thenTheBoardsAre({
+      standings: [{ rank: 1, player: 1, stars: 2, levels: 2, moves: 2, elapsedMs: 4_294_967_294 }],
     });
   });
 

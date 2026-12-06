@@ -15,10 +15,10 @@ afterAll(async () => {
 
 // API-FR-03 with the real DrizzleLeaderboardReader on in-memory PGlite
 // (statement §3.6). The reader filters by gameId, keeps the players who have
-// a result, sums the totals of a standing and joins the username of each
-// account, so these rules run only with the real reader (#321). The cases
-// check what the use case gives, so they still hold when the totals move to
-// the domain (#330).
+// a result and joins the username of each account, and Standing.of() adds
+// the totals of a standing up in the domain, so these rules run only with
+// the real reader (#321). The cases check what the use case gives, so they
+// still hold with the totals added up in the domain (#330).
 describe('GetGlobalLeaderboardUseCase with the real reader (API-FR-03)', () => {
   let boards: GetGlobalLeaderboardIntegrationTestApi;
 
