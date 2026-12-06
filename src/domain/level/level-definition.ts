@@ -13,23 +13,85 @@ import type { TopologyId } from './topology-id.js';
 // The stored state of one gameId and levelId, as LevelUpdater.update() gives
 // it to its change. Two updates of one level run one after the other, so
 // each change reads what the previous one saved (#147). It lives in this
-// file because the valid state holds a level and decideReplace() takes it,
-// so two files would import each other (#221). The three states are closed,
-// so a change handles each:
+// file because the valid state holds a level and replaceWith() asks it, so
+// two files would import each other (#221). The three states are closed, so
+// the one operation handles each:
 // - absent: no level is stored for the key.
-// - valid: a stored level that the strategy of its gameId restores.
-// - broken: a stored level that breaks a rule. It has no level. It gives the
+// - valid: a stored level that the strategy of its gameId restores. The
+//   version rule asks the stored copy.
+// - broken: a stored level that breaks a rule. It has no level. It holds the
 //   code of its first broken rule and its stored version, or null when the
 //   stored version itself breaks the rule of LevelVersion. So a broken level
 //   never passes as an absent level.
-export type StoredLevel =
-  | { readonly state: 'absent' }
-  | { readonly state: 'valid'; readonly level: LevelDefinition }
-  | {
-      readonly state: 'broken';
-      readonly reason: StoredLevelProblem;
-      readonly version: LevelVersion | null;
-    };
+// The concrete states are classes of this file, and no other file builds
+// them: the border builds each state through the factories, and the version
+// rule runs through the one operation replaceWith() (#293). Their
+// constructors stay reachable in this file alone, because the classes are
+// not exported.
+export abstract class StoredLevel {
+  protected constructor() {}
+
+  // No level is stored for the key.
+  static absent(): StoredLevel {
+    return new AbsentStoredLevel();
+  }
+
+  // A stored level that the strategy of its gameId restores. The border
+  // builds the level, as it builds every domain value.
+  static valid(level: LevelDefinition): StoredLevel {
+    return new ValidStoredLevel(level);
+  }
+
+  // A stored level that breaks a rule. It gives the code of its first broken
+  // rule and its stored version, or null when the stored version itself
+  // breaks the rule of LevelVersion.
+  static broken(reason: StoredLevelProblem, version: LevelVersion | null): StoredLevel {
+    return new BrokenStoredLevel(reason, version);
+  }
+
+  // The version rule of S3-10 over this stored state. The incoming copy
+  // replaces an absent level, asks the version rule of a valid stored copy,
+  // and compares with the stored version of a broken level, when it holds a
+  // valid one, because it has no content to repeat.
+  abstract replaceWith(incoming: LevelDefinition): Result<LevelDefinition, LevelProblem>;
+}
+
+// No level is stored for the key: an update takes the incoming copy.
+class AbsentStoredLevel extends StoredLevel {
+  replaceWith(incoming: LevelDefinition): Result<LevelDefinition, LevelProblem> {
+    return ok(incoming);
+  }
+}
+
+// A stored level that the strategy of its gameId restores: the version rule
+// asks the stored copy.
+class ValidStoredLevel extends StoredLevel {
+  constructor(private readonly level: LevelDefinition) {
+    super();
+  }
+
+  replaceWith(incoming: LevelDefinition): Result<LevelDefinition, LevelProblem> {
+    return this.level.accepts(incoming);
+  }
+}
+
+// A stored level that breaks a rule. It has no content to repeat, so the
+// version rule compares with the stored version alone, when it holds a valid
+// one (#147).
+class BrokenStoredLevel extends StoredLevel {
+  constructor(
+    private readonly reason: StoredLevelProblem,
+    private readonly version: LevelVersion | null,
+  ) {
+    super();
+  }
+
+  replaceWith(incoming: LevelDefinition): Result<LevelDefinition, LevelProblem> {
+    return this.version !== null && incoming.isOlderThan(this.version)
+      ? err('older-version')
+      : ok(incoming);
+  }
+}
 
 // Entity and aggregate root of one level definition (DS-6, API-FR-04, decision
 // 4). Its identity is the gameId plus the levelId. It holds the common part
@@ -123,22 +185,14 @@ export class LevelDefinition<TSection extends LevelSection = LevelSection> {
   }
 
   // The version rule of S3-10 over the stored state of the level (#174).
-  // This level is the incoming copy: an absent level takes it, a valid
-  // stored level decides through accepts(), which also compares the content
-  // of two copies with an equal version, and a broken stored level compares
-  // only its version, when it holds a valid one, because it has no content
-  // to repeat. The use case only coordinates.
+  // This level is the incoming copy, and the stored state decides through
+  // its one operation replaceWith(): an absent level takes it, a valid
+  // stored level asks the version rule of its copy, which also compares the
+  // content of two copies with an equal version, and a broken stored level
+  // compares only its version, when it holds a valid one, because it has no
+  // content to repeat. The use case only coordinates.
   decideReplace(stored: StoredLevel): Result<LevelDefinition, LevelProblem> {
-    switch (stored.state) {
-      case 'absent':
-        return ok(this);
-      case 'valid':
-        return stored.level.accepts(this);
-      case 'broken':
-        return stored.version !== null && this.isOlderThan(stored.version)
-          ? err('older-version')
-          : ok(this);
-    }
+    return stored.replaceWith(this);
   }
 
   // Tells if this copy is older than a stored version (S3-10). A stored level

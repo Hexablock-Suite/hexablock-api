@@ -2,7 +2,7 @@ import { ElapsedTime } from '../../../src/domain/shared/elapsed-time.js';
 import { LevelsCompleted } from '../../../src/domain/progress/levels-completed.js';
 import type { LevelResult } from '../../../src/domain/progress/level-result.js';
 import { Moves } from '../../../src/domain/shared/moves.js';
-import type { BoardEntry } from '../../../src/domain/progress/ranked-board.js';
+import { BoardEntry } from '../../../src/domain/progress/ranked-board.js';
 import { Score } from '../../../src/domain/progress/score.js';
 import { Standing } from '../../../src/domain/progress/standing.js';
 import { Stars } from '../../../src/domain/shared/stars.js';
@@ -102,7 +102,12 @@ export class BoardMother {
     );
   }
 
-  private static entry<T>(player: number, result: T): BoardEntry<T> {
-    return { userId: UserMother.id(player), username: BoardMother.username(player), result };
+  // Builds the entry of a player through the factory of the domain, so the
+  // entry is a BoardEntry value and not a shape that the test invents.
+  private static entry<T extends { isBetterThan(other: T): boolean }>(
+    player: number,
+    result: T,
+  ): BoardEntry<T> {
+    return BoardEntry.of(UserMother.id(player), BoardMother.username(player), result);
   }
 }

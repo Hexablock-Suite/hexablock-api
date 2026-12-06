@@ -5,27 +5,70 @@ import type { Username } from '../shared/username.js';
 // The receiver of the rows of a RankedBoard. RankedBoard.deliverTo() calls it
 // once per row, in board order. Only the border implements it, for example a
 // DTO mapper.
-export interface RankedBoardReceiver<T> {
-  receive(rank: Rank, userId: UserId, username: Username, result: T): void;
+export interface RankedBoardReceiver<T extends { isBetterThan(other: T): boolean }> {
+  receive(rank: Rank, entry: BoardEntry<T>): void;
+}
+
+// The receiver of the values of a BoardEntry. BoardEntry.deliverTo() calls it
+// once. Only the border implements it, for example a DTO mapper.
+export interface BoardEntryReceiver<T extends { isBetterThan(other: T): boolean }> {
+  receive(userId: UserId, username: Username, result: T): void;
 }
 
 // One entry of a board: the player, the name of the account of the player
 // and the value that ranks the player. The name is the Username that the
 // player typed at sign-up, so a client can show it (#230). RankedBoard.of()
 // takes these entries, and the LeaderboardEntry type of layer 2 is an alias
-// of this type, so the shape has one declaration (#213). It is a type alias,
-// as Result is: it only carries the values of a row, and no rule of its own.
-// The order reads only the userId and the result.
-export type BoardEntry<T> = {
-  readonly userId: UserId;
-  readonly username: Username;
-  readonly result: T;
-};
+// of this class, so the shape has one declaration (#213). The entry keeps
+// its three values in private fields (#293): BoardEntry.of() takes them
+// built, as LevelResult.of() takes the four parts of a result, the order
+// asks the peer operations isBetterThan() and comesBeforeByUser(), and
+// deliverTo() gives the values to a receiver of the border.
+export class BoardEntry<T extends { isBetterThan(other: T): boolean }> {
+  private constructor(
+    private readonly userId: UserId,
+    private readonly username: Username,
+    private readonly result: T,
+  ) {}
+
+  // Takes the three values built: the border builds them, as it builds every
+  // domain value. No pair of built values breaks a rule, so the factory
+  // cannot fail and gives the entry itself.
+  static of<T extends { isBetterThan(other: T): boolean }>(
+    userId: UserId,
+    username: Username,
+    result: T,
+  ): BoardEntry<T> {
+    return new BoardEntry(userId, username, result);
+  }
+
+  // Tells if this entry ranks before the other: the value of this entry is
+  // better than the value of the other. The tie of the board is not
+  // equality (decision of #83), so the board asks isBetterThan() and never
+  // equals().
+  isBetterThan(other: BoardEntry<T>): boolean {
+    return this.result.isBetterThan(other.result);
+  }
+
+  // Tells if this entry comes before the other by the account: a full tie
+  // keeps the entries in the order of their userIds, so the board has one
+  // fixed order.
+  comesBeforeByUser(other: BoardEntry<T>): boolean {
+    return this.userId.comesBefore(other.userId);
+  }
+
+  // Delivers the player, the name of the account and the value to a receiver
+  // of the border. No operation returns them.
+  deliverTo(receiver: BoardEntryReceiver<T>): void {
+    receiver.receive(this.userId, this.username, this.result);
+  }
+}
 
 // One row of the board, as the factory of the board keeps it: an entry and
 // its rank.
-interface Row<T> extends BoardEntry<T> {
+interface Row<T extends { isBetterThan(other: T): boolean }> {
   readonly rank: Rank;
+  readonly entry: BoardEntry<T>;
 }
 
 // The ranked board of one leaderboard. The domain owns the order: the
@@ -47,19 +90,19 @@ export class RankedBoard<T extends { isBetterThan(other: T): boolean }> {
     entries: readonly BoardEntry<T>[],
   ): RankedBoard<T> {
     const ordered = entries.toSorted((one, other) => {
-      if (one.result.isBetterThan(other.result)) return -1;
-      if (other.result.isBetterThan(one.result)) return 1;
-      if (one.userId.comesBefore(other.userId)) return -1;
-      return other.userId.comesBefore(one.userId) ? 1 : 0;
+      if (one.isBetterThan(other)) return -1;
+      if (other.isBetterThan(one)) return 1;
+      if (one.comesBeforeByUser(other)) return -1;
+      return other.comesBeforeByUser(one) ? 1 : 0;
     });
     const rows: Row<T>[] = [];
-    for (const [index, { userId, username, result }] of ordered.entries()) {
+    for (const [index, entry] of ordered.entries()) {
       const previous = rows.at(-1);
       const rank =
-        previous !== undefined && !previous.result.isBetterThan(result)
+        previous !== undefined && !previous.entry.isBetterThan(entry)
           ? previous.rank
           : rankAt(index + 1);
-      rows.push({ rank, userId, username, result });
+      rows.push({ rank, entry });
     }
     return new RankedBoard(rows);
   }
@@ -67,8 +110,8 @@ export class RankedBoard<T extends { isBetterThan(other: T): boolean }> {
   // Delivers the rows to a receiver of the border, in board order, one call
   // per row. No operation returns them.
   deliverTo(receiver: RankedBoardReceiver<T>): void {
-    for (const { rank, userId, username, result } of this.rows) {
-      receiver.receive(rank, userId, username, result);
+    for (const { rank, entry } of this.rows) {
+      receiver.receive(rank, entry);
     }
   }
 }
