@@ -32,6 +32,22 @@ export class LevelResult {
     receiver.receive(this.levelId, this.stars, this.moves, this.elapsedTime);
   }
 
+  // The stars that the play earned. The totals of a standing ask the result
+  // for its parts (#330).
+  earnedStars(): Stars {
+    return this.stars;
+  }
+
+  // The moves that the play used.
+  usedMoves(): Moves {
+    return this.moves;
+  }
+
+  // The time that the play took.
+  takenTime(): ElapsedTime {
+    return this.elapsedTime;
+  }
+
   // Two results are equal when every field is equal.
   equals(other: LevelResult): boolean {
     return (

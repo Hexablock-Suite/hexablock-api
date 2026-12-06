@@ -586,7 +586,7 @@
           x="744"
           y="272"
           width="248"
-          height="268"
+          height="236"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -647,7 +647,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + of(stars: Stars, levelsCompleted:
+          + of(results: readonly LevelResult[]):
         </text>
         <text
           x="782"
@@ -657,46 +657,26 @@
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          LevelsCompleted, moves: Moves,
-        </text>
-        <text
-          x="782"
-          y="452"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-          text-decoration="underline"
-        >
-          elapsedTime: ElapsedTime):
-        </text>
-        <text
-          x="782"
-          y="468"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-          text-decoration="underline"
-        >
           Result&lt;Standing, StandingProblem&gt;
         </text>
-        <text x="760" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: Standing): boolean
         </text>
         <text
           textLength="216"
           lengthAdjust="spacingAndGlyphs"
           x="760"
-          y="500"
+          y="468"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + isBetterThan(other: Standing): boolean
         </text>
-        <text x="760" y="516" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="782" y="532" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="782" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           StandingReceiver): void
         </text>
         <!-- Class: PlayerProgress (focal, «entity» «aggregate root») -->
@@ -1301,8 +1281,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          GlobalBoardReader and LevelBoardReader only filter and sum. The two leaderboard use cases
-          order the entries with these comparisons of the domain (decision 2, #218).
+          GlobalBoardReader and LevelBoardReader only filter. Standing.of() adds the results of each
+          player up, and the two leaderboard use cases order the entries with these comparisons of
+          the domain (decision 2, #218, #330).
         </text>
         <text
           x="24"

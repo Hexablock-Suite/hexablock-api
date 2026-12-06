@@ -23,6 +23,18 @@ export class Stars {
     receiver.receive(this.value);
   }
 
+  // The total of both values: the stars of one play or total added to the
+  // stars of another. The parts are built, so the only broken rule left is
+  // a total outside the safe non-negative integers, which is a defect of
+  // the code, as the position of a row of a board is (#195).
+  plus(other: Stars): Stars {
+    const total = this.value + other.value;
+    if (!Number.isSafeInteger(total) || total < 0) {
+      throw new RangeError(`The total of stars ${total} is not a non-negative safe integer.`);
+    }
+    return new Stars(total);
+  }
+
   equals(other: Stars): boolean {
     return this.value === other.value;
   }
