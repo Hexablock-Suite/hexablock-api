@@ -712,7 +712,7 @@ pnpm test           # unit, integration and gate tests, then e2e tests
 pnpm test:unit      # unit, integration and gate tests only
 pnpm test:fast      # fast feedback: the unit and domain tests only, in seconds
 pnpm test:e2e       # HTTP end-to-end tests only
-pnpm verify         # lint, format:check, typecheck, test, arch, openapi:check (the CI gate)
+pnpm verify         # lint, format:check, typecheck, test, arch, openapi:check, db:check (the CI gate)
 pnpm openapi:check  # fails when openapi/openapi.json differs from the built app
 pnpm openapi:export # rewrites openapi/openapi.json after an HTTP change
 ```

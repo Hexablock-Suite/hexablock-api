@@ -4,7 +4,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 
 ## Commands
 
-- `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, in that order.
+- `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, db:check, in that order.
 - `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-05 it passed 609 tests in 40 files: 557 tests in 29 files, then 52 e2e tests in 11 files.
 - `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database.
 - `pnpm arch`: dependency-cruiser layer rules.
@@ -43,8 +43,8 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Run the Node version of `.node-version`, one exact Node 26 release that the two CI jobs also read. `engines.node` of `package.json` starts at that version and stays below 27, and `engineStrict: true` in `pnpm-workspace.yaml` makes `pnpm install` and every `pnpm` script fail on an older version (#250). Gate: `pnpm-workspace.yaml`, `.github/workflows/ci.yml`. <!-- rule: R-pinned-node -->
 - Keep `pnpm verify` and the CI `verify` job in step. Gate: `.github/workflows/ci.yml`. <!-- rule: R-verify-parity -->
 - Run `pnpm openapi:export` after every HTTP change and commit `openapi/openapi.json`; the client generates its API types from it. Gate: `scripts/openapi/export.js` (`pnpm openapi:check`). <!-- rule: R-openapi-drift -->
-- Keep every client pact interaction green against this API; a missing pact fails the job. Only the provider composition of `scripts/contract/start-provider.js` mounts the state-change endpoint, never `AppModule` (#151). Gate: the contract job in `.github/workflows/ci.yml`, `scripts/contract/verify-provider.js`. <!-- rule: R-contract -->
-- Run each integration test on in-memory PGlite through `test/support/test-database.ts`, never on a shared Postgres; change tables only through `drizzle/` migrations. PGlite runs one session, so no test shows that a second session waits on the advisory lock of a repository (#301). Gate: no gate. <!-- rule: R-database-harness -->
+- Keep every client pact interaction green against this API; a missing or empty pact fails the job. Only the provider composition of `scripts/contract/start-provider.js` mounts the state-change endpoint, never `AppModule` (#151). Gate: the contract job in `.github/workflows/ci.yml`, `scripts/contract/verify-provider.js`. <!-- rule: R-contract -->
+- Run each integration test on in-memory PGlite through `test/support/test-database.ts`, never on a shared Postgres; change tables only through `drizzle/` migrations. PGlite runs one session, so no test shows that a second session waits on the advisory lock of a repository (#301). Gate: `scripts/db/check-migrations.js` (`pnpm db:check`). <!-- rule: R-database-harness -->
 - Never bypass a git hook; CI repeats every hook check. Gate: `.github/workflows/ci.yml`. <!-- rule: R-no-hook-bypass -->
 - Keep the README and AI_USAGE.md sections of the project statement. Gate: `test/gates/docs-skeleton.spec.ts`. <!-- rule: R-docs-skeleton -->
 - Document every entry of `dependencies` and `devDependencies` of `package.json` in `docs/DEPENDENCIES.md` with a truthful reason. Gate: no gate. <!-- rule: R-dependencies-doc -->
