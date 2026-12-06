@@ -24,6 +24,18 @@ export class Moves {
     receiver.receive(this.value);
   }
 
+  // The total of both values: the moves of one play or total added to the
+  // moves of another. The parts are built, so the only broken rule left is
+  // a total outside the safe non-negative integers, which is a defect of
+  // the code, as the position of a row of a board is (#195).
+  plus(other: Moves): Moves {
+    const total = this.value + other.value;
+    if (!Number.isSafeInteger(total) || total < 0) {
+      throw new RangeError(`The total of moves ${total} is not a non-negative safe integer.`);
+    }
+    return new Moves(total);
+  }
+
   equals(other: Moves): boolean {
     return this.value === other.value;
   }
