@@ -1,4 +1,3 @@
-import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { LoggingAspect } from '../../src/application/aspects/logging-aspect.js';
 import type { ProtectedUpdateLevels } from '../../src/application/aspects/protected-ports.js';
@@ -17,6 +16,7 @@ import { InMemoryLevelRepository } from '../support/in-memory-level-repository.j
 import { levelJson, levelValidators } from '../support/level-format.js';
 import { listedJson } from '../support/level-store.js';
 import { incomingLevel } from '../support/level-update.js';
+import { spyOnNestLogger } from '../support/nest-logger-spy.js';
 import { UserMother } from '../support/object-mother/user-mother.js';
 import { testUserId } from '../support/user-ids.js';
 import { valueOf } from '../support/result.js';
@@ -63,8 +63,7 @@ describe('AppModule level update chain', () => {
       .useValue(new FakeStopwatch(25))
       .compile();
     const updateLevels = moduleRef.get<ProtectedUpdateLevels>(UPDATE_LEVELS);
-    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const { log, warn } = spyOnNestLogger();
     const batch = [incomingLevel(levelJson('hexa-fit'))];
 
     const rejected = await updateLevels.execute({

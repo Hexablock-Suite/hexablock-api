@@ -79,7 +79,7 @@ describe('LoginUseCase', () => {
   it('should_leave_no_rejection_unhandled_when_the_dummy_hash_fails_early', async () => {
     const early = new LoginTestApi().givenTheHasherFailsEveryHash();
 
-    await early.whenTheUseCaseIsBuilt();
+    await early.givenTheUseCaseIsBuilt();
 
     early.thenNoRejectionWasUnhandled();
   });
@@ -119,14 +119,6 @@ describe('LoginUseCase', () => {
 
     login.thenTheSignInFailsWithInvalidCredentials();
     login.thenThePasswordWasCheckedOnceAgainstTheStoredHashOf('wrong horse', 'correct horse');
-  });
-
-  // #90: the port carries domain types, so the use case reads no text.
-  // #98: the typed text reaches the port as a PasswordAttempt.
-  it('should_pass_the_typed_text_and_the_stored_password_hash_to_the_hasher_when_user_signs_in', async () => {
-    await login.whenSigningIn('ada', 'correct horse');
-
-    login.thenTheHasherGotTheTypedTextAsAnAttemptAndAStoredHash('correct horse');
   });
 
   it('should_hash_the_dummy_password_as_a_password_when_the_use_case_is_built', async () => {

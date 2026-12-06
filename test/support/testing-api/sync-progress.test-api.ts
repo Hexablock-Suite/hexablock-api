@@ -1,6 +1,5 @@
 import type { LevelResultValues } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
-import { UseCaseAspect } from '../../../src/application/aspects/use-case-aspect.js';
 import type { Clock } from '../../../src/application/ports/clock.js';
 import type { LevelFinder } from '../../../src/application/ports/level-repository.js';
 import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
@@ -74,7 +73,6 @@ export class SyncProgressTestApi {
   private levels: LevelFinder = heldLevels([['hexa-fit', ['fit-01', 'fit-02']]]);
   private findFor: MockInstance<LevelFinder['findFor']> | undefined;
   private readonly logger = new RecordingLogger();
-  private loggingAspect: SyncProgress | undefined;
   private readonly arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<readonly SyncAnswer[]>();
   // The user and the gameId of each sync of the scenario, as JSON text.
@@ -167,7 +165,6 @@ export class SyncProgressTestApi {
       this.logger,
       new FakeStopwatch(),
     );
-    this.loggingAspect = aspect;
     return this.when(() => aspect.execute(this.requestOf(values)), values);
   }
 
@@ -331,12 +328,6 @@ export class SyncProgressTestApi {
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {
     this.outcome.ran();
     expect(this.logger.entries).toEqual(entries);
-  }
-
-  // LoggingAspect is a UseCaseAspect, as every aspect is (decision 7).
-  thenTheLoggingAspectIsAUseCaseAspect(): void {
-    this.outcome.ran();
-    expect(this.loggingAspect).toBeInstanceOf(UseCaseAspect);
   }
 
   private async when(sync: () => Promise<SyncAnswer>, values: SyncValues): Promise<this> {

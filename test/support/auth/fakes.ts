@@ -8,6 +8,7 @@ import { err, ok, type Result } from '../../../src/domain/shared/result.js';
 import type { Password } from '../../../src/domain/user/password.js';
 import type { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
+import type { PasswordVerifier } from '../../../src/domain/user/password-verifier.js';
 import type { User } from '../../../src/domain/user/user.js';
 import { UserId } from '../../../src/domain/shared/user-id.js';
 import type { Username } from '../../../src/domain/shared/username.js';
@@ -87,4 +88,24 @@ export class SequenceUserIdGenerator implements UserIdGenerator {
     this.count += 1;
     return valueOf(UserId.from(testUserId(this.count)));
   }
+}
+
+// Test double for the PasswordVerifier port. It keeps each call and gives
+// the answer that the caller sets.
+export class RecordingVerifier implements PasswordVerifier {
+  readonly calls: (readonly [PasswordAttempt, PasswordHash])[] = [];
+
+  constructor(private readonly answer: boolean) {}
+
+  verify(attempt: PasswordAttempt, hash: PasswordHash): Promise<boolean> {
+    this.calls.push([attempt, hash]);
+    return Promise.resolve(this.answer);
+  }
+}
+
+// A verifier that rejects with the given failure, as a broken hasher does.
+export function failingVerifier(failure: unknown): PasswordVerifier {
+  return {
+    verify: () => Promise.reject(failure),
+  };
 }

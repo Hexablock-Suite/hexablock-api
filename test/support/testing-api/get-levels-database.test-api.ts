@@ -32,6 +32,12 @@ export class GetLevelsDatabaseTestApi {
   // when step needs no database.
   constructor(private readonly database: () => PersistenceDatabase) {}
 
+  // Empties the levels table, so each test starts with an empty store.
+  async emptyTheStore(): Promise<this> {
+    await this.database().delete(levels);
+    return this;
+  }
+
   // Stores each level through the update of the level store, in order.
   givenTheStoredLevels(stored: readonly LevelJson[]): this {
     for (const json of stored) {
