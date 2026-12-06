@@ -40,8 +40,11 @@ export type StoredLevel =
 // A level is born valid. of() builds a level only from a section that its
 // section type accepted, so no level with an unchecked section exists.
 // The boundary is one level. The section rules hold inside one level, and so
-// does the version rule of S3-10, which compares two copies of the same level.
-// No requirement links two levels (DS-6, DS-11, S3-02, S3-10).
+// does the version rule of S3-10, which compares two copies of the same
+// level. No requirement links two different levels (DS-6, DS-11, S3-02,
+// S3-10): two entries of the same key in one update batch are two copies of
+// that one level, and the use case that updates the levels checks them
+// together before it saves.
 // The level has no getter. deliverTo() gives its parts to a receiver of the
 // border, in the fields of the shared level format (docs/level-format.md).
 export class LevelDefinition<TSection extends LevelSection = LevelSection> {
@@ -85,22 +88,46 @@ export class LevelDefinition<TSection extends LevelSection = LevelSection> {
   }
 
   // The version rule of S3-10. This level is the stored copy. It accepts an
-  // incoming copy with an equal or a higher version, and it gives that copy.
-  // It rejects a lower version with older-version. An equal version passes,
-  // so a retry of the same update is safe. The rule compares two copies of
-  // one level, so another level is a defect of the caller and throws.
+  // incoming copy with a higher version whatever its content, and an
+  // incoming copy with an equal version only when it repeats the stored
+  // content: the order, the topology and the section. It rejects a lower
+  // version with older-version, and an equal version with other content
+  // with changed-content, because that copy would overwrite the stored
+  // content without raising the version, and the players would never get it.
+  // A retry of the same update is safe: its copies repeat the stored
+  // content. The rule compares two copies of one level, so another level is
+  // a defect of the caller and throws.
   accepts(incoming: LevelDefinition<TSection>): Result<LevelDefinition<TSection>, LevelProblem> {
     if (!this.equals(incoming)) {
       throw new RangeError('The version rule compares two copies of one level.');
     }
-    return incoming.isOlderThan(this.version) ? err('older-version') : ok(incoming);
+    if (incoming.isOlderThan(this.version)) {
+      return err('older-version');
+    }
+    return incoming.version.equals(this.version) && !this.hasTheContentOf(incoming)
+      ? err('changed-content')
+      : ok(incoming);
+  }
+
+  // Tells if the other copy of this level repeats the content of this copy:
+  // the order, the topology and the section. The versions may differ: a
+  // version marks the copy, not the content. The gameId and the levelId are
+  // equal when this comparison runs, because only the version rule of two
+  // copies of one level calls it.
+  private hasTheContentOf(other: LevelDefinition<TSection>): boolean {
+    return (
+      this.order.equals(other.order) &&
+      this.topology.equals(other.topology) &&
+      this.section.equals(other.section)
+    );
   }
 
   // The version rule of S3-10 over the stored state of the level (#174).
   // This level is the incoming copy: an absent level takes it, a valid
-  // stored level decides through accepts(), and a broken stored level
-  // compares only its version, when it holds a valid one. The use case only
-  // coordinates.
+  // stored level decides through accepts(), which also compares the content
+  // of two copies with an equal version, and a broken stored level compares
+  // only its version, when it holds a valid one, because it has no content
+  // to repeat. The use case only coordinates.
   decideReplace(stored: StoredLevel): Result<LevelDefinition, LevelProblem> {
     switch (stored.state) {
       case 'absent':

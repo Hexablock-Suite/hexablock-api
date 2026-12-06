@@ -10,6 +10,7 @@ import { LevelId } from '../../../src/domain/shared/level-id.js';
 import { Stars } from '../../../src/domain/shared/stars.js';
 import { err, ok } from '../../../src/domain/shared/result.js';
 import { levelExample, levelFrom, testSection, valueOf } from '../../support/level-format.js';
+import { LevelMother } from '../../support/object-mother/level-mother.js';
 
 // A level is born valid (#77): LevelDefinition.of() builds a level only from
 // a section that its section type accepted.
@@ -81,19 +82,21 @@ describe('LevelDefinition', () => {
     expect(newer.equals(stored)).toBe(true);
   });
 
-  // S3-10: the stored copy accepts a copy of the same level with an equal or
-  // a higher version, and it rejects a lower version. The rule lives in the
+  // S3-10: the stored copy accepts a copy of the same level with a higher
+  // version, and with an equal version only when it repeats the stored
+  // content. It rejects a lower version with older-version, and an equal
+  // version with other content with changed-content. The rule lives in the
   // root, and LevelRepository.update() runs it again under its lock (#80).
   describe('the version rule of S3-10', () => {
-    const copy = (version: number) =>
+    const copy = (version: number, sectionName = 'copy', topology = HEX) =>
       valueOf(
         LevelDefinition.of(
           FIT,
           FIT_01,
           FIRST,
           valueOf(LevelVersion.of(version)),
-          HEX,
-          ok(testSection('copy')),
+          topology,
+          ok(testSection(sectionName)),
         ),
       );
 
@@ -103,15 +106,59 @@ describe('LevelDefinition', () => {
       expect(stored.accepts(copy(1))).toEqual({ ok: false, error: 'older-version' });
     });
 
-    it('should_accept_the_incoming_copy_when_its_version_is_equal_or_higher', () => {
+    it('should_reject_the_incoming_copy_with_changed_content_when_its_version_is_equal_and_its_content_differs', () => {
+      const stored = copy(2);
+      const changed = copy(2, 'other section');
+
+      expect(stored.accepts(changed)).toEqual({ ok: false, error: 'changed-content' });
+    });
+
+    // The content of the rule is the order, the topology and the section, so
+    // an equal version with another topology is other content too.
+    it('should_reject_the_incoming_copy_with_changed_content_when_its_version_is_equal_and_its_topology_differs', () => {
+      const stored = copy(2);
+      const changed = copy(2, 'copy', valueOf(TopologyId.of('square')));
+
+      expect(stored.accepts(changed)).toEqual({ ok: false, error: 'changed-content' });
+    });
+
+    // The section comparison holds each list of the section in order, so the
+    // witness entries of the stored content in another order are other
+    // content too.
+    it('should_reject_the_incoming_copy_with_changed_content_when_its_version_is_equal_and_its_witness_lists_the_placements_in_another_order', () => {
+      const { section, placeA, placeB, placeC } = LevelMother.fitParts();
+      const fitCopy = (witness: readonly unknown[]) =>
+        valueOf(
+          LevelDefinition.of(
+            FIT,
+            FIT_01,
+            FIRST,
+            V1,
+            HEX,
+            FitSection.of({ ...section, witness }, new HexTopology()),
+          ),
+        );
+      const stored = fitCopy([placeA, placeB, placeC]);
+      const reordered = fitCopy([placeC, placeB, placeA]);
+
+      expect(stored.accepts(reordered)).toEqual({ ok: false, error: 'changed-content' });
+    });
+
+    it('should_accept_the_incoming_copy_when_its_version_is_equal_and_it_repeats_the_stored_content', () => {
       const stored = copy(2);
       const equal = copy(2);
-      const higher = copy(3);
 
       const acceptedEqual = stored.accepts(equal);
-      const acceptedHigher = stored.accepts(higher);
 
       expect(acceptedEqual.ok && acceptedEqual.value).toBe(equal);
+    });
+
+    it('should_accept_the_incoming_copy_when_its_version_is_higher', () => {
+      const stored = copy(2);
+      const higher = copy(3, 'other section');
+
+      const acceptedHigher = stored.accepts(higher);
+
       expect(acceptedHigher.ok && acceptedHigher.value).toBe(higher);
     });
 
@@ -175,6 +222,13 @@ describe('LevelDefinition', () => {
       expect(copy(2).decideReplace({ state: 'valid', level: copy(3) })).toEqual({
         ok: false,
         error: 'older-version',
+      });
+    });
+
+    it('should_reject_the_incoming_copy_with_changed_content_when_the_valid_stored_level_has_an_equal_version_and_other_content', () => {
+      expect(copy(2).decideReplace({ state: 'valid', level: copy(2, 'other section') })).toEqual({
+        ok: false,
+        error: 'changed-content',
       });
     });
 
