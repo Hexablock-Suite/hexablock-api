@@ -2,10 +2,11 @@ import type { BoardEntry } from '../../domain/progress/ranked-board.js';
 
 // One row of a leaderboard (API-FR-03): the player, the Username of the
 // account of the player and the domain value that ranks the player. TResult
-// is the LevelResult of the board of one level, the Score of the global board
-// of Lines and Merge, or the Standing of the global board of Fit and Sort.
-// The Username lets a client show a name on the board (#230, option A of
-// hexablock-app#47).
+// is the LevelResult of the board of one level or the Score of the global
+// board of Lines and Merge. The standings of Fit and Sort read the results
+// of each player before the fold, so their entries are PlayerResultsEntry
+// of the GlobalBoardReader port, not this alias (#330). The Username lets a
+// client show a name on the board (#230, option A of hexablock-app#47).
 // It is a response type of layer 2 with no rule of its own. Each order lives
 // in the value object that TResult names (classes.md decision 2). It is an
 // alias of BoardEntry of the domain, the entry that RankedBoard.of() takes,
