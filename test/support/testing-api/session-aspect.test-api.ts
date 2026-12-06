@@ -1,4 +1,3 @@
-import { receiveProgressKeyOf } from '../../../src/adapters/received.js';
 import { AuthorizationAspect } from '../../../src/application/aspects/authorization-aspect.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import type {
@@ -25,6 +24,7 @@ import type { GlobalBoardReader } from '../../../src/application/ports/global-bo
 import type { LevelBoardReader } from '../../../src/application/ports/level-board-reader.js';
 import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
 import { GetProgressUseCase } from '../../../src/application/progress/get-progress.use-case.js';
+import type { ProgressView } from '../../../src/application/progress/progress-view.js';
 import { SyncProgressUseCase } from '../../../src/application/progress/sync-progress.use-case.js';
 import type { UseCase } from '../../../src/application/use-case.js';
 import type { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
@@ -213,14 +213,14 @@ export class SessionAspectTestApi {
     expect(this.storedOf(user)).toBeNull();
   }
 
-  // The answer is a progress with the key and the high score of user n.
+  // The answer is the read view of the progress of user n: the view holds no
+  // userId, so it names its game and its high score (PRG-04). The stored
+  // values of the two users differ, so the high score tells the user.
   thenTheAnswerIsTheProgressOfUser(user: number, gameId: string, score: number): void {
     const answer = this.outcome.value();
-    const parts = answer.ok ? progressPartsOf(answer.value as PlayerProgress) : undefined;
-    expect(parts === undefined ? answer : receiveProgressKeyOf(parts.key)).toEqual(
-      receiveProgressKeyOf(ProgressMother.key(user, gameId)),
-    );
-    expect(parts?.highScore).toEqual(valueOf(Score.of(score)));
+    const view = answer.ok ? (answer.value as ProgressView) : undefined;
+    expect(view === undefined ? answer : view.gameId).toEqual(ProgressMother.gameId(gameId));
+    expect(view?.highScore).toEqual(valueOf(Score.of(score)));
   }
 
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {

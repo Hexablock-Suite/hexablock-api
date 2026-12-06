@@ -4,16 +4,16 @@ import type {
 } from '../../application/aspects/protected-ports.js';
 import type { InvalidInput } from '../../application/aspects/session-aspect.js';
 import type { ProgressProblem } from '../../application/progress/progress-problem.js';
+import type { ProgressView } from '../../application/progress/progress-view.js';
 import type { LevelResult } from '../../domain/progress/level-result.js';
-import type { PlayerProgress } from '../../domain/progress/player-progress.js';
 import { ok, type Result } from '../../domain/shared/result.js';
-import { receiveLevelResultOf, receiveProgressOf, receiveValueOf } from '../received.js';
+import { receiveLevelResultOf, receiveValueOf } from '../received.js';
 import type { ProgressDto } from './progress.dto.js';
 import { gameIdFrom, levelResultFrom, scoreFrom } from './progress-values.js';
-import { invalidInput } from './session-failure.js';
+import { invalidInput, REFUSED_TOKEN_MESSAGE } from './session-failure.js';
 
-// Translates between the progress DTOs and the progress entities
-// (decision 12). The controller holds no translation code. The mapper builds
+// Translates between the progress DTOs and the read view of the progress
+// use cases (decision 12). The controller holds no translation code. The mapper builds
 // the domain values of each input, so a use case gets them built. The mapper
 // gets no userId: SessionAspect takes the user from the session (PRG-04). A
 // value that breaks its rule gives the text of the rule as the one problem: the
@@ -50,24 +50,29 @@ export const ProgressDtoMapper = {
     return built.ok ? ok({ gameId: built.value }) : invalidInput([built.error]);
   },
 
-  // The aggregate delivers its parts to the mapper. The mapper receives the
+  // The read view of a use case holds domain values. The mapper receives the
   // value that each value object delivers. The JSON body keeps numbers and
   // strings, and each LevelResult delivers its four values in one call.
-  toDto(progress: PlayerProgress): ProgressDto {
-    const { gameId, highScore, updatedAt, results } = receiveProgressOf(progress);
-    return { gameId, highScore, updatedAt: updatedAt.toISOString(), results };
+  toDto(view: ProgressView): ProgressDto {
+    return {
+      gameId: receiveValueOf(view.gameId),
+      highScore: view.highScore === null ? null : receiveValueOf(view.highScore),
+      updatedAt: new Date(receiveValueOf(view.updatedAt)).toISOString(),
+      results: view.results.map((result) => receiveLevelResultOf(result)),
+    };
   },
 
   // The lines of the ErrorDto of a failed Result, one line per problem. The
-  // gameId is the text of the request. A gone user gets the text of a bad
-  // token, the same text as a refused token (#137). A result that its level
-  // does not admit names its levelId (#135).
+  // gameId is the text of the request. A gone user gets the sentence of a
+  // refused token, REFUSED_TOKEN_MESSAGE of session-failure.ts, so the two
+  // answers never drift apart (#137). A result that its level does not
+  // admit names its levelId (#135).
   toProblemDetails(problem: ProgressProblem, gameId: string): string[] {
     switch (problem.kind) {
       case 'progress-not-found':
         return [`No progress for gameId ${gameId}`];
       case 'unknown-user':
-        return ['Invalid or expired token'];
+        return [REFUSED_TOKEN_MESSAGE];
       case 'unknown-level': {
         const { levelId } = receiveLevelResultOf(problem.result);
         return [`No level ${levelId} for gameId ${gameId}.`];

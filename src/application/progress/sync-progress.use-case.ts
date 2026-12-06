@@ -10,6 +10,7 @@ import type { Clock } from '../ports/clock.js';
 import type { LevelFinder } from '../ports/level-repository.js';
 import type { ProgressRepository } from '../ports/progress-repository.js';
 import type { ProgressProblem } from './progress-problem.js';
+import type { ProgressView } from './progress-view.js';
 
 // The request of SyncProgress. SessionAspect puts the userId of the session
 // in it (#331). The score is absent for a variant that keeps only level
@@ -23,7 +24,7 @@ export interface SyncProgressRequest {
 }
 
 // Input port of the progress sync (API-FR-02).
-export type SyncProgress = UseCase<SyncProgressRequest, Result<PlayerProgress, ProgressProblem>>;
+export type SyncProgress = UseCase<SyncProgressRequest, Result<ProgressView, ProgressProblem>>;
 
 export const SYNC_PROGRESS = Symbol('SyncProgress');
 
@@ -48,7 +49,10 @@ export const SYNC_PROGRESS = Symbol('SyncProgress');
 // checks that the result carries no more stars than the level has star
 // thresholds (#290). A broken rule returns its
 // problem and saves nothing. The levels are other aggregates, so the use
-// case reads them and changes none.
+// case reads them and changes none. The use case returns the read view of
+// the saved progress, not the aggregate (decision 12, #299): the view holds
+// the parts that the border shows, and the use case reads them from the
+// peer reads of the aggregate.
 export class SyncProgressUseCase implements SyncProgress {
   constructor(
     private readonly progress: ProgressRepository,
@@ -56,7 +60,7 @@ export class SyncProgressUseCase implements SyncProgress {
     private readonly clock: Clock,
   ) {}
 
-  async execute(request: SyncProgressRequest): Promise<Result<PlayerProgress, ProgressProblem>> {
+  async execute(request: SyncProgressRequest): Promise<Result<ProgressView, ProgressProblem>> {
     const { score, results } = request;
     const key = ProgressKey.of(request.userId, request.gameId);
     const levelProblem = await this.levelProblemOf(request.gameId, results);
@@ -80,11 +84,15 @@ export class SyncProgressUseCase implements SyncProgress {
     if (!saved.ok) {
       return err({ kind: saved.error });
     }
-    // The change never returns null, so a saved progress is always there.
-    if (saved.value === null) {
-      throw new Error('ProgressRepository.update() must save the change.');
-    }
-    return ok(saved.value);
+    // The saved progress gives its parts through the peer reads, so the
+    // aggregate stays closed (decision 15).
+    const savedProgress = saved.value;
+    return ok({
+      gameId: request.gameId,
+      highScore: savedProgress.highScore(),
+      updatedAt: savedProgress.syncedAt(),
+      results: savedProgress.results(),
+    });
   }
 
   // The first result, in the order of the request, that has no valid level
