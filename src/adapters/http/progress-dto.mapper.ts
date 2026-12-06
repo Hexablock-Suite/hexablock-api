@@ -10,7 +10,7 @@ import { ok, type Result } from '../../domain/shared/result.js';
 import { receiveLevelResultOf, receiveValueOf } from '../received.js';
 import type { ProgressDto } from './progress.dto.js';
 import { gameIdFrom, levelResultFrom, scoreFrom } from './progress-values.js';
-import { invalidInput } from './session-failure.js';
+import { invalidInput, REFUSED_TOKEN_MESSAGE } from './session-failure.js';
 
 // Translates between the progress DTOs and the read view of the progress
 // use cases (decision 12). The controller holds no translation code. The mapper builds
@@ -63,15 +63,16 @@ export const ProgressDtoMapper = {
   },
 
   // The lines of the ErrorDto of a failed Result, one line per problem. The
-  // gameId is the text of the request. A gone user gets the text of a bad
-  // token, the same text as a refused token (#137). A result that its level
-  // does not admit names its levelId (#135).
+  // gameId is the text of the request. A gone user gets the sentence of a
+  // refused token, REFUSED_TOKEN_MESSAGE of session-failure.ts, so the two
+  // answers never drift apart (#137). A result that its level does not
+  // admit names its levelId (#135).
   toProblemDetails(problem: ProgressProblem, gameId: string): string[] {
     switch (problem.kind) {
       case 'progress-not-found':
         return [`No progress for gameId ${gameId}`];
       case 'unknown-user':
-        return ['Invalid or expired token'];
+        return [REFUSED_TOKEN_MESSAGE];
       case 'unknown-level': {
         const { levelId } = receiveLevelResultOf(problem.result);
         return [`No level ${levelId} for gameId ${gameId}.`];
