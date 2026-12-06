@@ -1,8 +1,12 @@
-import { type LevelRow, LevelRowMapper } from '../../src/adapters/persistence/level-row.mapper.js';
+import {
+  type LevelRow,
+  LevelRowMapper,
+  restoredLevel,
+} from '../../src/adapters/persistence/level-row.mapper.js';
 import { receiveLevelResultOf, receiveValueOf } from '../../src/adapters/received.js';
 import type { ListedLevels } from '../../src/application/levels/listed-levels.js';
 import type { LevelChange, LevelRepository } from '../../src/application/ports/level-repository.js';
-import type { LevelDefinition } from '../../src/domain/level/level-definition.js';
+import { StoredLevel, type LevelDefinition } from '../../src/domain/level/level-definition.js';
 import type { LevelProblem } from '../../src/domain/level/level-problem.js';
 import type { LevelValidators } from '../../src/domain/level/level-validators.js';
 import type { GameId } from '../../src/domain/shared/game-id.js';
@@ -46,8 +50,8 @@ export class InMemoryLevelRepository implements LevelRepository {
       .filter((row) => row.gameId === game && levelIds.has(row.levelId))
       .toSorted(byGameAndLevelId)
       .flatMap((row) => {
-        const stored = LevelRowMapper.toStoredLevel(row, this.validators);
-        return stored.state === 'valid' ? [stored.level] : [];
+        const level = restoredLevel(row, this.validators);
+        return level.ok ? [level.value] : [];
       });
   }
 
@@ -72,7 +76,7 @@ export class InMemoryLevelRepository implements LevelRepository {
         const row = await Promise.resolve(this.rowsByKey.get(key));
         const changed = change(
           row === undefined
-            ? { state: 'absent' }
+            ? StoredLevel.absent()
             : LevelRowMapper.toStoredLevel(row, this.validators),
         );
         if (changed.ok) {

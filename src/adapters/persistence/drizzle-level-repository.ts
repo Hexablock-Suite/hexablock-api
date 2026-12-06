@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { ListedLevels } from '../../application/levels/listed-levels.js';
 import type { LevelChange, LevelRepository } from '../../application/ports/level-repository.js';
-import type { LevelDefinition, StoredLevel } from '../../domain/level/level-definition.js';
+import { StoredLevel, type LevelDefinition } from '../../domain/level/level-definition.js';
 import type { LevelProblem } from '../../domain/level/level-problem.js';
 import type { LevelValidators } from '../../domain/level/level-validators.js';
 import type { GameId } from '../../domain/shared/game-id.js';
@@ -10,7 +10,7 @@ import type { LevelResult } from '../../domain/progress/level-result.js';
 import type { Result } from '../../domain/shared/result.js';
 import { receiveLevelResultOf, receiveValueOf } from '../received.js';
 import type { PersistenceDatabase } from './drizzle-user-repository.js';
-import { LevelRowMapper } from './level-row.mapper.js';
+import { LevelRowMapper, restoredLevel } from './level-row.mapper.js';
 import { levels } from './schema.js';
 
 // The database handle or one of its transactions. Both run the same queries.
@@ -71,8 +71,8 @@ export class DrizzleLevelRepository implements LevelRepository {
       .where(and(eq(levels.gameId, receiveValueOf(gameId)), inArray(levels.levelId, levelIds)))
       .orderBy(asc(levels.levelId));
     return rows.flatMap((row) => {
-      const stored = LevelRowMapper.toStoredLevel(row, this.validators);
-      return stored.state === 'valid' ? [stored.level] : [];
+      const level = restoredLevel(row, this.validators);
+      return level.ok ? [level.value] : [];
     });
   }
 
@@ -108,7 +108,7 @@ export class DrizzleLevelRepository implements LevelRepository {
   private async read(db: Queries, gameId: GameId, levelId: LevelId): Promise<StoredLevel> {
     const [row] = await db.select().from(levels).where(keyOf(gameId, levelId)).limit(1);
     return row === undefined
-      ? { state: 'absent' }
+      ? StoredLevel.absent()
       : LevelRowMapper.toStoredLevel(row, this.validators);
   }
 }

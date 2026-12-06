@@ -124,22 +124,27 @@ export class GetGlobalLeaderboardTestApi {
 }
 
 // Runs one delivery of a ranked board and gives each row as plain values, in
-// the order of the delivery. The rank, the userId and the username leave
-// through their own deliveries, as the border reads them, and valuesOf gives
-// the values of the result. A then step compares these rows with the rows
-// that the test states, so the expected board never comes from RankedBoard.
+// the order of the delivery. The rank leaves through the delivery of the
+// board, and the userId and the username leave through the delivery of the
+// entry, as the border reads them, and valuesOf gives the values of the
+// result. A then step compares these rows with the rows that the test
+// states, so the expected board never comes from RankedBoard.
 export function rowsOf<TResult extends { isBetterThan(other: TResult): boolean }, TValues>(
   board: RankedBoard<TResult>,
   valuesOf: (result: TResult) => TValues,
 ): ({ rank: number; userId: string; username: string } & TValues)[] {
   const rows: ({ rank: number; userId: string; username: string } & TValues)[] = [];
   board.deliverTo({
-    receive(rank, userId, username, result) {
-      rows.push({
-        rank: receiveValueOf(rank),
-        userId: receiveValueOf(userId),
-        username: receiveValueOf(username),
-        ...valuesOf(result),
+    receive(rank, entry) {
+      entry.deliverTo({
+        receive(userId, username, result) {
+          rows.push({
+            rank: receiveValueOf(rank),
+            userId: receiveValueOf(userId),
+            username: receiveValueOf(username),
+            ...valuesOf(result),
+          });
+        },
       });
     },
   });
