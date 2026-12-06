@@ -1,4 +1,3 @@
-import { levels } from '../../src/adapters/persistence/schema.js';
 import { levelJson } from '../support/level-format.js';
 import { createTestDatabase, type TestDatabase } from '../support/test-database.js';
 import { GetLevelsDatabaseTestApi } from '../support/testing-api/get-levels-database.test-api.js';
@@ -26,8 +25,8 @@ describe('GetLevelsUseCase over the level store (API-FR-04)', () => {
   let getLevels: GetLevelsDatabaseTestApi;
 
   beforeEach(async () => {
-    await database.db.delete(levels);
     getLevels = new GetLevelsDatabaseTestApi(() => database.db);
+    await getLevels.emptyTheStore();
   });
 
   // LVL-03: the order of a level is an integer of 1 or more.

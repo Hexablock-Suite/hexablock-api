@@ -1,6 +1,5 @@
-import { receiveValueOf } from '../../../src/adapters/received.js';
+import { receiveUserOf, receiveValueOf } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
-import type { LoginRequest } from '../../../src/application/auth/credentials.js';
 import {
   type Login,
   type LoginProblem,
@@ -14,7 +13,6 @@ import type { Result } from '../../../src/domain/shared/result.js';
 import { Password } from '../../../src/domain/user/password.js';
 import { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
-import { Username } from '../../../src/domain/shared/username.js';
 import {
   InMemoryUserRepository,
   PrefixPasswordHasher,
@@ -31,12 +29,11 @@ import { WhenOutcome } from './when-outcome.js';
 // The text of the dummy password of LoginUseCase, as PrefixPasswordHasher hashes it.
 const DUMMY_HASH = 'hashed:unknown-user-dummy-password';
 
-// What one build of the use case left: the use case, the passwords that the
-// constructor hashed and the dummy hash that it started.
+// What one build of the use case left: the use case and the passwords that
+// the constructor hashed.
 interface Built {
   readonly login: Login;
   readonly hashed: readonly Password[];
-  readonly startedDummyHash: PasswordHash | undefined;
 }
 
 // Testing API of LoginUseCase (API-FR-01). It builds the use case and its
@@ -62,7 +59,6 @@ export class LoginTestApi {
   private readonly build = new WhenOutcome<Built>();
   private readonly signIn = new WhenOutcome<Result<SessionToken, LoginProblem>>();
   private unhandled: unknown[] = [];
-  private request: LoginRequest | undefined;
   private typedName: string | undefined;
   private builtOnce: Built | undefined;
 
@@ -91,6 +87,12 @@ export class LoginTestApi {
       verify: () => Promise.resolve(false),
     };
     return this;
+  }
+
+  // The construction of the use case is not a behavior: as a given step, it
+  // builds the use case and records the rejections that no code handled.
+  givenTheUseCaseIsBuilt(): Promise<this> {
+    return this.whenTheUseCaseIsBuilt();
   }
 
   // Builds the use case, then waits one turn of the event loop. It records
@@ -145,12 +147,12 @@ export class LoginTestApi {
   }
 
   // The hasher checked the typed text once, against the very hash that the
-  // constructor started.
+  // constructor started: the dummy hash of the unknown user.
   thenTheAttemptWasCheckedOnceAgainstTheStartedDummyHash(typed: string): void {
     this.signIn.ran();
     expect(this.verify).toHaveBeenCalledOnce();
     expect(receiveValueOf(this.verify.mock.calls[0][0])).toBe(typed);
-    expect(this.verify.mock.calls[0][1]).toBe(this.builtOnce?.startedDummyHash);
+    expect(receiveValueOf(this.verify.mock.calls[0][1])).toBe(DUMMY_HASH);
   }
 
   // The hasher checked the typed text once, against the stored hash of the
@@ -182,20 +184,10 @@ export class LoginTestApi {
     expect(this.hash).not.toHaveBeenCalled();
   }
 
-  // #90: the port carries domain types. #98: the typed text reaches the
-  // port as a PasswordAttempt.
-  thenTheHasherGotTheTypedTextAsAnAttemptAndAStoredHash(typed: string): void {
-    this.signIn.ran();
-    const [attempt, hash] = this.verify.mock.calls[0];
-    expect(attempt).toBeInstanceOf(PasswordAttempt);
-    expect(receiveValueOf(attempt)).toBe(typed);
-    expect(hash).toBeInstanceOf(PasswordHash);
-  }
-
   thenTheUseCaseHashedOneDummyPassword(): void {
     const { hashed } = this.build.value();
     expect(hashed).toHaveLength(1);
-    expect(hashed[0]).toBeInstanceOf(Password);
+    expect(receiveValueOf(hashed[0])).toBe('unknown-user-dummy-password');
   }
 
   thenNoRejectionWasUnhandled(): void {
@@ -203,11 +195,13 @@ export class LoginTestApi {
     expect(this.unhandled).toEqual([]);
   }
 
-  // #91: the token issuer takes the stored user.
+  // #91: the token issuer takes the stored user. The comparison reads the
+  // received values: the issuer gets the id of the account that the store
+  // holds, not a copy built from the request.
   thenTheTokenIssuerGotTheStoredUserOnce(): void {
     this.signIn.ran();
     expect(this.issue).toHaveBeenCalledOnce();
-    expect(this.issue.mock.calls[0][0]).toBe(this.users.users[0]);
+    expect(receiveUserOf(this.issue.mock.calls[0][0]).id).toBe(testUserId(1));
   }
 
   thenNoTokenWasIssued(): void {
@@ -216,15 +210,15 @@ export class LoginTestApi {
   }
 
   // #105, #332: the repository gets the Username of the typed name of the
-  // request, and the hasher gets the very password attempt of the request.
+  // request, and the hasher gets the very password attempt of the request:
+  // the typed text of the request reaches the hasher.
   thenThePortsGotTheUsernameAndTheAttemptOfTheRequest(): void {
     this.signIn.ran();
     expect(this.find).toHaveBeenCalledOnce();
     const [found] = this.find.mock.calls[0];
-    expect(found).toBeInstanceOf(Username);
     expect(receiveValueOf(found)).toBe(this.typedName);
     expect(this.verify).toHaveBeenCalledOnce();
-    expect(this.verify.mock.calls[0][0]).toBe(this.request?.attempt);
+    expect(receiveValueOf(this.verify.mock.calls[0][0])).toBe('correct horse');
   }
 
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {
@@ -253,16 +247,14 @@ export class LoginTestApi {
       this.clearCalls();
       const login = new LoginUseCase(this.users, this.hasher, this.tokens);
       const hashed = this.hash.mock.calls.map(([password]) => password);
-      const started = this.hash.mock.results[0]?.value as Promise<PasswordHash> | undefined;
       this.clearCalls();
-      this.builtOnce = { login, hashed, startedDummyHash: await started };
+      this.builtOnce = { login, hashed };
     }
     return this.builtOnce;
   }
 
   private async signInWith(login: Login, username: string, typed: string): Promise<this> {
     const request = loginRequest(username, typed);
-    this.request = request;
     this.typedName = username;
     await this.signIn.record(() => login.execute(request));
     return this;

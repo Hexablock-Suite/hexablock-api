@@ -1,9 +1,9 @@
 import { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
-import type { PasswordVerifier } from '../../../src/domain/user/password-verifier.js';
 import { User } from '../../../src/domain/user/user.js';
 import { UserId } from '../../../src/domain/shared/user-id.js';
 import { Username } from '../../../src/domain/shared/username.js';
+import { RecordingVerifier, failingVerifier } from '../../support/auth/fakes.js';
 import {
   deliveredBy,
   keyDeliveredBy,
@@ -25,19 +25,6 @@ function userOf(n: number, name: string, hash: string): User {
     nameOf(name),
     valueOf(PasswordHash.from(hash)),
   );
-}
-
-// Test double for the PasswordVerifier interface. It keeps each call and
-// gives the answer that the test sets.
-class RecordingVerifier implements PasswordVerifier {
-  readonly calls: (readonly [PasswordAttempt, PasswordHash])[] = [];
-
-  constructor(private readonly answer: boolean) {}
-
-  verify(attempt: PasswordAttempt, hash: PasswordHash): Promise<boolean> {
-    this.calls.push([attempt, hash]);
-    return Promise.resolve(this.answer);
-  }
 }
 
 describe('User identity', () => {
@@ -208,8 +195,6 @@ describe('User password check', () => {
     const failure = new Error('hasher is down');
     const user = userOf(1, 'ada', '$one');
 
-    await expect(
-      user.passwordMatches(ATTEMPT, { verify: () => Promise.reject(failure) }),
-    ).rejects.toBe(failure);
+    await expect(user.passwordMatches(ATTEMPT, failingVerifier(failure))).rejects.toBe(failure);
   });
 });

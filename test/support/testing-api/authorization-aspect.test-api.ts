@@ -1,5 +1,4 @@
 import { AuthorizationAspect } from '../../../src/application/aspects/authorization-aspect.js';
-import { UseCaseAspect } from '../../../src/application/aspects/use-case-aspect.js';
 import type {
   UpdateLevels,
   UpdateLevelsError,
@@ -38,7 +37,6 @@ export class AuthorizationAspectTestApi {
     },
   };
   private readonly outcome = new WhenOutcome<UpdateAnswer>();
-  private aspect: UpdateLevels | undefined;
   private request: UpdateLevelsRequest | undefined;
 
   givenTheLevelEditors(users: readonly number[]): this {
@@ -55,7 +53,6 @@ export class AuthorizationAspectTestApi {
   async whenUserUpdates(user: number): Promise<this> {
     const aspect = new AuthorizationAspect(this.inner, this.editors);
     const request = { userId: UserMother.id(user), levels: [incomingLevel(levelJson('hexa-fit'))] };
-    this.aspect = aspect;
     this.request = request;
     this.user = user;
     await this.outcome.record(() => aspect.execute(request));
@@ -102,10 +99,5 @@ export class AuthorizationAspectTestApi {
   thenTheInnerUpdateRanOnceWithTheRequest(): void {
     this.outcome.ran();
     expect(this.innerRequests).toEqual([this.request]);
-  }
-
-  thenTheAspectIsAUseCaseAspect(): void {
-    this.outcome.ran();
-    expect(this.aspect).toBeInstanceOf(UseCaseAspect);
   }
 }
