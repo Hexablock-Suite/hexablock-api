@@ -3,11 +3,13 @@ import {
   GetProgressUseCase,
 } from '../../../src/application/progress/get-progress.use-case.js';
 import type { ProgressProblem } from '../../../src/application/progress/progress-problem.js';
+import type { ProgressView } from '../../../src/application/progress/progress-view.js';
 import type { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { InMemoryProgressRepository } from '../in-memory-progress-repository.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
+import { progressViewOf } from '../recording-receiver.js';
 import { Arrangements } from './arrangements.js';
 import { WhenOutcome } from './when-outcome.js';
 
@@ -18,7 +20,7 @@ export class GetProgressTestApi {
   private readonly progress = new InMemoryProgressRepository();
   private readonly getProgress: GetProgress = new GetProgressUseCase(this.progress);
   private readonly arrangements = new Arrangements();
-  private readonly outcome = new WhenOutcome<Result<PlayerProgress, ProgressProblem>>();
+  private readonly outcome = new WhenOutcome<Result<ProgressView, ProgressProblem>>();
 
   givenAStoredProgress(progress: PlayerProgress): this {
     this.arrangements.add(() => this.progress.save(progress));
@@ -36,8 +38,9 @@ export class GetProgressTestApi {
     return this;
   }
 
+  // The answer is the read view of the stored progress.
   thenTheProgressIs(progress: PlayerProgress): void {
-    expect(this.outcome.value()).toEqual({ ok: true, value: progress });
+    expect(this.outcome.value()).toEqual({ ok: true, value: progressViewOf(progress) });
   }
 
   thenNoProgressIsFound(): void {

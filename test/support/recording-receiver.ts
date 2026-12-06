@@ -3,11 +3,13 @@ import type { PlayerProgress } from '../../src/domain/progress/player-progress.j
 import type { ProgressKey } from '../../src/domain/progress/progress-key.js';
 import type { Score } from '../../src/domain/progress/score.js';
 import type { SyncInstant } from '../../src/domain/progress/sync-instant.js';
+import type { GameId } from '../../src/domain/shared/game-id.js';
 import type { ValueReceiver } from '../../src/domain/shared/value-receiver.js';
 import type { PasswordHash } from '../../src/domain/user/password-hash.js';
 import type { User } from '../../src/domain/user/user.js';
 import type { UserId } from '../../src/domain/shared/user-id.js';
 import type { Username } from '../../src/domain/shared/username.js';
+import type { ProgressView } from '../../src/application/progress/progress-view.js';
 
 // Test double for a ValueReceiver. It keeps every value that it receives,
 // in order, so a test sees the value and the number of deliveries.
@@ -67,6 +69,35 @@ export function progressPartsOf(
     },
   });
   return onlyDelivery(received);
+}
+
+// The read view that a use case of the progress gives for one progress: it
+// builds it from the parts of the aggregate, as the use case builds it from
+// the peer reads (#299). A progress that a repository does not find gives
+// undefined, so a test reads it with ?.
+export function progressViewOf(progress: PlayerProgress): ProgressView;
+export function progressViewOf(
+  progress: PlayerProgress | null | undefined,
+): ProgressView | undefined;
+export function progressViewOf(
+  progress: PlayerProgress | null | undefined,
+): ProgressView | undefined {
+  const parts = progressPartsOf(progress);
+  if (parts === undefined) {
+    return undefined;
+  }
+  const received: GameId[] = [];
+  parts.key.deliverTo({
+    receive(_userId, gameId) {
+      received.push(gameId);
+    },
+  });
+  return {
+    gameId: onlyDelivery(received),
+    highScore: parts.highScore,
+    updatedAt: parts.updatedAt,
+    results: parts.results,
+  };
 }
 
 // Runs one delivery of a user and gives its parts.

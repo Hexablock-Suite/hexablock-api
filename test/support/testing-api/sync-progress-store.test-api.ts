@@ -4,11 +4,11 @@ import { levels } from '../../../src/adapters/persistence/schema.js';
 import { type LevelResultValues, receiveValueOf } from '../../../src/adapters/received.js';
 import type { LevelFinder } from '../../../src/application/ports/level-repository.js';
 import type { ProgressProblem } from '../../../src/application/progress/progress-problem.js';
+import type { ProgressView } from '../../../src/application/progress/progress-view.js';
 import {
   type SyncProgressRequest,
   SyncProgressUseCase,
 } from '../../../src/application/progress/sync-progress.use-case.js';
-import type { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
 import { Score } from '../../../src/domain/progress/score.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { FixedClock } from '../fixed-clock.js';
@@ -39,7 +39,7 @@ export class SyncProgressStoreTestApi {
   private database: TestDatabase | undefined;
   private readonly rows: StoredProgressRows[] = [];
   private readonly levelRows: (typeof levels.$inferInsert)[] = [];
-  private readonly outcome = new WhenOutcome<Result<PlayerProgress, ProgressProblem>>();
+  private readonly outcome = new WhenOutcome<Result<ProgressView, ProgressProblem>>();
   private stored: StoredProgressRows | null = null;
 
   // Opens the store before the test, in a hook: the boot of PGlite and its
