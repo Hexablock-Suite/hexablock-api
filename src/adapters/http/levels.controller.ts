@@ -25,12 +25,26 @@ import {
   UPDATE_LEVELS,
   type UpdateLevelsError,
 } from '../../application/levels/update-levels.use-case.js';
+import { CLIENT_LEVEL_PROBLEM_CODES } from '../../domain/level/level-problem.js';
 import { BearerToken } from './bearer-token.js';
 import { ErrorDto } from './error.dto.js';
 import { LevelDtoMapper } from './level-dto.mapper.js';
 import { LevelsDto } from './level.dto.js';
+import { receiveValueOf } from '../received.js';
 import { httpErrorOfSessionFailure, isSessionFailure } from './session-failure.js';
 import { UNAUTHORIZED } from './unauthorized.response.js';
+
+// The client codes of a level problem, as the domain declares them. The
+// module receives them once, so the 400 description below publishes the same
+// codes in the same order that the domain and docs/level-format.md name.
+const CLIENT_CODES = receiveValueOf(CLIENT_LEVEL_PROBLEM_CODES);
+
+// The codes as one fragment of the 400 description: each code in backticks,
+// all the codes but the last separated by commas and the last two joined
+// by `or`, however many codes the domain declares.
+const QUOTED_CODES = CLIENT_CODES.map((code) => `\`${code}\``);
+const LEVEL_PROBLEM_FRAGMENT =
+  QUOTED_CODES.slice(0, -1).join(', ') + ' or ' + QUOTED_CODES[QUOTED_CODES.length - 1];
 
 // The level definitions of Fit and Sort (API-FR-04). The read needs no
 // session (SES-11), and one call gives every level. A stored level that
@@ -79,8 +93,7 @@ export class LevelsController {
   })
   @ApiBadRequestResponse({
     type: ErrorDto,
-    description:
-      'The body has the wrong shape, or a level breaks a rule: a value of the common part, its section, A5, a lower version than the stored one, or a gameId with no level files. Over a stored level that breaks a rule, a lower version than its stored version is rejected too, when that stored version is valid. A level that keeps the version of the stored copy with other content is rejected with `changed-content`, so an equal version is accepted only when it repeats the stored content. A level key that comes twice in the batch is rejected with `repeated-level`, and no level of the batch is saved then. Each detail names one level by its gameId and levelId. The detail of a level problem ends with its code: `invalid-order`, `invalid-version`, `invalid-topology`, `game-without-levels`, `unknown-topology`, `invalid-section`, `invalid-figure`, `invalid-pieces`, `invalid-witness`, `invalid-stars`, `unequal-area`, `inexact-witness`, `invalid-radius`, `invalid-goals`, `invalid-source`, `older-version`, `changed-content` or `repeated-level`, as docs/level-format.md lists them. A level problem saves no level of the batch, except a lower version, which saves the other levels.',
+    description: `The body has the wrong shape, or a level breaks a rule: a value of the common part, its section, A5, a lower version than the stored one, or a gameId with no level files. Over a stored level that breaks a rule, a lower version than its stored version is rejected too, when that stored version is valid. A level that keeps the version of the stored copy with other content is rejected with \`changed-content\`, so an equal version is accepted only when it repeats the stored content. A level key that comes twice in the batch is rejected with \`repeated-level\`, and no level of the batch is saved then. Each detail names one level by its gameId and levelId. The detail of a level problem ends with its code: ${LEVEL_PROBLEM_FRAGMENT}, as docs/level-format.md lists them. A level problem saves no level of the batch, except a lower version, which saves the other levels.`,
   })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
   @ApiForbiddenResponse({
