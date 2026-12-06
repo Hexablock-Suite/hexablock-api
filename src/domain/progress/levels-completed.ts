@@ -30,9 +30,4 @@ export class LevelsCompleted {
   isMoreThan(other: LevelsCompleted): boolean {
     return this.value > other.value;
   }
-
-  // Tells if the player completed no level of the game.
-  isNone(): boolean {
-    return this.value === 0;
-  }
 }
