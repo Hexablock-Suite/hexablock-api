@@ -40,7 +40,8 @@ import { UNAUTHORIZED } from './unauthorized.response.js';
 const CLIENT_CODES = receiveValueOf(CLIENT_LEVEL_PROBLEM_CODES);
 
 // The codes as one fragment of the 400 description: each code in backticks,
-// the first 17 separated by commas and the last two joined by `or`.
+// all the codes but the last separated by commas and the last two joined
+// by `or`, however many codes the domain declares.
 const QUOTED_CODES = CLIENT_CODES.map((code) => `\`${code}\``);
 const LEVEL_PROBLEM_FRAGMENT =
   QUOTED_CODES.slice(0, -1).join(', ') + ' or ' + QUOTED_CODES[QUOTED_CODES.length - 1];
