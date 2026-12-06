@@ -22,6 +22,10 @@ export function isSessionFailure(problem: { readonly kind: string }): problem is
   return Object.hasOwn(SESSION_FAILURE_KINDS, problem.kind);
 }
 
+// The sentence of a refused token: the 401 of a refused token and the line
+// of a gone user share it, so the two answers never drift apart (#137, #365).
+export const REFUSED_TOKEN_MESSAGE = 'Invalid or expired token';
+
 // A missing or refused token is a 401, and a refused input is a 400 with its
 // lines. HttpErrorFilter answers both with ErrorDto (API-FR-06).
 export function httpErrorOfSessionFailure(problem: SessionFailure): HttpException {
@@ -29,7 +33,7 @@ export function httpErrorOfSessionFailure(problem: SessionFailure): HttpExceptio
     case 'missing-token':
       return new UnauthorizedException('Missing bearer token');
     case 'invalid-token':
-      return new UnauthorizedException('Invalid or expired token');
+      return new UnauthorizedException(REFUSED_TOKEN_MESSAGE);
     case 'invalid-input':
       return new BadRequestException(problem.problems);
   }
