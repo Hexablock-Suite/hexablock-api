@@ -5,7 +5,10 @@ import {
   GetGlobalLeaderboardUseCase,
   type GlobalLeaderboard,
 } from '../../../src/application/leaderboard/get-global-leaderboard.use-case.js';
-import type { GlobalBoardReader } from '../../../src/application/ports/global-board-reader.js';
+import type {
+  GlobalBoardReader,
+  PlayerResultsEntry,
+} from '../../../src/application/ports/global-board-reader.js';
 import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
 import type { GameId } from '../../../src/domain/shared/game-id.js';
 import type { RankedBoard } from '../../../src/domain/progress/ranked-board.js';
@@ -44,11 +47,15 @@ export interface RankedGlobalRows {
 export class GetGlobalLeaderboardTestApi {
   // It gives the rows in the order of the test, as the port gives them in
   // no order, and records each call. It has no levelResults(): the global
-  // board does not depend on the board of a level (#218).
+  // board does not depend on the board of a level (#218). The standings
+  // stub holds the seam of the transition (#330): the port still names the
+  // Standing totals, and the fold that the next change moves into the
+  // domain takes the results of each player, so the construction casts the
+  // stub. The cast goes away with the change of the port.
   private readonly reader = {
     highScores: vi.fn<GlobalBoardReader['highScores']>(() => Promise.resolve([])),
-    standings: vi.fn<GlobalBoardReader['standings']>(() => Promise.resolve([])),
-  } satisfies GlobalBoardReader;
+    standings: vi.fn<() => Promise<PlayerResultsEntry[]>>(() => Promise.resolve([])),
+  };
   private readonly logger = new RecordingLogger();
   private readonly outcome = new WhenOutcome<Result<GlobalLeaderboard, never>>();
   private gameId: GameId | undefined;
@@ -62,13 +69,15 @@ export class GetGlobalLeaderboardTestApi {
   }
 
   async whenReadingTheBoardsOf(gameId: string): Promise<this> {
-    return this.when(gameId, new GetGlobalLeaderboardUseCase(this.reader));
+    return this.when(gameId, new GetGlobalLeaderboardUseCase(this.reader as GlobalBoardReader));
   }
 
   // GetGlobalLeaderboard binds UseCase, so LoggingAspect wraps it under its
   // own name (decisions 7 and 10).
   async whenReadingTheBoardsThroughTheLoggingAspect(gameId: string): Promise<this> {
-    const inner: GetGlobalLeaderboard = new GetGlobalLeaderboardUseCase(this.reader);
+    const inner: GetGlobalLeaderboard = new GetGlobalLeaderboardUseCase(
+      this.reader as GlobalBoardReader,
+    );
     return this.when(
       gameId,
       new LoggingAspect(inner, 'GetGlobalLeaderboard', this.logger, new FakeStopwatch()),
@@ -102,6 +111,17 @@ export class GetGlobalLeaderboardTestApi {
         ...BoardMother.standingTotals(row),
       })),
     });
+  }
+
+  // The fold of the standings refused the read: the when step rejected with
+  // the defect of the added totals, so no board came out. A then step fails
+  // when the when step resolved.
+  thenTheReadRejectsWithTheDefect(message: string): void {
+    const rejection = this.outcome.rejection();
+    expect(rejection).toBeInstanceOf(RangeError);
+    if (rejection instanceof RangeError) {
+      expect(rejection.message).toBe(message);
+    }
   }
 
   thenTheReaderWasAskedOnceForEachBoardOfTheGame(): void {
