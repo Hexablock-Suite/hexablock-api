@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for every contributor, human or agent, in this repository. Each rule names the gate that enforces it, or says "no gate". Run `pnpm verify` before you push; CI runs the same command in the `verify` job.
+Rules for every contributor, human or agent, in this repository. Each rule names the gate that enforces it, or says "no gate". A line that says "Gate: no gate" is checked by a review: a reviewer reads it, and no automated check holds it. Run `pnpm verify` before you push; CI runs the same command in the `verify` job.
 
 ## Commands
 
@@ -41,7 +41,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Keep the shape of `docs/architecture/classes.md`: the decisions of «Decisions to check with the team» are numbered 1 to n with no gap and no repeat, each decision starts a line of its own, no line is longer than 6,000 code points, and no git conflict marker or «characters truncated» text stays in the file. A decision that passes the limit goes on in paragraphs indented under its number, and no paragraph starts with `<number>. `, or the formatter reads it as a new item and numbers the list again (#249). Gate: no gate. <!-- rule: R-classes-shape -->
 - Write the comments of `src/domain` in the words of the domain: no comment names a column, a table, Postgres, SQL, Drizzle, a row mapper, a persistence adapter, a lock of the store, a stored row or a broken row (#177). The rule covers only the comments, never the code, and its words have no other meaning in the domain: a plain «row» stays allowed, because a grid and a leaderboard have rows too. A rule that exists because of a limit of the store keeps that limit at the border, and no domain comment names it. Gate: no gate. <!-- rule: R-domain-words -->
 - Run the Node version of `.node-version`, one exact Node 26 release that the two CI jobs also read. `engines.node` of `package.json` starts at that version and stays below 27, and `engineStrict: true` in `pnpm-workspace.yaml` makes `pnpm install` and every `pnpm` script fail on an older version (#250). Gate: `pnpm-workspace.yaml`, `.github/workflows/ci.yml`. <!-- rule: R-pinned-node -->
-- Keep `pnpm verify` and the CI `verify` job in step. Gate: `.github/workflows/ci.yml`. <!-- rule: R-verify-parity -->
+- Keep `pnpm verify` and the CI `verify` job in step: a step of the job that a local run cannot repeat the same way — the production dependency audit, which needs registry network access, and the compose validation, which needs the Docker CLI — lives only in the job, and this file names it with the reason. Gate: `.github/workflows/ci.yml`. <!-- rule: R-verify-parity -->
 - Run `pnpm openapi:export` after every HTTP change and commit `openapi/openapi.json`; the client generates its API types from it. Gate: `scripts/openapi/export.js` (`pnpm openapi:check`). <!-- rule: R-openapi-drift -->
 - Keep every client pact interaction green against this API; a missing or empty pact fails the job. Only the provider composition of `scripts/contract/start-provider.js` mounts the state-change endpoint, never `AppModule` (#151). Gate: the contract job in `.github/workflows/ci.yml`, `scripts/contract/verify-provider.js`. <!-- rule: R-contract -->
 - Run each integration test on in-memory PGlite through `test/support/test-database.ts`, never on a shared Postgres; change tables only through `drizzle/` migrations. PGlite runs one session, so no test shows that a second session waits on the advisory lock of a repository (#301). Gate: `scripts/db/check-migrations.js` (`pnpm db:check`). <!-- rule: R-database-harness -->
@@ -51,3 +51,33 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Log AI help for each task in AI_USAGE.md: one row per task, with the prompt (the literal instruction or a faithful paraphrase of a kept one; with no kept instruction, the cell says so and links the task) and the lessons and limits (the findings of the review and of later issues, or «No lesson recorded» with a link to the review). Never invent a prompt or a lesson, and put no credential, token, email, user data or key in a cell. Only a person who reviewed the work fills «What the team changed». Gate: no gate. <!-- rule: R-ai-usage-log -->
 - Merge to `main` only through a pull request with the green checks that the ruleset `main-delivery-gate` requires: `verify` and `contract`. Gate: the ruleset `main-delivery-gate`. <!-- rule: R-protected-main -->
 - At the end of each sprint of the plan in [hexablock-app `docs/ROADMAP.md`](https://github.com/Hexablock-Suite/hexablock-app/blob/main/docs/ROADMAP.md), tag `v0.N.0`, the same tag as the app; the final delivery is `v1.0.0`. First move the `## [Unreleased]` entries of `CHANGELOG.md` into a `## [x.y.z] - YYYY-MM-DD` section for that version. Then create the GitHub Release by hand, with that section as its notes. Gate: no gate. <!-- rule: R-sprint-release -->
+
+## Checks without a gate
+
+A rule with «Gate: no gate» and a check that no CI job runs hold through review. This section gives the reason of each one, so a reviewer knows what to read for, and a change that adds a gate or a check has a reason to compare with.
+
+### Rules with no gate
+
+- **R-requirements:** a machine cannot read the statement or the answers of the professor; a person confirms that this file and the canonical file of hexablock-app say the same.
+- **R-english:** judging whether a text is plain English is a review act; no linter holds it.
+- **R-test-levels:** the lint rules and the gates of `test/gates/` hold its enforceable parts, the test names, the clean tests and the domain surface; which tests statement §3.6 asks for is a judgement.
+- **R-classes-shape:** the formatter and a review hold it; a parser for the decision paragraphs would cost more than the risk.
+- **R-domain-words:** the rule judges natural language whose words have no other meaning in the domain, so a word-list gate cannot tell a forbidden use from an allowed one; the review reads the comments (#177).
+- **R-database-harness:** the harness `test/support/test-database.ts` is the only path from a test to a database, and PGlite runs one session, so no test reaches a shared Postgres by accident.
+- **R-dependencies-doc:** a gate would check that a reason exists, not that it is truthful; truthfulness is a review act.
+- **R-ai-usage-log:** a gate would check that a row exists, not that the prompt and the lessons are true; truthfulness cannot be machine-checked.
+- **R-sprint-release:** the tag and the GitHub Release are manual, once-per-sprint acts of a person; no scheduled job creates them.
+- **R-domain-design (the part that no gate checks):** rule R-domain-surface holds the private fields, the getters and the primitives in public signatures; the rest of the «Domain design rules» of `docs/architecture/classes.md` — the aggregates, the value objects, the time values, the ranking orders and the names — is judged in review, because automating it needs shape analysis beyond the scope of the domain-surface gate.
+
+### Checks that no CI job runs
+
+- **Mutation tests:** the suite pins behavior through the use cases and the review demo (#257), and a mutation run costs more than the 15-minute timeout of the verify job allows.
+- **Property tests:** statement §3.6 does not ask for them, and the border cases are pinned explicitly; a property failure names no rule of the statement.
+- **A pull-request size budget:** size is a review concern, and a hard budget would split coherent changes to pass it.
+- **A coverage floor:** the team measures coverage (README «Running Tests») instead of a floor; a test written to chase a floor would break rule R-test-levels.
+- **Changed-lines coverage:** the same reason, plus a noise per pull request that hides real gaps.
+- **A per-use-case test count:** a count gate invites boilerplate cases; API-NFR-01 and `pnpm lint` hold the shape of the tests.
+- **Generated random inputs against the endpoints:** the endpoint tests pin the documented border rules; a random failure is not reproducible and names no rule.
+- **A closing-keyword check:** rule R-protected-main already requires a pull request with green gates, and «Closes #N» is not true of every legitimate pull request.
+- **A job summary of the test run:** cosmetic; the test output already shows the counts, and the verify log keeps them.
+- **A secret scanner:** #313 owns it; the repository is public, so a scan in CI only fails after the exposure, and push protection stops a secret earlier.

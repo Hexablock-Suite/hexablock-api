@@ -816,16 +816,16 @@ answers 400 with the status of the sign-in, such as `the sign-in of ada answered
 
 ### Source files with no unit test
 
-On 2026-12-03, this command measured the coverage of `src/` by the unit tests alone, the 338 tests in
-19 files of `test/unit/` and `test/domain/`:
+On 2026-12-06, this command measured the coverage of `src/` by the unit tests alone, the 509 tests in
+18 files of `test/unit/` and `test/domain/`:
 
 ```bash
 pnpm exec vitest run --coverage --coverage.include='src/**/*.ts' --coverage.reportsDirectory=<scratch> test/unit test/domain
 ```
 
-`<scratch>` is a directory for the report. The unit tests run 851 of the 1,548 statements of `src/`
-(54.97%). Of the 145 files of `src/`, the unit tests run at least one statement of 81. They run none
-of the 46 files below. Integration and endpoint tests are not part of this measure.
+`<scratch>` is a directory for the report. The unit tests run 939 of the 1,643 statements of `src/`
+(57.15%). Of the 146 files of `src/`, the unit tests run at least one statement of 81. They run none
+of the 47 files below. Integration and endpoint tests are not part of this measure.
 
 | Folder                        | Files                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -835,24 +835,41 @@ of the 46 files below. Integration and endpoint tests are not part of this measu
 | `src/adapters/http`           | `auth-dto.mapper.ts`, `auth.controller.ts`, `bearer-token.ts`, `credentials.dto.ts`, `current-user.dto.ts`, `health.controller.ts`, `health.response.ts`, `http-error.filter.ts`, `leaderboard-dto.mapper.ts`, `leaderboard.controller.ts`, `leaderboard.dto.ts`, `level-dto.mapper.ts`, `level.dto.ts`, `levels.controller.ts`, `login.dto.ts`, `progress.controller.ts`, `progress.dto.ts`, `token.dto.ts`, `unauthorized.response.ts` |
 | `src/adapters/persistence`    | `drizzle-leaderboard-reader.ts`, `drizzle-level-repository.ts`, `drizzle-progress-repository.ts`, `drizzle-user-repository.ts`, `schema.ts`, `sql-state.ts`, `user-row.mapper.ts`                                                                                                                                                                                                                                                        |
 | `src/application/ports`       | `clock.ts`, `global-board-reader.ts`, `level-board-reader.ts`, `level-repository.ts`, `logger.ts`, `password-hasher.ts`, `progress-repository.ts`, `stopwatch.ts`, `token-issuer.ts`, `user-id-generator.ts`, `user-repository.ts`                                                                                                                                                                                                       |
+| `src/domain/level`            | `level-problem.ts`                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `src/infrastructure`          | `app.module.ts`, `http-app.ts`                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `src/infrastructure/database` | `connection.ts`, `database.module.ts`                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 The other 18 files declare only types and interfaces, so they have no statement that a test can
 run:
 
-| Folder                     | Files                                                                      |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `src/application`          | `use-case.ts`                                                              |
-| `src/application/aspects`  | `protected-ports.ts`                                                       |
-| `src/application/auth`     | `credentials.ts`, `session-token.ts`                                       |
-| `src/application/levels`   | `invalid-levels.ts`, `listed-levels.ts`, `not-a-level-editor.ts`           |
-| `src/application/ports`    | `leaderboard-entry.ts`                                                     |
-| `src/application/progress` | `progress-problem.ts`                                                      |
-| `src/domain/level`         | `level-problem.ts`, `level-validator.ts`, `stored-level.ts`, `topology.ts` |
-| `src/domain/progress`      | `played-level.ts`                                                          |
-| `src/domain/shared`        | `bounds-receiver.ts`, `ordered.ts`, `value-receiver.ts`                    |
-| `src/domain/user`          | `password-verifier.ts`                                                     |
+| Folder                     | Files                                                            |
+| -------------------------- | ---------------------------------------------------------------- |
+| `src/application`          | `use-case.ts`                                                    |
+| `src/application/aspects`  | `protected-ports.ts`                                             |
+| `src/application/auth`     | `credentials.ts`, `session-token.ts`                             |
+| `src/application/levels`   | `invalid-levels.ts`, `listed-levels.ts`, `not-a-level-editor.ts` |
+| `src/application/ports`    | `leaderboard-entry.ts`                                           |
+| `src/application/progress` | `progress-problem.ts`, `progress-view.ts`                        |
+| `src/domain/level`         | `level-validator.ts`, `stored-level.ts`, `topology.ts`           |
+| `src/domain/progress`      | `played-level.ts`                                                |
+| `src/domain/shared`        | `bounds-receiver.ts`, `ordered.ts`, `value-receiver.ts`          |
+| `src/domain/user`          | `password-verifier.ts`                                           |
+
+### CI-only checks of the verify job
+
+Two steps of the CI `verify` job run checks that a local `pnpm verify` does not run, because a local
+run cannot repeat them the same way:
+
+```bash
+pnpm audit --prod --audit-level high   # audits the production dependencies against the npm registry
+docker compose config -q               # validates compose.yaml without starting anything
+```
+
+The audit step reads the npm registry, so it lives only in the job: CI has the network access that a
+local verify run does not assume. The compose step needs the Docker CLI with the compose plugin, not
+a running daemon, so it also lives only in the job. Neither check is part of the `verify` script of
+`package.json`, and rule R-verify-parity of [AGENTS.md](AGENTS.md) names both steps with their
+reason.
 
 ## AI Usage Documentation
 

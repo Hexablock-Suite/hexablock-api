@@ -35,6 +35,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
       - run: pnpm verify
+      # CI-only: the audit reads the npm registry, a network access a local verify run does not use.
+      - name: audit the production dependencies
+        run: pnpm audit --prod --audit-level high
+      # CI-only: the validation needs the Docker CLI with the compose plugin, not a running daemon.
+      - name: validate compose.yaml
+        run: docker compose config -q
 
   # Verifies the pact from the client main branch against this commit (spec S9).
   contract:

@@ -36,3 +36,9 @@ This file explains every entry of the `dependencies` and the `devDependencies` m
 - `typescript` — the compiler of the `typecheck` script (`tsc --noEmit`), of `nest build` and of the type-aware lint rules.
 - `vite-plus` — the `defineConfig` of `vite.config.ts` and the `vp` formatter and linter that the `format`, `format:check` and `lint` scripts and the git hooks run. Its Vite module runner loads the TypeScript sources of the provider composition in `scripts/contract/start-provider.js` (#151).
 - `vitest` — the test runner of the unit, fast and e2e configs, and the `vitest/globals` type set of `tsconfig.json`.
+
+## Overrides
+
+The `overrides` map of [`pnpm-workspace.yaml`](../pnpm-workspace.yaml) pins transitive versions. The `vite` and `vitest` pins keep their reasons in the comments of that file; this section records the one with a security reason:
+
+- `multer` — `^2.5.0` through the `multer@*` selector. `@nestjs/platform-express` pulls `multer@2.4.0`, which the high advisory [GHSA-q7qp-rjg7-q26m](https://github.com/expressjs/multer/security/advisories/GHSA-q7qp-rjg7-q26m) marks open to a denial of service through a pending asynchronous fileFilter after request teardown; 2.5.0 is the fix release and changes nothing that the platform integration uses ([#300](https://github.com/Hexablock-Suite/hexablock-api/issues/300)). No source file imports multer: it reaches the install only with the Express platform, so the override is the least invasive mechanism. pnpm 11 reads overrides from `pnpm-workspace.yaml`, not from a `pnpm` field of `package.json`.
