@@ -36,7 +36,7 @@ export class DrizzleProgressRepository implements ProgressRepository {
   async update(
     key: ProgressKey,
     change: ProgressChange,
-  ): Promise<Result<PlayerProgress | null, 'unknown-user'>> {
+  ): Promise<Result<PlayerProgress, 'unknown-user'>> {
     try {
       return ok(await this.lockedUpdate(key, change));
     } catch (error) {
@@ -47,7 +47,7 @@ export class DrizzleProgressRepository implements ProgressRepository {
     }
   }
 
-  private lockedUpdate(key: ProgressKey, change: ProgressChange): Promise<PlayerProgress | null> {
+  private lockedUpdate(key: ProgressKey, change: ProgressChange): Promise<PlayerProgress> {
     return this.db.transaction(async (tx) => {
       // The key delivers its userId and its gameId. A gameId is a lowercase
       // slug and holds no colon, so the text names one key. Two keys with
@@ -56,9 +56,7 @@ export class DrizzleProgressRepository implements ProgressRepository {
       const lockKey = `${userId}:${gameId}`;
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
       const changed = change(await readAggregate(tx, key));
-      if (changed !== null) {
-        await writeAggregate(tx, changed);
-      }
+      await writeAggregate(tx, changed);
       return changed;
     });
   }

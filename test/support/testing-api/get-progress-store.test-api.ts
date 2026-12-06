@@ -1,12 +1,11 @@
 import { DrizzleProgressRepository } from '../../../src/adapters/persistence/drizzle-progress-repository.js';
 import { GetProgressUseCase } from '../../../src/application/progress/get-progress.use-case.js';
 import type { ProgressProblem } from '../../../src/application/progress/progress-problem.js';
-import type { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
+import type { ProgressView } from '../../../src/application/progress/progress-view.js';
 import { Score } from '../../../src/domain/progress/score.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
-import { progressPartsOf } from '../recording-receiver.js';
 import { valueOf } from '../result.js';
 import { openStoreOfUser1, type StoredProgressRows, storeRows } from '../stored-progress-rows.js';
 import { syncInstantOf } from '../sync-instants.js';
@@ -21,7 +20,7 @@ import { WhenOutcome } from './when-outcome.js';
 export class GetProgressStoreTestApi {
   private database: TestDatabase | undefined;
   private readonly rows: StoredProgressRows[] = [];
-  private readonly outcome = new WhenOutcome<Result<PlayerProgress, ProgressProblem>>();
+  private readonly outcome = new WhenOutcome<Result<ProgressView, ProgressProblem>>();
 
   // Opens the store before the test, in a hook: the boot of PGlite and its
   // migrations take seconds on a loaded machine.
@@ -49,12 +48,12 @@ export class GetProgressStoreTestApi {
     return this;
   }
 
-  // The progress that the use case gives holds the values of the rows.
+  // The read view that the use case gives holds the values of the rows.
   thenTheProgressHolds(rows: StoredProgressRows): void {
     const answer = this.outcome.value();
     expect(answer.ok).toBe(true);
-    expect(progressPartsOf(answer.ok ? answer.value : null)).toEqual({
-      key: ProgressMother.key(1, rows.gameId),
+    expect(answer.ok ? answer.value : null).toEqual({
+      gameId: ProgressMother.gameId(rows.gameId),
       highScore: rows.highScore === null ? null : valueOf(Score.of(rows.highScore)),
       updatedAt: syncInstantOf(rows.updatedAt),
       results: rows.results.map((values) => ProgressMother.levelResult(values)),

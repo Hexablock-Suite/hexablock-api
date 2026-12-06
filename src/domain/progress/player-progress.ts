@@ -82,6 +82,26 @@ export class PlayerProgress {
     receiver.receive(this.key, this.best, this.lastSync, [...this.levelResults]);
   }
 
+  // The score that the progress keeps highest, or null when it holds none.
+  // The use cases of a sync and of a read ask the progress for its parts
+  // (#299).
+  highScore(): Score | null {
+    return this.best;
+  }
+
+  // The instant of the last sync: the one that deliverTo() gives as
+  // updatedAt.
+  syncedAt(): SyncInstant {
+    return this.lastSync;
+  }
+
+  // The results that the progress keeps, in the order of the first record.
+  // The list is new, and the values are immutable, so a change to what a
+  // caller gets does not change the aggregate.
+  results(): readonly LevelResult[] {
+    return [...this.levelResults];
+  }
+
   // Keeps the highest score. The record moves updatedAt to its instant, but
   // never back.
   recordScore(score: Score, at: SyncInstant): void {

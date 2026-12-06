@@ -43,7 +43,7 @@ export class InMemoryProgressRepository implements ProgressRepository {
   update(
     key: ProgressKey,
     change: ProgressChange,
-  ): Promise<Result<PlayerProgress | null, 'unknown-user'>> {
+  ): Promise<Result<PlayerProgress, 'unknown-user'>> {
     const text = textOf(key);
     const previous = this.lastUpdateByKey.get(text) ?? Promise.resolve();
     const current = previous
@@ -53,9 +53,6 @@ export class InMemoryProgressRepository implements ProgressRepository {
         // the wait above would let another update run in between.
         const stored = await this.find(key);
         const changed = change(stored);
-        if (changed === null) {
-          return ok(null);
-        }
         if (!this.knows(key)) {
           return err('unknown-user' as const);
         }

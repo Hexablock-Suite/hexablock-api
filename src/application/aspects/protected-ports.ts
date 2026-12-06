@@ -1,4 +1,3 @@
-import type { PlayerProgress } from '../../domain/progress/player-progress.js';
 import type { GameId } from '../../domain/shared/game-id.js';
 import type { GlobalLeaderboard } from '../leaderboard/get-global-leaderboard.use-case.js';
 import type {
@@ -9,6 +8,7 @@ import type {
 import type { UpdateLevelsError, UpdateLevelsRequest } from '../levels/update-levels.use-case.js';
 import type { GetProgressRequest } from '../progress/get-progress.use-case.js';
 import type { ProgressProblem } from '../progress/progress-problem.js';
+import type { ProgressView } from '../progress/progress-view.js';
 import type { SyncProgressRequest } from '../progress/sync-progress.use-case.js';
 import type { SessionUseCase } from './session-aspect.js';
 
@@ -23,14 +23,10 @@ export type UpdateLevelsInput = Omit<UpdateLevelsRequest, 'userId'>;
 
 export type ProtectedSyncProgress = SessionUseCase<
   SyncProgressInput,
-  PlayerProgress,
+  ProgressView,
   ProgressProblem
 >;
-export type ProtectedGetProgress = SessionUseCase<
-  GetProgressInput,
-  PlayerProgress,
-  ProgressProblem
->;
+export type ProtectedGetProgress = SessionUseCase<GetProgressInput, ProgressView, ProgressProblem>;
 export type ProtectedGetGlobalLeaderboard = SessionUseCase<GameId, GlobalLeaderboard, never>;
 export type ProtectedGetLevelLeaderboard = SessionUseCase<
   LevelBoardQuery,
