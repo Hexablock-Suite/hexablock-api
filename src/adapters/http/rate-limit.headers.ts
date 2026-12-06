@@ -11,11 +11,15 @@ export const RATE_LIMIT_HEADER_DEFINITIONS = {
   },
   'X-RateLimit-Remaining': {
     description:
-      'The requests that this client may still send to this route in the current minute.',
+      'The requests that this client may still send to this route. Each counted request stops ' +
+      'counting 60 seconds after it arrived, so this number grows back one request at a time.',
     schema: INTEGER,
   },
   'X-RateLimit-Reset': {
-    description: 'The seconds until the current minute of the rate limit ends.',
+    description:
+      'The seconds until the window of the rate limit record ends. This window is not the 60 ' +
+      'seconds of each counted request, so when it reaches zero Remaining may still be below ' +
+      'the limit.',
     schema: INTEGER,
   },
   'Retry-After': {
