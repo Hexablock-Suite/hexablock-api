@@ -43,8 +43,12 @@ const CLIENT_CODES = [
   'repeated-level',
 ] as const;
 
+// The client codes as one union. The alias stays local to the module, so the
+// number that reads the list is not part of an exported signature.
+type ClientCode = (typeof CLIENT_CODES)[number];
+
 export type LevelProblem =
-  | (typeof CLIENT_CODES)[number]
+  | ClientCode
   | 'invalid-coordinate'
   | 'invalid-rotation'
   | 'invalid-piece'
@@ -59,7 +63,7 @@ export type LevelProblem =
 // The border builds the code fragment of the 400 description from it, as it
 // builds the pattern of a username from USERNAME_CHARACTERS (#149).
 export class ClientLevelProblemCodes {
-  deliverTo(receiver: ValueReceiver<readonly (typeof CLIENT_CODES)[number][]>): void {
+  deliverTo(receiver: ValueReceiver<readonly ClientCode[]>): void {
     receiver.receive(CLIENT_CODES);
   }
 }
