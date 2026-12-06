@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { GAME_ID_CHARACTERS } from '../../domain/shared/game-id.js';
 import { INCOMING_ID_BOUNDS, MOST_ELAPSED_MS, MOST_MOVES, MOST_STARS } from './progress-values.js';
+import { receiveValueOf } from '../received.js';
+
+// The id characters of the domain, as one pattern for the schema of the
+// request body. The domain delivers the characters, and this module writes
+// only the anchors around them. GameId.of() checks the same characters
+// (#365, decision 17).
+const GAME_ID_PATTERN = `^${receiveValueOf(GAME_ID_CHARACTERS)}$`;
 
 // The result of one level (DS-5). The limits of a sync live in
 // progress-values.ts of the HTTP adapter (#135, #179).
@@ -40,10 +48,9 @@ export class LevelResultDto {
 // The body of POST /progress (API-FR-02). The user comes from the bearer
 // token, so the body has no userId.
 export class SyncProgressDto {
-  // GameId.of() checks the same characters in the domain.
   @ApiProperty({
     example: 'hexa-lines',
-    pattern: '^[a-z][a-z0-9-]*$',
+    pattern: GAME_ID_PATTERN,
     minLength: INCOMING_ID_BOUNDS.min,
     maxLength: INCOMING_ID_BOUNDS.max,
     description: 'The game variant. Required.',

@@ -1,5 +1,15 @@
 import { ApiExtraModels, ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
 import { INCOMING_ID_BOUNDS } from './progress-values.js';
+import { GAME_ID_CHARACTERS } from '../../domain/shared/game-id.js';
+import { TOPOLOGY_ID_CHARACTERS } from '../../domain/level/topology-id.js';
+import { receiveValueOf } from '../received.js';
+
+// The id characters of the domain, as one pattern for each id of the shared
+// level format. The domain delivers the characters, and this module writes
+// only the anchors around them: GameId.of() checks the characters of a
+// gameId and TopologyId.of() those of a topology (#365, decision 17).
+const GAME_ID_PATTERN = `^${receiveValueOf(GAME_ID_CHARACTERS)}$`;
+const TOPOLOGY_ID_PATTERN = `^${receiveValueOf(TOPOLOGY_ID_CHARACTERS)}$`;
 
 // The DTOs of the level routes (API-FR-04). Each one is a part of the shared
 // level format of S3-02, field for field (docs/level-format.md). They give
@@ -128,10 +138,9 @@ export class SortSectionDto {
 // One level: the common part of DS-6 and the section of its game.
 @ApiExtraModels(FitSectionDto, SortSectionDto)
 export class LevelDto {
-  // GameId.of() checks the same characters in the domain.
   @ApiProperty({
     example: 'hexa-fit',
-    pattern: '^[a-z][a-z0-9-]*$',
+    pattern: GAME_ID_PATTERN,
     minLength: INCOMING_ID_BOUNDS.min,
     maxLength: INCOMING_ID_BOUNDS.max,
     description: 'The game variant: hexa-fit or hexa-sort. Another game has no level files.',
@@ -164,10 +173,9 @@ export class LevelDto {
   })
   readonly version!: number;
 
-  // TopologyId.of() checks the same characters in the domain, not GameId.of().
   @ApiProperty({
     example: 'hex',
-    pattern: '^[a-z][a-z0-9-]*$',
+    pattern: TOPOLOGY_ID_PATTERN,
     description: 'How to read the coordinates, such as hex.',
   })
   readonly topology!: string;
