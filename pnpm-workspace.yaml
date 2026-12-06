@@ -8,6 +8,11 @@ engineStrict: true
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@1.4.0
   vitest@*: 5.0.5
+  # Multer 2.4.x that @nestjs/platform-express pulls carries the high advisory
+  # GHSA-q7qp-rjg7-q26m (denial of service through a pending asynchronous
+  # fileFilter); 2.5.0 fixes it and breaks nothing it uses (#300). The API
+  # imports multer nowhere.
+  multer@*: ^2.5.0
 
 peerDependencyRules:
   # The vite alias above reports the vite-plus-core version, not Vite 8.
