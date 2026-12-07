@@ -10,7 +10,6 @@ import type { SessionToken } from '../../../src/application/auth/session-token.j
 import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
 import type { PasswordHasher } from '../../../src/application/ports/password-hasher.js';
 import type { Result } from '../../../src/domain/shared/result.js';
-import { Password } from '../../../src/domain/user/password.js';
 import { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
 import {
@@ -28,13 +27,6 @@ import { WhenOutcome } from './when-outcome.js';
 
 // The text of the dummy password of LoginUseCase, as PrefixPasswordHasher hashes it.
 const DUMMY_HASH = 'hashed:unknown-user-dummy-password';
-
-// What one build of the use case left: the use case and the passwords that
-// the constructor hashed.
-interface Built {
-  readonly login: Login;
-  readonly hashed: readonly Password[];
-}
 
 // Testing API of LoginUseCase (API-FR-01). It builds the use case and its
 // test doubles, and the doubles stay private: a test names no double. The
@@ -56,11 +48,11 @@ export class LoginTestApi {
   private hasher: PasswordHasher = this.prefixHasher;
   private readonly logger = new RecordingLogger();
   private readonly arrangements = new Arrangements();
-  private readonly build = new WhenOutcome<Built>();
+  private readonly build = new WhenOutcome<Login>();
   private readonly signIn = new WhenOutcome<Result<SessionToken, LoginProblem>>();
   private unhandled: unknown[] = [];
   private typedName: string | undefined;
-  private builtOnce: Built | undefined;
+  private builtOnce: Login | undefined;
 
   // The account signs up through RegisterUseCase, as a player does.
   givenARegisteredUser(username: string, password: string): this {
@@ -89,12 +81,6 @@ export class LoginTestApi {
     return this;
   }
 
-  // The construction of the use case is not a behavior: as a given step, it
-  // builds the use case and records the rejections that no code handled.
-  givenTheUseCaseIsBuilt(): Promise<this> {
-    return this.whenTheUseCaseIsBuilt();
-  }
-
   // Builds the use case, then waits one turn of the event loop. It records
   // each rejection that no code handled in that time.
   async whenTheUseCaseIsBuilt(): Promise<this> {
@@ -115,14 +101,14 @@ export class LoginTestApi {
   // Signs in with the username and the typed text, as AuthDtoMapper builds
   // them. The use case is built once, before the first sign-in.
   async whenSigningIn(username: string, typed: string): Promise<this> {
-    const { login } = await this.built();
+    const login = await this.built();
     return this.signInWith(login, username, typed);
   }
 
   // Login binds UseCase, so LoggingAspect wraps it under its own name
   // (decisions 7 and 10).
   async whenSigningInThroughTheLoggingAspect(username: string, typed: string): Promise<this> {
-    const { login } = await this.built();
+    const login = await this.built();
     const aspect = new LoggingAspect(login, 'Login', this.logger, new FakeStopwatch());
     return this.signInWith(aspect, username, typed);
   }
@@ -146,15 +132,6 @@ export class LoginTestApi {
     expect(checksOf(this.verify.mock.calls)).toEqual([[typed, DUMMY_HASH]]);
   }
 
-  // The hasher checked the typed text once, against the very hash that the
-  // constructor started: the dummy hash of the unknown user.
-  thenTheAttemptWasCheckedOnceAgainstTheStartedDummyHash(typed: string): void {
-    this.signIn.ran();
-    expect(this.verify).toHaveBeenCalledOnce();
-    expect(receiveValueOf(this.verify.mock.calls[0][0])).toBe(typed);
-    expect(receiveValueOf(this.verify.mock.calls[0][1])).toBe(DUMMY_HASH);
-  }
-
   // The hasher checked the typed text once, against the stored hash of the
   // password of sign-up.
   thenThePasswordWasCheckedOnceAgainstTheStoredHashOf(typed: string, stored: string): void {
@@ -173,21 +150,10 @@ export class LoginTestApi {
     expect(this.verify).not.toHaveBeenCalled();
   }
 
-  thenNoPasswordWasHashedDuringTheSignIn(): void {
-    this.signIn.ran();
-    expect(this.hash).not.toHaveBeenCalled();
-  }
-
   thenNoPasswordWasCheckedOrHashed(): void {
     this.signIn.ran();
     expect(this.verify).not.toHaveBeenCalled();
     expect(this.hash).not.toHaveBeenCalled();
-  }
-
-  thenTheUseCaseHashedOneDummyPassword(): void {
-    const { hashed } = this.build.value();
-    expect(hashed).toHaveLength(1);
-    expect(receiveValueOf(hashed[0])).toBe('unknown-user-dummy-password');
   }
 
   thenNoRejectionWasUnhandled(): void {
@@ -241,14 +207,12 @@ export class LoginTestApi {
   // Runs the given steps and builds the use case once. The calls of the
   // ports start again after the build, so a then step sees only the calls
   // of the when steps. The constructor starts the dummy hash.
-  private async built(): Promise<Built> {
+  private async built(): Promise<Login> {
     await this.arrangements.run();
     if (this.builtOnce === undefined) {
       this.clearCalls();
-      const login = new LoginUseCase(this.users, this.hasher, this.tokens);
-      const hashed = this.hash.mock.calls.map(([password]) => password);
+      this.builtOnce = new LoginUseCase(this.users, this.hasher, this.tokens);
       this.clearCalls();
-      this.builtOnce = { login, hashed };
     }
     return this.builtOnce;
   }

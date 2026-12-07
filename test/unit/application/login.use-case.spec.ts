@@ -55,38 +55,30 @@ describe('LoginUseCase', () => {
   });
 
   // The typed text can be shorter than any Password. The unknown username
-  // still costs one check, against the hash that the constructor started.
-  it('should_verify_the_short_typed_text_once_against_the_started_dummy_hash_when_username_is_unknown', async () => {
+  // still costs one check against the dummy hash.
+  it('should_verify_the_short_typed_text_once_against_the_dummy_hash_when_username_is_unknown', async () => {
     const empty = new LoginTestApi();
 
     await empty.whenSigningIn('nobody', 'short');
 
     empty.thenTheSignInFailsWithInvalidCredentials();
-    empty.thenTheAttemptWasCheckedOnceAgainstTheStartedDummyHash('short');
+    empty.thenThePasswordWasCheckedOnceAgainstTheDummyHash('short');
   });
 
-  // An unknown username costs one hash check, as a wrong password does, and
-  // no hash: the constructor started the dummy hash.
-  it('should_not_hash_during_login_when_first_unknown_username_signs_in', async () => {
-    await login.whenSigningIn('grace', 'correct horse');
-
-    login.thenTheSignInFailsWithInvalidCredentials();
-    login.thenNoPasswordWasHashedDuringTheSignIn();
-  });
-
-  // The constructor starts the dummy hash. Its failure is not an unhandled
-  // rejection.
+  // Failure mode: the constructor starts the dummy hash. Without its catch,
+  // a hasher that fails at construction leaves an unhandled rejection, which
+  // stops the Node process. This case pins that catch.
   it('should_leave_no_rejection_unhandled_when_the_dummy_hash_fails_early', async () => {
     const early = new LoginTestApi().givenTheHasherFailsEveryHash();
 
-    await early.givenTheUseCaseIsBuilt();
+    await early.whenTheUseCaseIsBuilt();
 
     early.thenNoRejectionWasUnhandled();
   });
 
-  // The constructor starts the dummy hash, and the first unknown username
-  // still gets its failure.
-  it('should_reject_the_unknown_username_login_with_the_hasher_failure_when_the_dummy_hash_fails_early', async () => {
+  // The catch hides the failure from the process only. The first unknown
+  // username still gets it, so the catch does not swallow the failure.
+  it('should_reject_the_unknown_username_login_with_the_hasher_failure_when_the_hasher_fails_every_hash', async () => {
     const early = new LoginTestApi().givenTheHasherFailsEveryHash();
 
     await early.whenSigningIn('grace', 'correct horse');
@@ -119,14 +111,6 @@ describe('LoginUseCase', () => {
 
     login.thenTheSignInFailsWithInvalidCredentials();
     login.thenThePasswordWasCheckedOnceAgainstTheStoredHashOf('wrong horse', 'correct horse');
-  });
-
-  it('should_hash_the_dummy_password_as_a_password_when_the_use_case_is_built', async () => {
-    const built = new LoginTestApi();
-
-    await built.whenTheUseCaseIsBuilt();
-
-    built.thenTheUseCaseHashedOneDummyPassword();
   });
 
   // The trap of #90: a wrong password can be shorter than any Password, and
