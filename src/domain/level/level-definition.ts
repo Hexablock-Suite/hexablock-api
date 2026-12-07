@@ -7,7 +7,6 @@ import type { LevelOrder } from './level-order.js';
 import type { LevelProblem } from './level-problem.js';
 import type { LevelSection } from './level-section.js';
 import type { LevelVersion } from './level-version.js';
-import type { StoredLevelProblem } from './stored-level.js';
 import type { TopologyId } from './topology-id.js';
 
 // The stored state of one gameId and levelId, as LevelUpdater.update() gives
@@ -19,10 +18,9 @@ import type { TopologyId } from './topology-id.js';
 // - absent: no level is stored for the key.
 // - valid: a stored level that the strategy of its gameId restores. The
 //   version rule asks the stored copy.
-// - broken: a stored level that breaks a rule. It has no level. It holds the
-//   code of its first broken rule and its stored version, or null when the
-//   stored version itself breaks the rule of LevelVersion. So a broken level
-//   never passes as an absent level.
+// - broken: a stored level that breaks a rule. It has no level. It holds its
+//   stored version, or null when the stored version itself breaks the rule of
+//   LevelVersion. So a broken level never passes as an absent level.
 // The concrete states are classes of this file, and no other file builds
 // them: the border builds each state through the factories, and the version
 // rule runs through the one operation replaceWith() (#293). Their
@@ -42,11 +40,10 @@ export abstract class StoredLevel {
     return new ValidStoredLevel(level);
   }
 
-  // A stored level that breaks a rule. It gives the code of its first broken
-  // rule and its stored version, or null when the stored version itself
-  // breaks the rule of LevelVersion.
-  static broken(reason: StoredLevelProblem, version: LevelVersion | null): StoredLevel {
-    return new BrokenStoredLevel(reason, version);
+  // A stored level that breaks a rule. It gives its stored version, or null
+  // when the stored version itself breaks the rule of LevelVersion.
+  static broken(version: LevelVersion | null): StoredLevel {
+    return new BrokenStoredLevel(version);
   }
 
   // The version rule of S3-10 over this stored state. The incoming copy
@@ -79,10 +76,7 @@ class ValidStoredLevel extends StoredLevel {
 // version rule compares with the stored version alone, when it holds a valid
 // one (#147).
 class BrokenStoredLevel extends StoredLevel {
-  constructor(
-    private readonly reason: StoredLevelProblem,
-    private readonly version: LevelVersion | null,
-  ) {
+  constructor(private readonly version: LevelVersion | null) {
     super();
   }
 

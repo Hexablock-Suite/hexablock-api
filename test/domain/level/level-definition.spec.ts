@@ -156,10 +156,7 @@ describe('LevelDefinition', () => {
     // #174: the incoming copy decides the version rule over each state of
     // the store, so the use case only coordinates.
     const broken = (version: number | null): StoredLevel =>
-      StoredLevel.broken(
-        'invalid-section',
-        version === null ? null : valueOf(LevelVersion.of(version)),
-      );
+      StoredLevel.broken(version === null ? null : valueOf(LevelVersion.of(version)));
 
     it('should_give_the_incoming_copy_when_no_level_is_stored', () => {
       const incoming = copy(1);
