@@ -110,7 +110,7 @@ Layer 3, `src/adapters/`, and layer 4, `src/infrastructure/`. Adapters never imp
 
 ### View 3.5: HTTP mappers
 
-![HTTP mappers: AuthDtoMapper, ProgressDtoMapper, LevelDtoMapper and LeaderboardDtoMapper translate between the DTOs of the controllers and the entities of layer 1, AuthDtoMapper builds the RegisterUserRequest and the LoginRequest from the body, and LeaderboardDtoMapper builds the GameId of GetGlobalLeaderboard and the LevelBoardQuery of GetLevelLeaderboard from the path, and the GlobalLeaderboardDto and the LevelLeaderboardDto from the two boards (#218); ProgressDtoMapper and LeaderboardDtoMapper write the lines of a failed Result in toProblemDetails(), as LevelDtoMapper does in toDetails() (#215)](classes/views/ad-5-http-mappers.png)
+![HTTP mappers: AuthDtoMapper, ProgressDtoMapper, LevelDtoMapper and LeaderboardDtoMapper translate between the DTOs of the controllers and the entities of layer 1, AuthDtoMapper builds the RegisterUserRequest and the LoginRequest from the body, and LeaderboardDtoMapper builds the GameId of GetGlobalLeaderboard and the LevelBoardQuery of GetLevelLeaderboard from the path, and the GlobalLeaderboardDto and the LevelLeaderboardDto from the two boards (#218); ProgressDtoMapper takes the ProgressView of layer 2, which only delivers, in toDto() and receives its parts through the PlayerProgressReceiver of layer 1, with no PlayerProgress in the view (#396); ProgressDtoMapper and LeaderboardDtoMapper write the lines of a failed Result in toProblemDetails(), as LevelDtoMapper does in toDetails() (#215)](classes/views/ad-5-http-mappers.png)
 
 ## Use case slices
 
