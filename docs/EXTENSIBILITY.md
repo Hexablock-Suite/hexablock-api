@@ -29,6 +29,43 @@ A variant with no level files, as Lines and Merge, adds nothing. `GameId` is an 
 - **Register:** one `[TopologyId, topology]` entry in the `Topologies.of()` list inside `levelValidators()` of [`app.module.ts`](../src/infrastructure/app.module.ts). [`Topologies.of()`](../src/domain/level/topologies.ts) throws a `RangeError` when two entries name one topology. A level whose `topology` has no entry gives `unknown-topology`.
 - **Test:** through `LevelValidators.check()`, as [`level-validators-check.spec.ts`](../test/domain/level/level-validators-check.spec.ts) does for `HexTopology`, `SquareTopology` and `TriangleTopology`: a Fit level of one piece of one cell passes A5 only when the topology takes the cell to the cell of the figure (#255).
 
+## A board size or a piece shape
+
+A board size and a piece shape are data of a level file, so they need no class: the `radius` of a Sort level and the `figure` and the `pieces` of a Fit level are fields that [`level-format.md`](level-format.md) describes in «The Sort section» and «The Fit section», and a new value goes in the body of `PUT /v1/levels`. A change of a stored level raises its `version` (DS-11).
+
+## A scoring policy
+
+A scoring policy is code, and it edits existing classes. It adds no class and no setting, so it does not stay in new classes or in configuration. Two classes of `src/domain/progress/` hold the orders:
+
+- **`LevelResult.isBetterThan()`** in [`level-result.ts`](../src/domain/progress/level-result.ts) orders two results of one level: more stars, then fewer moves, then less time. It decides which result of a level stays in [`PlayerProgress`](../src/domain/progress/player-progress.ts) (`PRG-10`, `PRG-11` and `PRG-12`) and how the board of a level ranks its rows (`LDB-06`, `LDB-07` and `LDB-08`).
+- **`Standing.isBetterThan()`** in [`standing.ts`](../src/domain/progress/standing.ts) orders two standings of the global board of Fit and Sort: more stars, then more levels completed, then fewer moves, then less time (`LDB-02` to `LDB-05`). [`Score.isBetterThan()`](../src/domain/progress/score.ts) orders the high scores of Lines and Merge (`LDB-01`).
+
+[`RankedBoard`](../src/domain/progress/ranked-board.ts) calls these methods, and the use cases of the boards call `RankedBoard.of()`. The readers of `src/adapters/persistence/` keep no order. So a change of a policy edits only the domain and what describes it:
+
+- **Edit:** the `isBetterThan()` of the class that holds the order.
+- **Edit the rows:** the rows of «Business rules» in [`classes.md`](architecture/classes.md#business-rules) that the list above names. Their `Changes` column says «rarely» for each of them. Also edit the requirement that they cite, DS-4 or S3-03 in [`REQUIREMENTS.md`](REQUIREMENTS.md), and the canonical file of hexablock-app with it (rule R-requirements of [`AGENTS.md`](../AGENTS.md)).
+- **Test:** the cases that those rows name, in [`player-progress.spec.ts`](../test/domain/progress/player-progress.spec.ts), [`sync-progress.use-case.spec.ts`](../test/unit/application/sync-progress.use-case.spec.ts), [`get-global-leaderboard.use-case.spec.ts`](../test/unit/application/get-global-leaderboard.use-case.spec.ts) and [`get-level-leaderboard.use-case.spec.ts`](../test/unit/application/get-level-leaderboard.use-case.spec.ts). A rule case enters through a use case or an aggregate root, not through the value object alone (rule R-test-levels).
+
+The team chose to write this text and no code. The other option is a policy object that both orders take, so that a new policy adds one class. It changes two domain classes, the use cases of the boards and their cases, and it adds an abstraction with one implementation.
+
+## A problem kind of a use case
+
+A use case answers an expected failure with a `kind`, and the HTTP adapter turns each kind into a status and a text. A new kind edits more than the use case. Each `switch (problem.kind)` has no `default` branch, so a new kind in the type of a use case makes `pnpm typecheck` name each switch that misses it. A switch that holds one case needs the new case too.
+
+- **Add:** the kind to the error type of the use case, as `unknown-level` is a member of `ProgressProblem` in [`progress-problem.ts`](../src/application/progress/progress-problem.ts) and the one kind of `UnknownLevel` in [`get-level-leaderboard.use-case.ts`](../src/application/leaderboard/get-level-leaderboard.use-case.ts), and the use case that returns it. `LoggingAspect` logs the `kind` of any failure as it is, so it does not change.
+- **Answer:** the status and the text of the kind, in the functions of `src/adapters/http/` that read the type of that use case:
+  - Sync and read of a progress: `httpErrorOf()` of [`progress.controller.ts`](../src/adapters/http/progress.controller.ts) and `ProgressDtoMapper.toProblemDetails()` of [`progress-dto.mapper.ts`](../src/adapters/http/progress-dto.mapper.ts).
+  - Board of a level: `httpErrorOf()` of [`leaderboard.controller.ts`](../src/adapters/http/leaderboard.controller.ts) and `LeaderboardDtoMapper.toProblemDetails()` of [`leaderboard-dto.mapper.ts`](../src/adapters/http/leaderboard-dto.mapper.ts).
+  - Update of the levels: `updateErrorOf()` of [`levels.controller.ts`](../src/adapters/http/levels.controller.ts).
+  - Sign-up and sign-in: `signUpErrorOf()` and `signInErrorOf()` of [`auth.controller.ts`](../src/adapters/http/auth.controller.ts).
+  - A kind of `SessionAspect`: `httpErrorOfSessionFailure()` and `SESSION_FAILURE_KINDS` of [`session-failure.ts`](../src/adapters/http/session-failure.ts).
+- **Document:** when the kind adds a status to a route, its `@ApiBadRequestResponse` or `@ApiNotFoundResponse` description in the controller, then `pnpm openapi:export`.
+- **Test:** the kind through the use case, and the answer through an endpoint test, as [`levels.e2e-spec.ts`](../test/levels.e2e-spec.ts) does.
+
+The kind `unknown-level` answers 400 in the sync and 404 in the board of a level, on purpose. In the sync, the `levelId` is a field of the body, and the body breaks a rule of its level (DS-6, built on [#135](https://github.com/Hexablock-Suite/hexablock-api/issues/135)). In the board, the `levelId` is part of the path, and the resource that the route names does not exist (API-FR-03, decided on [#134](https://github.com/Hexablock-Suite/hexablock-api/issues/134) and built on [#146](https://github.com/Hexablock-Suite/hexablock-api/issues/146)). Keep the two answers apart when you add a kind.
+
+A problem of a level file is another case: it adds a code to `LevelProblem`, as the last item of «A variant with level files» says.
+
 ## A database engine
 
 The scenario [Database engine](architecture/extensibility.md#database-engine) names MongoDB (§8). The `Mongo` classes are placeholders: no code holds them.
