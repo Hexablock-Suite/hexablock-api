@@ -25,7 +25,7 @@ describe('LoginUseCase on the real store (API-FR-01, decision 11)', () => {
       usernameKey: 'ada',
       passwordHash: 'hashed:correct horse',
     };
-    await login.givenTheStoredAccountRow(row);
+    login.givenTheStoredAccountRow(row);
 
     await login.whenSigningIn('ada', 'correct horse');
 
