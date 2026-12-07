@@ -1,4 +1,5 @@
 import { Rank } from './rank.js';
+import { valueOrThrow } from '../shared/result.js';
 import type { UserId } from '../shared/user-id.js';
 import type { Username } from '../shared/username.js';
 
@@ -121,9 +122,8 @@ export class RankedBoard<T extends { isBetterThan(other: T): boolean }> {
 // always a whole number of 1 or more. So a failed Result is a defect of the
 // code (#195).
 function rankAt(position: number): Rank {
-  const rank = Rank.of(position);
-  if (!rank.ok) {
-    throw new RangeError(`The position ${position} of a row breaks the rule ${rank.error}.`);
-  }
-  return rank.value;
+  return valueOrThrow(
+    Rank.of(position),
+    (problem) => new RangeError(`The position ${position} of a row breaks the rule ${problem}.`),
+  );
 }
