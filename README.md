@@ -45,7 +45,7 @@ error the `ErrorDto` body. [docs/architecture/](docs/architecture/) draws the de
 The API follows Clean Architecture with four layers (statement §3.4). Every source dependency
 points toward the domain.
 
-![The four Clean layers as concentric rings: the entities in the centre, then the use cases and their ports, the interface adapters, and the frameworks and drivers outside](docs/architecture/layers/views/layers-1-rings.png)
+![The four Clean layers as concentric rings: the entities in the centre, then the use cases with their ports on the border, the interface adapters with the adapter of each port, and the frameworks and drivers outside](docs/architecture/layers/views/layers-1-rings.png)
 
 | Layer                      | Folder                                                                      | What lives there                                                                                                                                                   |
 | -------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
