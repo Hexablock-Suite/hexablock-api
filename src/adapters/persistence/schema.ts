@@ -82,7 +82,7 @@ export const levelResults = pgTable(
 // section is one JSON column, so a new variant with level files changes no
 // column. The bigint columns hold any safe integer of the domain. The table
 // applies no level rule: LevelRowMapper builds each stored section again
-// through the strategy of its gameId.
+// through the LevelValidator of its gameId.
 export const levels = pgTable(
   'levels',
   {

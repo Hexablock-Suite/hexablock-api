@@ -18,9 +18,9 @@ type Queries = Pick<PersistenceDatabase, 'select'>;
 
 // Adapter of the LevelRepository port over the levels table of DS-6
 // (API-FR-04). It implements the whole port, so one instance plays the four
-// roles LevelLister, LevelHolder, LevelFinder and LevelUpdater (#193). LevelRowMapper restores each row through the strategy that
+// roles LevelLister, LevelHolder, LevelFinder and LevelUpdater (#193). LevelRowMapper restores each row through the LevelValidator that
 // LevelValidators finds for its gameId, so every level that it gives is valid.
-// A row that no strategy accepts is a broken row: list() gives it apart,
+// A row that no LevelValidator accepts is a broken row: list() gives it apart,
 // findFor() gives no level for it, and update() passes it to the change as
 // the broken state (#147).
 export class DrizzleLevelRepository implements LevelRepository {

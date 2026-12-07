@@ -79,7 +79,7 @@ describe('LevelValidators', () => {
     await validators.whenBuildingTheRegistry();
 
     validators.thenTheRegistryIsRefusedWith(
-      new RangeError('LevelValidators takes one strategy per gameId.'),
+      new RangeError('LevelValidators takes one factory per gameId.'),
     );
   });
 });
