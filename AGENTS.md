@@ -44,7 +44,8 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Keep `pnpm verify` and the CI `verify` job in step: a step of the job that a local run cannot repeat the same way — the production dependency audit, which needs registry network access, and the compose validation, which needs the Docker CLI — lives only in the job, and this file names it with the reason. Gate: `.github/workflows/ci.yml`. <!-- rule: R-verify-parity -->
 - Run `pnpm openapi:export` after every HTTP change and commit `openapi/openapi.json`; the client generates its API types from it. Gate: `scripts/openapi/export.js` (`pnpm openapi:check`). <!-- rule: R-openapi-drift -->
 - Keep every client pact interaction green against this API; a missing or empty pact fails the job. Only the provider composition of `scripts/contract/start-provider.js` mounts the state-change endpoint, never `AppModule` (#151). Gate: the contract job in `.github/workflows/ci.yml`, `scripts/contract/verify-provider.js`. <!-- rule: R-contract -->
-- Run each integration test on in-memory PGlite through `test/support/test-database.ts`, never on a shared Postgres; change tables only through `drizzle/` migrations. PGlite runs one session, so no test shows that a second session waits on the advisory lock of a repository (#301). Gate: `scripts/db/check-migrations.js` (`pnpm db:check`). <!-- rule: R-database-harness -->
+- Run each integration test on in-memory PGlite through `test/support/test-database.ts`, never on a shared Postgres. PGlite runs one session, so no test shows that a second session waits on the advisory lock of a repository (#301). Gate: no gate. <!-- rule: R-database-harness -->
+- Change tables only through `drizzle/` migrations. Gate: `scripts/db/check-migrations.js` (`pnpm db:check`). <!-- rule: R-migrations-only -->
 - Never bypass a git hook; CI repeats every hook check. Gate: `.github/workflows/ci.yml`. <!-- rule: R-no-hook-bypass -->
 - Keep the README and AI_USAGE.md sections of the project statement. Gate: `test/gates/docs-skeleton.spec.ts`. <!-- rule: R-docs-skeleton -->
 - Document every entry of `dependencies` and `devDependencies` of `package.json` in `docs/DEPENDENCIES.md` with a truthful reason. Gate: no gate. <!-- rule: R-dependencies-doc -->
@@ -71,7 +72,7 @@ A rule with «Gate: no gate» and a check that no CI job runs hold through revie
 
 ### Checks that no CI job runs
 
-- **Mutation tests:** the suite pins behavior through the use cases and the review demo (#257), and a mutation run costs more than the 15-minute timeout of the verify job allows.
+- **Mutation tests:** the suite pins behavior through the use cases and the review demo (#257), and a mutation tool is a new dependency that nobody has run on this suite; the team judges that it is not worth adding for this delivery.
 - **Property tests:** statement §3.6 does not ask for them, and the border cases are pinned explicitly; a property failure names no rule of the statement.
 - **A pull-request size budget:** size is a review concern, and a hard budget would split coherent changes to pass it.
 - **A coverage floor:** the team measures coverage (README «Running Tests») instead of a floor; a test written to chase a floor would break rule R-test-levels.
