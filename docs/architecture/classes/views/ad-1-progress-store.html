@@ -388,7 +388,7 @@
           + update(key: ProgressKey, change: ProgressChange):
         </text>
         <text x="102" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress | null, 'unknown-user'&gt;&gt;
+          Promise&lt;Result&lt;PlayerProgress, 'unknown-user'&gt;&gt;
         </text>
 
         <!-- Class: DrizzleLeaderboardReader (no role label) -->
@@ -743,8 +743,8 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           DrizzleLeaderboardReader implements both board readers (#218) and joins users for each
-          username (#230). It filters, groups the results of each player and adds no order; the
-          totals of each standing are added up in Standing.of() of the domain (decision 2).
+          username (#230). It filters, groups and adds no order; Standing.of() adds the totals up
+          (decision 2).
         </text>
         <text
           x="24"

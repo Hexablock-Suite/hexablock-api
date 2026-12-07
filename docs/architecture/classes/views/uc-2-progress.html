@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 2 · View 2 of 4</p>
       <h1>Progress and leaderboard: use cases over output ports</h1>
       <svg
-        viewBox="0 0 1040 1094"
+        viewBox="0 0 1040 1218"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uc2progress-title uc2progress-desc"
@@ -82,10 +82,12 @@
           only filters, and the fold of Standing.of() adds the results of each player up before the
           RankedBoard value object of the domain ranks the entries that survive: the use cases build
           no order. Each progress use case joins the userId and the gameId of its request in a
-          ProgressKey, and ProgressRepository finds and updates one progress by that key. A footnote
-          names LeaderboardController and LeaderboardDtoMapper of layer 3, which call each port from
-          its own route and translate its request and answer, and says that LeaderboardEntry is a
-          response type of layer 2 with no tactical stereotype.
+          ProgressKey, and ProgressRepository finds and updates one progress by that key. Both
+          return the progress behind ProgressView, an interface of layer 2 with the one operation
+          deliverTo(), which a use case never reads and only the border receives (#299, #396). A
+          footnote names LeaderboardController and LeaderboardDtoMapper of layer 3, which call each
+          port from its own route and translate its request and answer, and says that
+          LeaderboardEntry is a response type of layer 2 with no tactical stereotype.
         </desc>
         <defs>
           <marker
@@ -144,7 +146,7 @@
           x="24"
           y="24"
           width="992"
-          height="796"
+          height="904"
           rx="8"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
@@ -155,7 +157,7 @@
           x="552"
           y="64"
           width="448"
-          height="732"
+          height="840"
           rx="8"
           fill="none"
           stroke="rgba(91,104,115,0.55)"
@@ -202,7 +204,7 @@
         />
         <!-- GetLevelLeaderboardUseCase holds LevelBoardReader: use -->
         <path
-          d="M448 584 L568 584"
+          d="M448 692 L568 692"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -210,7 +212,7 @@
         />
         <!-- GetGlobalLeaderboardUseCase holds GlobalBoardReader: use -->
         <path
-          d="M448 752 L568 752"
+          d="M448 860 L568 860"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -218,7 +220,7 @@
         />
         <!-- GetLevelLeaderboardUseCase holds LevelHolder: use (#193) -->
         <path
-          d="M448 568 L520 568 L520 372 L568 372"
+          d="M448 676 L520 676 L520 372 L568 372"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -226,7 +228,7 @@
         />
         <text
           x="484"
-          y="562"
+          y="670"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -239,6 +241,24 @@
         <path
           d="M448 356 L536 356 L536 168 L568 168"
           fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#uc2progress-open)"
+        />
+        <!-- SyncProgressUseCase returns ProgressView: use (#299, #396) -->
+        <path
+          d="M64 260 L44 260 L44 512 L64 512"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#uc2progress-open)"
+        />
+        <!-- GetProgressUseCase returns ProgressView: use (#299, #396) -->
+        <line
+          x1="256"
+          y1="436"
+          x2="256"
+          y2="476"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#uc2progress-open)"
@@ -268,10 +288,10 @@
         >
           clock 1
         </text>
-        <rect x="480" y="588" width="56" height="12" rx="2" fill="#efe7f8" />
+        <rect x="480" y="696" width="56" height="12" rx="2" fill="#efe7f8" />
         <text
           x="508"
-          y="597"
+          y="705"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -280,10 +300,10 @@
         >
           boards 1
         </text>
-        <rect x="480" y="756" width="56" height="12" rx="2" fill="#efe7f8" />
+        <rect x="480" y="864" width="56" height="12" rx="2" fill="#efe7f8" />
         <text
           x="508"
-          y="765"
+          y="873"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -390,13 +410,50 @@
           + execute(request: SyncProgressRequest):
         </text>
         <text x="102" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress, ProgressProblem&gt;&gt;
+          Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
 
+        <!-- Class: ProgressView («interface»): what both progress use cases return (#299, #396) -->
+        <rect
+          x="64"
+          y="476"
+          width="384"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="256"
+          y="494"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="256"
+          y="512"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProgressView
+        </text>
+        <line x1="64" y1="524" x2="448" y2="524" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver: PlayerProgressReceiver): void
+        </text>
         <!-- Class: GetLevelLeaderboardUseCase («use case») -->
         <rect
           x="64"
-          y="488"
+          y="596"
           width="384"
           height="140"
           rx="6"
@@ -406,7 +463,7 @@
         />
         <text
           x="256"
-          y="506"
+          y="614"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -417,7 +474,7 @@
         </text>
         <text
           x="256"
-          y="524"
+          y="632"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -428,7 +485,7 @@
         </text>
         <text
           x="256"
-          y="538"
+          y="646"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -437,24 +494,24 @@
         >
           API-FR-03 · #146 · #218
         </text>
-        <line x1="64" y1="548" x2="448" y2="548" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="656" x2="448" y2="656" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levels: LevelHolder
         </text>
-        <text x="80" y="580" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - boards: LevelBoardReader
         </text>
-        <line x1="64" y1="588" x2="448" y2="588" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="604" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="696" x2="448" y2="696" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(query: LevelBoardQuery):
         </text>
-        <text x="102" y="620" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;LevelLeaderboard, UnknownLevel&gt;&gt;
         </text>
         <!-- Class: GetGlobalLeaderboardUseCase («use case») -->
         <rect
           x="64"
-          y="680"
+          y="788"
           width="384"
           height="124"
           rx="6"
@@ -464,7 +521,7 @@
         />
         <text
           x="256"
-          y="698"
+          y="806"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -475,7 +532,7 @@
         </text>
         <text
           x="256"
-          y="716"
+          y="824"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -486,7 +543,7 @@
         </text>
         <text
           x="256"
-          y="730"
+          y="838"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -495,15 +552,15 @@
         >
           API-FR-03 · S3-03 · #218
         </text>
-        <line x1="64" y1="740" x2="448" y2="740" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="756" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="848" x2="448" y2="848" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="864" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - boards: GlobalBoardReader
         </text>
-        <line x1="64" y1="764" x2="448" y2="764" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="872" x2="448" y2="872" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + execute(gameId: GameId):
         </text>
-        <text x="102" y="796" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="904" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;Result&lt;GlobalLeaderboard, never&gt;&gt;
         </text>
         <!-- Class: LevelHolder («interface» «port»): the role of LevelRepository that GetLevelLeaderboardUseCase holds (#193) -->
@@ -625,7 +682,7 @@
           + update(key: ProgressKey, change: ProgressChange):
         </text>
         <text x="606" y="192" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress | null, 'unknown-user'&gt;&gt;
+          Promise&lt;Result&lt;PlayerProgress, 'unknown-user'&gt;&gt;
         </text>
 
         <!-- Class: Clock («interface» «port») -->
@@ -668,7 +725,7 @@
         <!-- Class: LevelBoardReader («interface» «port») -->
         <rect
           x="568"
-          y="504"
+          y="612"
           width="416"
           height="100"
           rx="6"
@@ -678,7 +735,7 @@
         />
         <text
           x="776"
-          y="522"
+          y="630"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -689,7 +746,7 @@
         </text>
         <text
           x="776"
-          y="540"
+          y="648"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -700,7 +757,7 @@
         </text>
         <text
           x="776"
-          y="554"
+          y="662"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -709,17 +766,17 @@
         >
           API-FR-03 · DS-5 · filters
         </text>
-        <line x1="568" y1="564" x2="984" y2="564" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="584" y="580" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="568" y1="672" x2="984" y2="672" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="584" y="688" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + levelResults(gameId: GameId, levelId: LevelId):
         </text>
-        <text x="606" y="596" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="606" y="704" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           Promise&lt;LeaderboardEntry&lt;LevelResult&gt;[]&gt;
         </text>
         <!-- Class: GlobalBoardReader («interface» «port») -->
         <rect
           x="568"
-          y="680"
+          y="788"
           width="416"
           height="100"
           rx="6"
@@ -729,7 +786,7 @@
         />
         <text
           x="776"
-          y="698"
+          y="806"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -740,7 +797,7 @@
         </text>
         <text
           x="776"
-          y="716"
+          y="824"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -751,7 +808,7 @@
         </text>
         <text
           x="776"
-          y="730"
+          y="838"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -760,11 +817,11 @@
         >
           API-FR-03 · DS-5 · S3-03 · filters
         </text>
-        <line x1="568" y1="740" x2="984" y2="740" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="584" y="756" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="568" y1="848" x2="984" y2="848" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="584" y="864" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + highScores(gameId: GameId): Promise&lt;LeaderboardEntry&lt;Score&gt;[]&gt;
         </text>
-        <text x="584" y="772" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="584" y="880" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + standings(gameId: GameId): Promise&lt;PlayerResultsEntry[]&gt;
         </text>
         <!-- Class: GetProgressUseCase («use case») -->
@@ -820,7 +877,7 @@
           + execute(request: GetProgressRequest):
         </text>
         <text x="102" y="428" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress, ProgressProblem&gt;&gt;
+          Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
         <line x1="80" y1="312" x2="80" y2="296" stroke="#17212a" stroke-width="1" />
         <circle cx="80" cy="291" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
@@ -833,20 +890,20 @@
         <text x="91" y="102" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           SyncProgress
         </text>
-        <line x1="80" y1="488" x2="80" y2="472" stroke="#17212a" stroke-width="1" />
-        <circle cx="80" cy="467" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="91" y="470" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="80" y1="596" x2="80" y2="580" stroke="#17212a" stroke-width="1" />
+        <circle cx="80" cy="575" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="91" y="578" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           GetLevelLeaderboard
         </text>
-        <line x1="80" y1="680" x2="80" y2="664" stroke="#17212a" stroke-width="1" />
-        <circle cx="80" cy="659" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
-        <text x="91" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="80" y1="788" x2="80" y2="772" stroke="#17212a" stroke-width="1" />
+        <circle cx="80" cy="767" r="5" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+        <text x="91" y="770" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           GetGlobalLeaderboard
         </text>
         <!-- Footnote -->
         <text
           x="24"
-          y="844"
+          y="952"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -856,7 +913,7 @@
         </text>
         <text
           x="24"
-          y="860"
+          y="968"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -866,7 +923,7 @@
         </text>
         <text
           x="24"
-          y="876"
+          y="984"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -877,7 +934,7 @@
         </text>
         <text
           x="24"
-          y="892"
+          y="1000"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -887,7 +944,7 @@
         </text>
         <text
           x="24"
-          y="908"
+          y="1016"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -897,7 +954,7 @@
         </text>
         <text
           x="24"
-          y="924"
+          y="1032"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -907,7 +964,17 @@
         </text>
         <text
           x="24"
-          y="940"
+          y="1048"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Both progress use cases return the progress behind ProgressView (decision 12, #396). It
+          has deliverTo() and no field, so only the border receives the parts of a progress.
+        </text>
+        <text
+          x="24"
+          y="1064"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -917,7 +984,7 @@
         </text>
         <text
           x="24"
-          y="956"
+          y="1080"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -927,7 +994,7 @@
         </text>
         <text
           x="24"
-          y="972"
+          y="1096"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -937,7 +1004,7 @@
         </text>
         <text
           x="24"
-          y="988"
+          y="1112"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -946,7 +1013,7 @@
           repository of the LevelDefinition aggregate, which view 2.3 draws (decision 23, #193).
         </text>
         <!-- Legend: moved down 16 for the footnote line of #193 -->
-        <g transform="translate(0,16)">
+        <g transform="translate(0,140)">
           <line
             x1="24"
             y1="996"
