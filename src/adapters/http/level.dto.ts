@@ -15,7 +15,7 @@ const TOPOLOGY_ID_PATTERN = `^${receiveValueOf(TOPOLOGY_ID_CHARACTERS)}$`;
 // level format of S3-02, field for field (docs/level-format.md). They give
 // the OpenAPI schema that the client generates its types from. The API does
 // not check a body against them: LevelDtoMapper builds the values of the
-// common part, and the strategy of the gameId reads the section (#77).
+// common part, and the LevelValidator of the gameId reads the section (#77).
 
 // A coordinate is a list of whole numbers. The topology says how to read it.
 const CELL = { type: 'array', items: { type: 'integer' } } as const;

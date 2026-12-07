@@ -1,5 +1,9 @@
 import { levelJson } from '../../support/level-format.js';
-import { a5FailingFitJson, changedStarsFitJson } from '../../support/level-update.js';
+import {
+  a5FailingFitJson,
+  changedStarsFitJson,
+  reversedKeysJson,
+} from '../../support/level-update.js';
 import { UpdateLevelsTestApi } from '../../support/testing-api/update-levels.test-api.js';
 
 // The update of API-FR-04 (#81). The use case checks every level of the
@@ -190,6 +194,18 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
     update.thenTheStoredLevelsAre([levelJson('hexa-fit'), levelJson('hexa-sort')]);
   });
 
+  // S3-10: an equal version passes when the copy repeats the stored content.
+  // A JSON object has no key order, so the same content with the keys of the
+  // level and of its section in the reverse order repeats it.
+  it('should_accept_the_equal_version_when_the_same_content_arrives_with_its_json_keys_in_another_order', async () => {
+    update.givenAnUpdateOf([levelJson('hexa-fit')]);
+
+    await update.whenUpdating([reversedKeysJson(levelJson('hexa-fit'))]);
+
+    update.thenTheUpdateSucceeds();
+    update.thenTheStoredLevelsAre([levelJson('hexa-fit')]);
+  });
+
   // Each level is saved in its own transaction. A save that throws stops
   // the batch and keeps the levels saved before it.
   it('should_keep_the_levels_saved_before_a_failed_save_when_a_save_of_the_batch_fails', async () => {
@@ -233,5 +249,20 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
 
     update.thenTheUpdateFailsWith([['hexa-fit', 'fit-01', 'older-version']]);
     update.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 3)]);
+  });
+
+  // Two updates race with one version and other content. The first update
+  // saves between the check and the save of the second one. The rule runs
+  // again inside update(), so the second copy loses with changed-content,
+  // and the first copy stays.
+  it('should_keep_the_first_copy_and_report_changed_content_when_two_updates_race_with_one_version_and_other_content', async () => {
+    update
+      .givenTheStoredLevels([levelJson('hexa-fit', 'fit-01', 1)])
+      .givenANewerUpdateSavesBeforeEachSave([changedStarsFitJson('fit-01', 2)]);
+
+    await update.whenUpdating([levelJson('hexa-fit', 'fit-01', 2)]);
+
+    update.thenTheUpdateFailsWith([['hexa-fit', 'fit-01', 'changed-content']]);
+    update.thenTheStoredLevelsAre([changedStarsFitJson('fit-01', 2)]);
   });
 });

@@ -13,5 +13,10 @@ export default defineConfig({
     // initialization inflated boot time beyond the existing test and hook
     // budgets. (#173)
     maxWorkers: 4,
+    // Each account costs one scrypt hash at p=5, and each app start hashes the
+    // dummy password of sign-in (#368). A slow CI runner needs more than the
+    // default 5 s.
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
   },
 });

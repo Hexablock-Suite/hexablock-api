@@ -89,9 +89,10 @@
           PlayerProgress and calls the change of the use case with it. The change reads the
           SyncInstant from SystemClock, starts the PlayerProgress when none is stored, records the
           score when the request has one and each LevelResult at that instant, and returns the
-          aggregate, which the adapter saves in the same transaction. The PlayerProgress goes back
-          through the aspect, and the controller turns it into a ProgressDto, which is the HTTP
-          response.
+          aggregate, which the adapter saves in the same transaction. The use case returns the saved
+          progress behind ProgressView, which only delivers. The ProgressView goes back through the
+          aspect to the controller, which gives it to ProgressDtoMapper.toDto(view). The mapper
+          turns it into a ProgressDto, which is the HTTP response.
         </desc>
         <defs>
           <marker
@@ -1336,7 +1337,7 @@
         >
           PlayerProgress
         </text>
-        <!-- Reply: PlayerProgress -->
+        <!-- Reply: ProgressView -->
         <line
           x1="687"
           y1="1400"
@@ -1356,9 +1357,9 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          PlayerProgress
+          ProgressView
         </text>
-        <!-- Reply: PlayerProgress, through the aspect -->
+        <!-- Reply: ProgressView, through the aspect -->
         <line
           x1="527"
           y1="1424"
@@ -1378,9 +1379,9 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          PlayerProgress
+          ProgressView
         </text>
-        <!-- Message: toDto(progress) -->
+        <!-- Message: toDto(view) -->
         <line
           x1="227"
           y1="1460"
@@ -1390,7 +1391,7 @@
           stroke-width="1"
           marker-end="url(#seq1syncprogress-filled)"
         />
-        <rect x="264.5" y="1445" width="85" height="12" rx="2" fill="#f3f5f6" />
+        <rect x="274.5" y="1445" width="65" height="12" rx="2" fill="#f3f5f6" />
         <text
           x="307"
           y="1454"
@@ -1399,7 +1400,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          toDto(progress)
+          toDto(view)
         </text>
         <!-- Reply: ProgressDto -->
         <line

@@ -13,7 +13,7 @@ const CLIENT_CODES = [
   'invalid-order',
   'invalid-version',
   'invalid-topology',
-  // No strategy serves the gameId, as for Lines and Merge.
+  // No LevelValidator serves the gameId, as for Lines and Merge.
   'game-without-levels',
   // The code knows no Topology for the topology of a Fit level (decision 6).
   'unknown-topology',
