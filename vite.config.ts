@@ -19,8 +19,9 @@ const APPLICATION_FILES = ['**/src/application/**'];
 // of a Testing API run the scenario, and the doubles stay in the Testing API.
 const CLEAN_TEST_FILES = [
   'test/unit/application/**',
-  'test/domain/level/level-validators.spec.ts',
-  'test/domain/level/level-validators-check.spec.ts',
+  'test/unit/domain/**',
+  'test/domain/**',
+  'test/integration/**',
 ];
 const NO_TEST_DOUBLE =
   'A clean test names no test double. The Testing API of test/support/testing-api/ creates and configures the doubles.';
