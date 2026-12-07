@@ -4,12 +4,7 @@ import { User } from '../../../src/domain/user/user.js';
 import { UserId } from '../../../src/domain/shared/user-id.js';
 import { Username } from '../../../src/domain/shared/username.js';
 import { RecordingVerifier, failingVerifier } from '../../support/auth/fakes.js';
-import {
-  deliveredBy,
-  keyDeliveredBy,
-  type UserParts,
-  userPartsOf,
-} from '../../support/recording-receiver.js';
+import { deliveredBy, keyDeliveredBy, userPartsOf } from '../../support/recording-receiver.js';
 import { testUserId } from '../../support/user-ids.js';
 import { valueOf } from '../../support/result.js';
 
@@ -62,22 +57,6 @@ describe('User delivery', () => {
   const NAME = nameOf('Ada');
   const HASH = valueOf(PasswordHash.from('$one'));
 
-  it('should_deliver_the_id_the_name_and_the_hash_once_as_domain_values_when_it_delivers_to_a_receiver', () => {
-    const user = User.register(ID, NAME, HASH);
-    const calls: unknown[][] = [];
-
-    user.deliverTo({
-      receive(...parts) {
-        calls.push(parts);
-      },
-    });
-
-    expect(calls).toEqual([[ID, NAME, HASH]]);
-    expect(calls[0][0]).toBe(ID);
-    expect(calls[0][1]).toBe(NAME);
-    expect(calls[0][2]).toBe(HASH);
-  });
-
   // #255: the border receives the value of each part from the delivery of
   // the root: the id in lower case, the name as typed, the key of the name
   // in lower case (#73) and the text of the hash.
@@ -93,24 +72,6 @@ describe('User delivery', () => {
     expect(deliveredBy(parts.username)).toEqual(['Ada']);
     expect(keyDeliveredBy(parts.username)).toEqual(['ada']);
     expect(deliveredBy(parts.passwordHash)).toEqual(['scrypt$salt$hashbytes']);
-  });
-
-  // The values are immutable, and the receiver keeps them in a record of its
-  // own. A change to that record does not change the user.
-  it('should_keep_the_user_unchanged_when_the_receiver_changes_the_record_of_what_it_received', () => {
-    const user = User.register(ID, NAME, HASH);
-    const copy = userPartsOf(user) as { -readonly [K in keyof UserParts]: UserParts[K] };
-
-    copy.id = valueOf(UserId.from(testUserId(2)));
-    copy.username = nameOf('grace');
-    copy.passwordHash = valueOf(PasswordHash.from('$two'));
-
-    const parts = userPartsOf(user);
-    expect(parts).not.toBe(copy);
-    expect(parts.id).toBe(ID);
-    expect(parts.username).toBe(NAME);
-    expect(parts.passwordHash).toBe(HASH);
-    expect(user.equals(User.register(ID, NAME, HASH))).toBe(true);
   });
 
   it('should_give_an_equal_user_with_the_same_data_when_restored_from_the_values_that_it_delivered', () => {

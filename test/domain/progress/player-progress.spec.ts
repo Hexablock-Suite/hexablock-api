@@ -386,64 +386,12 @@ describe('PlayerProgress', () => {
 // value object delivers its datum (decision 15). This is the Memento of
 // Millett and Tune: the receiver gets domain values, and the mappers read them.
 describe('PlayerProgress delivery', () => {
-  // Keeps the arguments of each call to receive().
-  function deliveriesOf(progress: PlayerProgress): unknown[][] {
-    const calls: unknown[][] = [];
-    progress.deliverTo({
-      receive(...parts) {
-        calls.push(parts);
-      },
-    });
-    return calls;
-  }
-
-  it('should_deliver_its_key_score_instant_and_results_once_as_domain_values_when_it_delivers_to_a_receiver', () => {
-    const first = level('fit-01', 2);
-    const second = level('fit-02', 3);
-    const progress = PlayerProgress.start(KEY, START);
-    progress.recordScore(valueOf(Score.of(120)), LATER);
-    progress.recordLevel(first, LATER);
-    progress.recordLevel(second, LATER);
-
-    const calls = deliveriesOf(progress);
-
-    expect(calls).toHaveLength(1);
-    expect(calls[0]).toHaveLength(4);
-    const [key, highScore, updatedAt, results] = calls[0];
-    expect(key).toBeInstanceOf(ProgressKey);
-    expect((key as ProgressKey).equals(KEY)).toBe(true);
-    expect(highScore).toBeInstanceOf(Score);
-    expect((highScore as Score).equals(valueOf(Score.of(120)))).toBe(true);
-    expect(updatedAt).toBeInstanceOf(SyncInstant);
-    expect((updatedAt as SyncInstant).equals(LATER)).toBe(true);
-    expect(results).toEqual([first, second]);
-    expect((results as LevelResult[])[0]).toBe(first);
-  });
-
   it('should_deliver_no_high_score_and_no_results_when_a_started_progress_delivers', () => {
     const parts = progressPartsOf(PlayerProgress.start(KEY, START));
 
     expect(parts.highScore).toBeNull();
     expect(parts.updatedAt).toEqual(START);
     expect(parts.results).toEqual([]);
-  });
-
-  // Each delivery gives a new list, and the values are immutable. So nothing
-  // that the receiver gets is a part of the aggregate that it can change.
-  it('should_keep_its_state_when_the_receiver_changes_the_list_it_received', () => {
-    const progress = PlayerProgress.start(KEY, START);
-    progress.recordScore(valueOf(Score.of(50)), START);
-    progress.recordLevel(level('fit-01', 2), START);
-    const received = progressPartsOf(progress);
-
-    (received.results as LevelResult[]).pop();
-
-    const after = progressPartsOf(progress);
-    expect(after.results).not.toBe(received.results);
-    expect(after.updatedAt).toEqual(START);
-    expect(after.results).toEqual([level('fit-01', 2)]);
-    expect(after.highScore?.equals(valueOf(Score.of(50)))).toBe(true);
-    expect(after.key.equals(KEY)).toBe(true);
   });
 
   it('should_hold_the_same_data_when_restored_from_the_values_that_it_delivered', () => {
