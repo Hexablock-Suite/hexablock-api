@@ -23,7 +23,7 @@ describe('RegisterUseCase with DrizzleUserRepository', () => {
   it.each(['ada', 'Ada'])(
     'should_fail_with_username_taken_when_registration_loses_the_race',
     async (name) => {
-      await store.givenAStoredAccount('ada', 'scrypt$hash');
+      store.givenAStoredAccount('ada', 'scrypt$hash');
       store.givenTheLookupMissesTheStoredNames();
 
       await store.whenRegisteringLosingTheRace(name, 'other password');

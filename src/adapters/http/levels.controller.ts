@@ -26,6 +26,7 @@ import {
   type UpdateLevelsError,
 } from '../../application/levels/update-levels.use-case.js';
 import { CLIENT_LEVEL_PROBLEM_CODES } from '../../domain/level/level-problem.js';
+import { valueOrThrow } from '../../domain/shared/result.js';
 import { BearerToken } from './bearer-token.js';
 import { ErrorDto } from './error.dto.js';
 import { LevelDtoMapper } from './level-dto.mapper.js';
@@ -77,11 +78,10 @@ export class LevelsController {
   })
   async list(): Promise<LevelsDto> {
     const result = await this.getLevels.execute();
-    // GetLevels has no expected failure: its error type is never.
-    if (!result.ok) {
-      return result.error;
-    }
-    return LevelDtoMapper.toLevelsDto(result.value);
+    // GetLevels has no expected failure: its error type is never, so the
+    // compiler proves that the defect cannot be built.
+    const levels = valueOrThrow(result, (impossible: never) => impossible);
+    return LevelDtoMapper.toLevelsDto(levels);
   }
 
   @Put()

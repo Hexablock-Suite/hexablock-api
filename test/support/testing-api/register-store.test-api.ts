@@ -13,6 +13,7 @@ import { PrefixPasswordHasher } from '../auth/fakes.js';
 import { registerRequest } from '../auth/requests.js';
 import { valueOf } from '../result.js';
 import { createTestDatabase, type TestDatabase } from '../test-database.js';
+import { Arrangements } from './arrangements.js';
 import { WhenOutcome } from './when-outcome.js';
 
 // The id of the stored account that the race loses against, and the id that
@@ -31,14 +32,16 @@ interface UserRow {
 // Testing API of RegisterUseCase on the real store (API-FR-01,
 // R-database-harness). It builds the use case with DrizzleUserRepository on
 // an in-memory PGlite store, which a hook of the test opens and closes. The
-// given steps seed the stored account and let the lookup miss every stored
-// name, as when two sign-ups run at the same time. The then steps check the
-// answer and the raw rows of the store. A then step fails when no when step
-// ran.
+// given steps queue the stored account and let the lookup miss every stored
+// name, as when two sign-ups run at the same time. The when step runs the
+// queue in order before it signs up, and a failed step fails that step. The
+// then steps check the answer and the raw rows of the store. A then step
+// fails when no when step ran.
 export class RegisterStoreTestApi {
   private database: TestDatabase | undefined;
   private repository: DrizzleUserRepository | undefined;
   private rows: UserRow[] = [];
+  private arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<Result<UserId, RegisterProblem>>();
 
   // Opens the store before the tests, in a hook: the boot of PGlite and its
@@ -54,26 +57,30 @@ export class RegisterStoreTestApi {
   }
 
   // Empties the users table, and builds the repository of the next test, so
-  // no test inherits the doubles of the test before it.
+  // no test inherits the doubles or the queue of the test before it.
   async emptyTheStore(): Promise<this> {
     const database = this.store();
     await database.db.delete(users);
     this.repository = new DrizzleUserRepository(database.db);
+    this.arrangements = new Arrangements();
     return this;
   }
 
-  // Seeds the stored account through the repository, as the winner of the
-  // race stored it.
-  async givenAStoredAccount(name: string, hash: string): Promise<this> {
-    await this.repositoryOf().add(userNamed(ADA_ID, name, hash));
+  // Queues the stored account. The when step seeds it through the
+  // repository, as the winner of the race stored it.
+  givenAStoredAccount(name: string, hash: string): this {
+    this.arrangements.add(() => this.repositoryOf().add(userNamed(ADA_ID, name, hash)));
     return this;
   }
 
   // The lookup misses every stored name, as when two sign-ups run at the
   // same time. The add() of the store still refuses a taken name, as the
-  // unique index does.
+  // unique index does. The step runs after the queued accounts, so the seed
+  // goes through the real lookup.
   givenTheLookupMissesTheStoredNames(): this {
-    vi.spyOn(this.repositoryOf(), 'isUsernameTaken').mockResolvedValue(false);
+    this.arrangements.add(() => {
+      vi.spyOn(this.repositoryOf(), 'isUsernameTaken').mockResolvedValue(false);
+    });
     return this;
   }
 
@@ -81,6 +88,7 @@ export class RegisterStoreTestApi {
   // id of the second account.
   async whenRegisteringLosingTheRace(name: string, password: string): Promise<this> {
     const database = this.store();
+    await this.arrangements.run();
     const register = new RegisterUseCase(this.repositoryOf(), new PrefixPasswordHasher(), {
       next: () => valueOf(UserId.from(OTHER_ID)),
     });

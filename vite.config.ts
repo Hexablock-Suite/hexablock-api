@@ -19,8 +19,9 @@ const APPLICATION_FILES = ['**/src/application/**'];
 // of a Testing API run the scenario, and the doubles stay in the Testing API.
 const CLEAN_TEST_FILES = [
   'test/unit/application/**',
-  'test/domain/level/level-validators.spec.ts',
-  'test/domain/level/level-validators-check.spec.ts',
+  'test/unit/domain/**',
+  'test/domain/**',
+  'test/integration/**',
 ];
 const NO_TEST_DOUBLE =
   'A clean test names no test double. The Testing API of test/support/testing-api/ creates and configures the doubles.';
@@ -86,12 +87,14 @@ export default defineConfig({
       {
         files: CLEAN_TEST_FILES,
         rules: {
-          'no-restricted-properties': [
+          'no-restricted-globals': [
             'error',
-            { object: 'vi', property: 'fn', message: NO_TEST_DOUBLE },
-            { object: 'vi', property: 'spyOn', message: NO_TEST_DOUBLE },
-            { object: 'vi', property: 'mock', message: NO_TEST_DOUBLE },
-            { object: 'vi', property: 'each', message: NO_TEST_DOUBLE },
+            { name: 'vi', message: NO_TEST_DOUBLE },
+            { name: 'vitest', message: NO_TEST_DOUBLE },
+          ],
+          'no-restricted-imports': [
+            'error',
+            { paths: [{ name: 'vitest', importNames: ['vi', 'vitest'], message: NO_TEST_DOUBLE }] },
           ],
         },
       },

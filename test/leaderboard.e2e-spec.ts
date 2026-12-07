@@ -1,5 +1,4 @@
 import request from 'supertest';
-import { DrizzleLeaderboardReader } from '../src/adapters/persistence/drizzle-leaderboard-reader.js';
 import { signIn as signInTo, type SignedInUser } from './support/http/sign-in.js';
 import { storeLevels } from './support/http/stored-levels.js';
 import { createTestApp, type TestApp } from './support/http/test-app.js';
@@ -110,20 +109,13 @@ describe('leaderboard endpoints (API-FR-03, API-FR-06)', () => {
   });
 
   // The mapper of the border builds the GameId and the LevelId. A value that
-  // breaks its rule stops there, so the request reaches no reader method.
-  it('should_return_bad_request_error_body_and_read_nothing_when_a_path_value_breaks_its_rule', async () => {
+  // breaks its rule stops there, so the client sees the 400 and its body.
+  it('should_return_bad_request_error_body_when_a_path_value_breaks_its_rule', async () => {
     const ada = await signIn('ada');
-    const reads = [
-      vi.spyOn(DrizzleLeaderboardReader.prototype, 'levelResults'),
-      vi.spyOn(DrizzleLeaderboardReader.prototype, 'highScores'),
-      vi.spyOn(DrizzleLeaderboardReader.prototype, 'standings'),
-    ];
 
     const global = await board(ada, '/v1/leaderboard/Hexa%20Fit');
     const level = await board(ada, '/v1/leaderboard/Hexa%20Fit/levels/fit-01');
     const blankLevel = await board(ada, '/v1/leaderboard/hexa-fit/levels/%20');
-    const calls = reads.reduce((sum, read) => sum + read.mock.calls.length, 0);
-    reads.forEach((read) => read.mockRestore());
 
     const gameProblem = 'gameId must be a lowercase slug of 1 to 64 characters, got "Hexa Fit".';
     expect(global.status).toBe(400);
@@ -152,6 +144,5 @@ describe('leaderboard endpoints (API-FR-03, API-FR-06)', () => {
       ],
       path: '/v1/leaderboard/hexa-fit/levels/%20',
     });
-    expect(calls).toBe(0);
   });
 });

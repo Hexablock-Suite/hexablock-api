@@ -7,6 +7,7 @@ import type { Result } from '../../../src/domain/shared/result.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
 import { valueOf } from '../result.js';
+import { progressPartsOf } from '../recording-receiver.js';
 import { openStoreOfUser1, type StoredProgressRows, storeRows } from '../stored-progress-rows.js';
 import { syncInstantOf } from '../sync-instants.js';
 import type { TestDatabase } from '../test-database.js';
@@ -48,12 +49,12 @@ export class GetProgressStoreTestApi {
     return this;
   }
 
-  // The read view that the use case gives holds the values of the rows.
+  // The progress that the use case gives delivers the values of the rows.
   thenTheProgressHolds(rows: StoredProgressRows): void {
     const answer = this.outcome.value();
     expect(answer.ok).toBe(true);
-    expect(answer.ok ? answer.value : null).toEqual({
-      gameId: ProgressMother.gameId(rows.gameId),
+    expect(answer.ok ? progressPartsOf(answer.value) : null).toEqual({
+      key: ProgressMother.key(1, rows.gameId),
       highScore: rows.highScore === null ? null : valueOf(Score.of(rows.highScore)),
       updatedAt: syncInstantOf(rows.updatedAt),
       results: rows.results.map((values) => ProgressMother.levelResult(values)),

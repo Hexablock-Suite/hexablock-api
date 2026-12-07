@@ -1,5 +1,5 @@
 import type { Ordered } from './ordered.js';
-import { err, ok, type Result } from './result.js';
+import { err, ok, type Result, valueOrThrow } from './result.js';
 import type { ValueReceiver } from './value-receiver.js';
 
 // The code of the broken rule. The border writes the message (decision 11).
@@ -27,11 +27,10 @@ export class CharacterCount implements Ordered<CharacterCount> {
   // names the owner of the limit. Username and Password build their limits
   // here, so the check has one home (#142).
   static ofLimit(count: number, owner: string): CharacterCount {
-    const result = CharacterCount.of(count);
-    if (!result.ok) {
-      throw new RangeError(`A ${owner} limit breaks the rule ${result.error}.`);
-    }
-    return result.value;
+    return valueOrThrow(
+      CharacterCount.of(count),
+      (problem) => new RangeError(`A ${owner} limit breaks the rule ${problem}.`),
+    );
   }
 
   // Counts the code points of a text, not its UTF-16 units. Every text has a

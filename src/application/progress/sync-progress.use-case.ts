@@ -49,10 +49,9 @@ export const SYNC_PROGRESS = Symbol('SyncProgress');
 // checks that the result carries no more stars than the level has star
 // thresholds (#290). A broken rule returns its
 // problem and saves nothing. The levels are other aggregates, so the use
-// case reads them and changes none. The use case returns the read view of
-// the saved progress, not the aggregate (decision 12, #299): the view holds
-// the parts that the border shows, and the use case reads them from the
-// peer reads of the aggregate.
+// case reads them and changes none. The use case returns the saved progress
+// behind ProgressView, which only delivers (decision 12, #299, #396): it
+// reads no part of it, and only the border receives the parts (decision 15).
 export class SyncProgressUseCase implements SyncProgress {
   constructor(
     private readonly progress: ProgressRepository,
@@ -84,15 +83,7 @@ export class SyncProgressUseCase implements SyncProgress {
     if (!saved.ok) {
       return err({ kind: saved.error });
     }
-    // The saved progress gives its parts through the peer reads, so the
-    // aggregate stays closed (decision 15).
-    const savedProgress = saved.value;
-    return ok({
-      gameId: request.gameId,
-      highScore: savedProgress.highScore(),
-      updatedAt: savedProgress.syncedAt(),
-      results: savedProgress.results(),
-    });
+    return ok(saved.value);
   }
 
   // The first result, in the order of the request, that has no valid level

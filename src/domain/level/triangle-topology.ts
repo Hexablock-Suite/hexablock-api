@@ -1,37 +1,39 @@
-import type { Result } from '../shared/result.js';
-import { Coordinate } from './coordinate.js';
+import { valueOrThrow } from '../shared/result.js';
 import type { LevelProblem } from './level-problem.js';
+import { Coordinate } from './coordinate.js';
 import { Rotation } from './rotation.js';
 import type { Topology } from './topology.js';
 
-// The value of a constant of this file. The constants are fixed, so a failed
+// The defect of a constant of this file. The constants are fixed, so a failed
 // Result is a defect of the code.
-function fixed<T>(result: Result<T, LevelProblem>): T {
-  if (!result.ok) {
-    throw new RangeError(`A constant of the triangle topology breaks the rule ${result.error}.`);
-  }
-  return result.value;
-}
+const defectOf = (problem: LevelProblem): RangeError =>
+  new RangeError(`A constant of the triangle topology breaks the rule ${problem}.`);
 
 // A triangle cell has two values, as the origin does.
-const ORIGIN = fixed(Coordinate.of([0, 0]));
+const ORIGIN = valueOrThrow(Coordinate.of([0, 0]), defectOf);
 
 // One step is a sixth of a turn around the vertex at the origin. It is
 // [col - 3·row + 2, col + row] / 2 for a cell that points up, and
 // [col - 3·row + 3, col + row - 1] / 2 for a cell that points down. The
 // linear part takes the unit cell [1, 0] to [1, 1] and the unit cell [0, 1]
 // to [-3, 1]. Each sum is even, so the half is a whole cell.
-const TWICE_THE_STEP = [fixed(Coordinate.of([1, 1])), fixed(Coordinate.of([-3, 1]))];
-const UP_SHIFT = fixed(Coordinate.of([2, 0]));
-const DOWN_SHIFT = fixed(Coordinate.of([3, -1]));
+const TWICE_THE_STEP = [
+  valueOrThrow(Coordinate.of([1, 1]), defectOf),
+  valueOrThrow(Coordinate.of([-3, 1]), defectOf),
+];
+const UP_SHIFT = valueOrThrow(Coordinate.of([2, 0]), defectOf);
+const DOWN_SHIFT = valueOrThrow(Coordinate.of([3, -1]), defectOf);
 
 // Six steps make a full turn.
-const FULL_TURN = fixed(Rotation.of(6));
+const FULL_TURN = valueOrThrow(Rotation.of(6), defectOf);
 
 // An offset counts lattice cells. One step of col is two triangles to the
 // right, so the unit cell [1, 0] moves by [2, 0]. One step of row is one row
 // down and one triangle to the right, so the unit cell [0, 1] moves by [1, 1].
-const LATTICE_STEP = [fixed(Coordinate.of([2, 0])), fixed(Coordinate.of([1, 1]))];
+const LATTICE_STEP = [
+  valueOrThrow(Coordinate.of([2, 0]), defectOf),
+  valueOrThrow(Coordinate.of([1, 1]), defectOf),
+];
 
 // The triangle topology of docs/level-format.md, with the rules of
 // TriangleTopology in the app. A cell is [col, row], and it points up when
