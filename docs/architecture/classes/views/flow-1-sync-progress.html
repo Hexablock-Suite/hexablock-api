@@ -81,15 +81,17 @@
           (#331). A corner box gives its type parameters TInput, TRequest, TValue and TError.
           SyncProgressUseCase implements SyncProgress, takes a SyncProgressRequest, which holds its
           LevelResult values through a use arrow results 0..*, and holds the ProgressRepository and
-          Clock ports, and the Clock gives a SyncInstant. Its member levels has the type
-          LevelFinder, the role of the LevelRepository port that a sync calls (#193). In layer 1,
-          the use case creates the ProgressKey of the userId and the gameId of the request, and
-          updates the PlayerProgress aggregate of that key at that instant. The aggregate keeps its
-          LevelResult values and the SyncInstant of its last sync. LevelResult keeps its four value
-          objects private, takes them built in of(), and delivers all four to a LevelResultReceiver
-          with deliverTo(). ProgressDtoMapper builds the GameId, the Score and each value of a
-          LevelResult through factories that return a Result. A dashed frame labelled Aggregate
-          encloses PlayerProgress and the value objects that it holds.
+          Clock ports, and the Clock gives a SyncInstant. It returns the saved progress behind
+          ProgressView, an interface with the one operation deliverTo(), which ProgressDtoMapper
+          takes in toDto() (#299, #396). Its member levels has the type LevelFinder, the role of the
+          LevelRepository port that a sync calls (#193). In layer 1, the use case creates the
+          ProgressKey of the userId and the gameId of the request, and updates the PlayerProgress
+          aggregate of that key at that instant. The aggregate keeps its LevelResult values and the
+          SyncInstant of its last sync. LevelResult keeps its four value objects private, takes them
+          built in of(), and delivers all four to a LevelResultReceiver with deliverTo().
+          ProgressDtoMapper builds the GameId, the Score and each value of a LevelResult through
+          factories that return a Result. A dashed frame labelled Aggregate encloses PlayerProgress
+          and the value objects that it holds.
         </desc>
         <defs>
           <marker
@@ -235,6 +237,16 @@
         <path
           d="M640 1158 L640 1178"
           fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#flow1syncprogress-open)"
+        />
+        <!-- SyncProgressUseCase returns ProgressView: use (#299, #396) -->
+        <line
+          x1="920"
+          y1="1158"
+          x2="920"
+          y2="1186"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
@@ -621,7 +633,7 @@
           + execute(request: SessionRequest&lt;SyncProgressInput&gt;):
         </text>
         <text x="554" y="744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress, ProgressProblem | SessionFailure&gt;&gt;
+          Promise&lt;Result&lt;ProgressView, ProgressProblem | SessionFailure&gt;&gt;
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
         <rect x="36" y="35" width="268" height="12" rx="2" fill="#e2ebf8" />
@@ -826,7 +838,7 @@
           + update(key: ProgressKey, change: ProgressChange):
         </text>
         <text x="134" y="560" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress | null, 'unknown-user'&gt;&gt;
+          Promise&lt;Result&lt;PlayerProgress, 'unknown-user'&gt;&gt;
         </text>
 
         <!-- Class: ProgressDtoMapper («mapper») -->
@@ -887,7 +899,7 @@
           Result&lt;GetProgressInput, InvalidInput&gt;
         </text>
         <text x="636" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + toDto(progress: PlayerProgress): ProgressDto
+          + toDto(view: ProgressView): ProgressDto
         </text>
         <!-- Class: AuthenticateToken («interface» «input port») -->
         <rect
@@ -964,7 +976,7 @@
           + execute(request: SyncProgressRequest):
         </text>
         <text x="554" y="910" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress, ProgressProblem&gt;&gt;
+          Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
 
         <!-- Class: SyncProgressInput (a type alias of src/application/aspects/protected-ports.ts, #331) -->
@@ -1161,7 +1173,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          Promise&lt;Result&lt;PlayerProgress, ProgressProblem&gt;&gt;
+          Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
 
         <!-- Class: Clock («interface» «port») -->
@@ -1214,6 +1226,66 @@
         >
           + now(): SyncInstant
         </text>
+        <!-- Class: ProgressView («interface»): what the use case returns (#299, #396) -->
+        <rect
+          x="896"
+          y="1186"
+          width="212"
+          height="88"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="1002"
+          y="1204"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="1002"
+          y="1222"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProgressView
+        </text>
+        <line
+          x1="896"
+          y1="1234"
+          x2="1108"
+          y2="1234"
+          stroke="rgba(23,33,42,0.22)"
+          stroke-width="1"
+        />
+        <text
+          x="912"
+          y="1250"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo(receiver:
+        </text>
+        <text
+          x="934"
+          y="1266"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          PlayerProgressReceiver): void
+        </text>
+
         <!-- Class: ProgressRepository («interface» «port») -->
         <rect
           x="300"
@@ -1273,7 +1345,7 @@
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
-          Promise&lt;Result&lt;PlayerProgress | null, 'unknown-user'&gt;&gt;
+          Promise&lt;Result&lt;PlayerProgress, 'unknown-user'&gt;&gt;
         </text>
 
         <!-- Class: LevelResult («value object») -->
@@ -1860,9 +1932,9 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          of the session (#331), and flows.md has the sequence diagram. toDto() receives the parts
-          of PlayerProgress through deliverTo(), and the levelResults field uses LevelResult; the
-          view draws no extra line for them.
+          of the session (#331), and flows.md has the sequence diagram. toDto() takes the
+          ProgressView and receives the parts of the progress through deliverTo(); the view draws no
+          extra line for them or for the call.
         </text>
         <text
           x="24"
