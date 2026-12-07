@@ -1,3 +1,4 @@
+import { valueOrThrow } from '../shared/result.js';
 import { Stars } from '../shared/stars.js';
 
 // The part that every section of a level holds, whatever its game: the star
@@ -19,9 +20,8 @@ export interface LevelSection {
 // The most stars of a list of star thresholds: its count. A count is a
 // non-negative safe integer, so a failed Result is a defect of the code.
 export function mostStarsOf(thresholds: readonly unknown[]): Stars {
-  const most = Stars.of(thresholds.length);
-  if (!most.ok) {
-    throw new RangeError(`The count of star thresholds breaks the rule ${most.error}.`);
-  }
-  return most.value;
+  return valueOrThrow(
+    Stars.of(thresholds.length),
+    (problem) => new RangeError(`The count of star thresholds breaks the rule ${problem}.`),
+  );
 }

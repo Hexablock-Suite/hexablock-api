@@ -1,27 +1,26 @@
-import type { Result } from '../shared/result.js';
-import { Coordinate } from './coordinate.js';
+import { valueOrThrow } from '../shared/result.js';
 import type { LevelProblem } from './level-problem.js';
+import { Coordinate } from './coordinate.js';
 import { Rotation } from './rotation.js';
 import type { Topology } from './topology.js';
 
-// The value of a constant of this file. The constants are fixed, so a failed
+// The defect of a constant of this file. The constants are fixed, so a failed
 // Result is a defect of the code.
-function fixed<T>(result: Result<T, LevelProblem>): T {
-  if (!result.ok) {
-    throw new RangeError(`A constant of the hex topology breaks the rule ${result.error}.`);
-  }
-  return result.value;
-}
+const defectOf = (problem: LevelProblem): RangeError =>
+  new RangeError(`A constant of the hex topology breaks the rule ${problem}.`);
 
 // A hex cell has two values, as the origin does.
-const ORIGIN = fixed(Coordinate.of([0, 0]));
+const ORIGIN = valueOrThrow(Coordinate.of([0, 0]), defectOf);
 
 // One step is a sixth of a turn around the origin. It takes the unit cell
 // [1, 0] to [0, 1] and the unit cell [0, 1] to [-1, 1].
-const ONE_STEP = [fixed(Coordinate.of([0, 1])), fixed(Coordinate.of([-1, 1]))];
+const ONE_STEP = [
+  valueOrThrow(Coordinate.of([0, 1]), defectOf),
+  valueOrThrow(Coordinate.of([-1, 1]), defectOf),
+];
 
 // Six steps make a full turn.
-const FULL_TURN = fixed(Rotation.of(6));
+const FULL_TURN = valueOrThrow(Rotation.of(6), defectOf);
 
 // The hex topology of docs/level-format.md. A cell is [q, r] in axial
 // coordinates. One rotation step turns [q, r] to [-r, q + r], so six steps

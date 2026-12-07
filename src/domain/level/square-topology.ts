@@ -1,27 +1,26 @@
-import type { Result } from '../shared/result.js';
-import { Coordinate } from './coordinate.js';
+import { valueOrThrow } from '../shared/result.js';
 import type { LevelProblem } from './level-problem.js';
+import { Coordinate } from './coordinate.js';
 import { Rotation } from './rotation.js';
 import type { Topology } from './topology.js';
 
-// The value of a constant of this file. The constants are fixed, so a failed
+// The defect of a constant of this file. The constants are fixed, so a failed
 // Result is a defect of the code.
-function fixed<T>(result: Result<T, LevelProblem>): T {
-  if (!result.ok) {
-    throw new RangeError(`A constant of the square topology breaks the rule ${result.error}.`);
-  }
-  return result.value;
-}
+const defectOf = (problem: LevelProblem): RangeError =>
+  new RangeError(`A constant of the square topology breaks the rule ${problem}.`);
 
 // A square cell has two values, as the origin does.
-const ORIGIN = fixed(Coordinate.of([0, 0]));
+const ORIGIN = valueOrThrow(Coordinate.of([0, 0]), defectOf);
 
 // One step is a quarter turn around the origin. It takes the unit cell
 // [1, 0] to [0, 1] and the unit cell [0, 1] to [-1, 0].
-const ONE_STEP = [fixed(Coordinate.of([0, 1])), fixed(Coordinate.of([-1, 0]))];
+const ONE_STEP = [
+  valueOrThrow(Coordinate.of([0, 1]), defectOf),
+  valueOrThrow(Coordinate.of([-1, 0]), defectOf),
+];
 
 // Four steps make a full turn.
-const FULL_TURN = fixed(Rotation.of(4));
+const FULL_TURN = valueOrThrow(Rotation.of(4), defectOf);
 
 // The square topology of docs/level-format.md, with the rules of
 // SquareTopology in the app. A cell is [col, row]. One rotation step turns
