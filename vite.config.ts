@@ -86,12 +86,10 @@ export default defineConfig({
       {
         files: CLEAN_TEST_FILES,
         rules: {
-          'no-restricted-properties': [
+          'no-restricted-globals': ['error', { name: 'vi', message: NO_TEST_DOUBLE }],
+          'no-restricted-imports': [
             'error',
-            { object: 'vi', property: 'fn', message: NO_TEST_DOUBLE },
-            { object: 'vi', property: 'spyOn', message: NO_TEST_DOUBLE },
-            { object: 'vi', property: 'mock', message: NO_TEST_DOUBLE },
-            { object: 'vi', property: 'each', message: NO_TEST_DOUBLE },
+            { paths: [{ name: 'vitest', importNames: ['vi'], message: NO_TEST_DOUBLE }] },
           ],
         },
       },
