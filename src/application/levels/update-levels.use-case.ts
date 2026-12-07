@@ -14,7 +14,7 @@ import type { NotALevelEditor } from './not-a-level-editor.js';
 
 // One level of an update. The mapper of the border builds the values of
 // the common part (decision 12). The section stays as it arrives, because
-// only the strategy of the gameId knows its section type (#77).
+// only the LevelValidator of the gameId knows its section type (#77).
 export interface IncomingLevel {
   readonly gameId: GameId;
   readonly levelId: LevelId;
@@ -101,8 +101,8 @@ export class UpdateLevelsUseCase implements UpdateLevels {
     return problems.length === 0 ? ok(undefined) : err(invalidLevels(problems));
   }
 
-  // Builds each level through the strategy of its gameId, and finds the
-  // keys that the batch holds twice. No level exists before its strategy
+  // Builds each level through the LevelValidator of its gameId, and finds the
+  // keys that the batch holds twice. No level exists before its LevelValidator
   // builds the section (#77). Two entries of one key are two copies of one
   // level: the first one stands for the batch, and every entry after it
   // gets repeated-level, because each save would compare its copy against

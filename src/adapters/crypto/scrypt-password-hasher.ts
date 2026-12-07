@@ -5,9 +5,9 @@ import type { Password } from '../../domain/user/password.js';
 import type { PasswordAttempt } from '../../domain/user/password-attempt.js';
 import { PasswordHash } from '../../domain/user/password-hash.js';
 
-// The scrypt cost of node:crypto's default. The hash keeps its parameters,
-// so a later change of cost still verifies the old hashes.
-const COST = { N: 16384, r: 8, p: 1 } as const;
+// The OWASP cost (p=5 at N=16384, r=8): 16 MiB per hash, so no maxmem. The
+// hash keeps its parameters, so an old hash with p=1 still verifies.
+const COST = { N: 16384, r: 8, p: 5 } as const;
 const SALT_BYTES = 16;
 const KEY_BYTES = 64;
 const SCHEME = 'scrypt';

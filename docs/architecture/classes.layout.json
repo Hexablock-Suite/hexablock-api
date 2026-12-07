@@ -48,7 +48,11 @@
             "RankedBoard",
             "BoardEntry",
             "RankedBoardReceiver",
-            "Rank"
+            "Rank",
+            "PlayedLevel",
+            "RankProblem",
+            "BoardEntryReceiver",
+            "Rankable"
           ]
         },
         {
@@ -81,12 +85,39 @@
             "LevelProblem",
             "StoredLevel",
             "LevelValidator",
-            "StoredLevelProblem"
+            "StoredLevelProblem",
+            "BrokenStoredLevel",
+            "AbsentStoredLevel",
+            "ValidStoredLevel",
+            "ClientLevelProblemCodes",
+            "TopologyIdCharacters"
           ]
         },
         {
           "group": "domain|src/domain/shared",
-          "types": ["Range", "BoundsReceiver", "Result", "ValueReceiver", "Ordered"]
+          "types": [
+            "Range",
+            "BoundsReceiver",
+            "Result",
+            "ValueReceiver",
+            "Ordered",
+            "UserId",
+            "StarsProblem",
+            "ElapsedTimeProblem",
+            "UsernameProblem",
+            "MovesProblem",
+            "GameId",
+            "LevelId",
+            "ElapsedTime",
+            "LevelIdProblem",
+            "UserIdProblem",
+            "GameIdCharacters",
+            "UsernameCharacters",
+            "GameIdProblem",
+            "CharacterCountProblem",
+            "CharacterCount",
+            "Moves"
+          ]
         },
         {
           "group": "domain|src/domain/level/fit",
@@ -135,7 +166,10 @@
             "ProtectedUpdateLevels",
             "SyncProgressInput",
             "GetProgressInput",
-            "UpdateLevelsInput"
+            "UpdateLevelsInput",
+            "ExtraLogEntries",
+            "ExtraLogEntry",
+            "AuthorizedRequest"
           ]
         },
         {
@@ -168,7 +202,8 @@
             "UpdateLevels",
             "NotALevelEditor",
             "ListedLevels",
-            "UnavailableLevel"
+            "UnavailableLevel",
+            "UpdateLevelsError"
           ]
         },
         {
@@ -188,7 +223,12 @@
             "Logger",
             "UserRepository",
             "LevelRepository",
-            "LevelChange"
+            "LevelChange",
+            "LevelLister",
+            "LevelFinder",
+            "LevelHolder",
+            "LevelUpdater",
+            "PlayerResultsEntry"
           ]
         },
         {
@@ -200,7 +240,8 @@
             "SyncProgress",
             "GetProgress",
             "GetProgressRequest",
-            "ProgressProblem"
+            "ProgressProblem",
+            "ProgressView"
           ]
         }
       ],
@@ -351,7 +392,12 @@
             "Topology",
             "StoredLevel",
             "LevelValidator",
-            "StoredLevelProblem"
+            "StoredLevelProblem",
+            "BrokenStoredLevel",
+            "AbsentStoredLevel",
+            "ValidStoredLevel",
+            "ClientLevelProblemCodes",
+            "TopologyIdCharacters"
           ]
         },
         {
@@ -370,12 +416,38 @@
             "RankedBoard",
             "BoardEntry",
             "RankedBoardReceiver",
-            "Standing"
+            "Standing",
+            "PlayedLevel",
+            "RankProblem",
+            "BoardEntryReceiver",
+            "Rankable"
           ]
         },
         {
           "group": "domain|src/domain/shared",
-          "types": ["Range", "Result", "BoundsReceiver", "Ordered", "ValueReceiver"]
+          "types": [
+            "Range",
+            "Result",
+            "BoundsReceiver",
+            "Ordered",
+            "ValueReceiver",
+            "UserId",
+            "StarsProblem",
+            "ElapsedTimeProblem",
+            "UsernameProblem",
+            "LevelIdProblem",
+            "LevelId",
+            "GameId",
+            "ElapsedTime",
+            "GameIdProblem",
+            "MovesProblem",
+            "UserIdProblem",
+            "GameIdCharacters",
+            "UsernameCharacters",
+            "CharacterCountProblem",
+            "CharacterCount",
+            "Moves"
+          ]
         },
         {
           "group": "domain|src/domain/level/fit",
@@ -446,7 +518,20 @@
             "UpdateLevels",
             "LevelLeaderboard",
             "UnavailableLevel",
-            "SessionAspect"
+            "SessionAspect",
+            "ProgressView",
+            "PlayerResultsEntry",
+            "ProtectedGetGlobalLeaderboard",
+            "UpdateLevelsRequest",
+            "SessionRequest",
+            "NotALevelEditor",
+            "SessionUseCase",
+            "LevelFinder",
+            "UseCaseLogEntry",
+            "RequestBuilder",
+            "LevelUpdater",
+            "AuthorizedRequest",
+            "LevelHolder"
           ]
         }
       ],
@@ -511,7 +596,8 @@
             "StoredLevel",
             "StoredLevelProblem",
             "RankedBoard",
-            "BoardEntry"
+            "BoardEntry",
+            "LevelSection"
           ]
         }
       ],
@@ -567,7 +653,12 @@
             "TokenIssuer",
             "PasswordHasher",
             "UserIdGenerator",
-            "ProgressChange"
+            "ProgressChange",
+            "LevelLister",
+            "LevelHolder",
+            "LevelUpdater",
+            "PlayerResultsEntry",
+            "LevelFinder"
           ]
         },
         {
@@ -590,7 +681,10 @@
             "ProtectedUpdateLevels",
             "SyncProgressInput",
             "GetProgressInput",
-            "UpdateLevelsInput"
+            "UpdateLevelsInput",
+            "ExtraLogEntry",
+            "ExtraLogEntries",
+            "AuthorizedRequest"
           ]
         },
         {
@@ -606,7 +700,8 @@
             "IncomingLevel",
             "UpdateLevels",
             "ListedLevels",
-            "UnavailableLevel"
+            "UnavailableLevel",
+            "UpdateLevelsError"
           ]
         },
         {
@@ -618,7 +713,8 @@
             "GetProgressUseCase",
             "SyncProgressRequest",
             "GetProgressRequest",
-            "GetProgress"
+            "GetProgress",
+            "ProgressView"
           ]
         }
       ],
@@ -664,7 +760,6 @@
             "LevelVersion",
             "SyncInstant",
             "Standing",
-            "LevelsCompleted",
             "Username",
             "LevelDefinition",
             "LevelValidators",
@@ -678,15 +773,22 @@
             "LevelId",
             "LevelIdProblem",
             "PlayerProgressReceiver",
-            "ElapsedTime",
-            "Stars",
-            "Moves",
             "MovesProblem",
             "ElapsedTimeProblem",
             "StarsProblem",
             "ProgressKeyReceiver",
             "StoredLevel",
-            "StoredLevelProblem"
+            "StoredLevelProblem",
+            "StandingReceiver",
+            "LevelResultReceiver",
+            "LevelOrder",
+            "TopologyId",
+            "LevelSection",
+            "BoardEntryReceiver",
+            "RankedBoardReceiver",
+            "RankedBoard",
+            "UserReceiver",
+            "BoardEntry"
           ]
         }
       ],
@@ -695,13 +797,11 @@
           "group": "ref|usecases",
           "types": [
             "LeaderboardEntry",
-            "GetProgressRequest",
             "GetLevels",
             "Login",
             "ListedLevels",
             "UnavailableLevel",
             "ProgressProblem",
-            "GetProgress",
             "SessionToken",
             "LoginProblem",
             "LevelRepository",
@@ -716,11 +816,8 @@
             "RegisterUserRequest",
             "ProgressChange",
             "LoginRequest",
-            "UpdateLevelsRequest",
             "IncomingLevel",
             "RegisterProblem",
-            "GetGlobalLeaderboard",
-            "GetLevelLeaderboard",
             "UnknownLevel",
             "LevelProblemReport",
             "InvalidLevels",
@@ -738,7 +835,18 @@
             "GetProgressInput",
             "UpdateLevelsInput",
             "InvalidInput",
-            "SessionFailure"
+            "SessionFailure",
+            "MissingToken",
+            "Stopwatch",
+            "UpdateLevelsError",
+            "ProgressView",
+            "Logger",
+            "UserIdGenerator",
+            "PlayerResultsEntry",
+            "TokenIssuer",
+            "UseCaseLogEntry",
+            "Clock",
+            "PasswordHasher"
           ]
         }
       ],

@@ -176,6 +176,18 @@ describe('LevelDefinition', () => {
       },
     );
 
+    // S3-10, DS-11: a higher version passes whatever its content, so an
+    // update that raises the version and changes the level reaches the
+    // players.
+    it('should_give_the_incoming_copy_when_the_valid_stored_level_has_a_lower_version_and_other_content', () => {
+      const incoming = copy(3, 'other section');
+
+      expect(incoming.decideReplace(StoredLevel.valid(copy(2)))).toEqual({
+        ok: true,
+        value: incoming,
+      });
+    });
+
     it('should_reject_the_incoming_copy_with_older_version_when_the_valid_stored_level_has_a_higher_version', () => {
       expect(copy(2).decideReplace(StoredLevel.valid(copy(3)))).toEqual({
         ok: false,
