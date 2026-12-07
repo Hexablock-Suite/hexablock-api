@@ -91,9 +91,9 @@
           private, that FitSection and SortSection are value objects, that LeaderboardEntry is a
           response type of layer 2 and that Standing is a value object of layer 1, that a new
           variant with level files adds a section DTO and leaves the use cases, the aggregate and
-          the ports unchanged, that a section rule of its own adds a LevelProblem code, and it names
-          the DTO mappers and the four roles of LevelRepository with their operations, which other
-          views draw.
+          the ports unchanged, that a section rule of its own adds a code to CLIENT_CODES in
+          level-problem.ts, and it names the DTO mappers and the four roles of LevelRepository with
+          their operations, which other views draw.
         </desc>
         <defs>
           <marker
@@ -1818,7 +1818,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           one levelValidators() entry and one section DTO in level.dto.ts. The use cases, the
-          aggregate and the ports do not change; a section rule of its own adds a LevelProblem code.
+          aggregate and the ports do not change; a section rule of its own adds a code to
         </text>
         <text
           x="24"
@@ -1827,8 +1827,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Grey dashed box: the declared Fill validator (§3.1). The scenario images add the declared
-          MongoDB adapters and a second transport.
+          CLIENT_CODES in level-problem.ts. Grey dashed box: the declared Fill validator (§3.1). The
+          scenario images add the declared MongoDB adapters and a second transport.
         </text>
         <text
           x="24"

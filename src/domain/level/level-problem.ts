@@ -6,7 +6,7 @@ import type { ValueReceiver } from '../shared/value-receiver.js';
 // A client sees 18 codes through PUT /v1/levels (#223). CLIENT_CODES holds
 // them in the order of the 400 answer, and docs/level-format.md lists them.
 // - invalid-order, invalid-version, invalid-topology: a value of the common part.
-// - game-without-levels: no strategy serves the gameId, as for Lines and Merge.
+// - game-without-levels: no LevelValidator serves the gameId, as for Lines and Merge.
 // - unknown-topology: the code knows no Topology for the topology of a Fit level (decision 6).
 // - invalid-section: the section is not an object with exactly its fields.
 // - invalid-figure, invalid-pieces, invalid-witness, invalid-stars: a field of the Fit section.

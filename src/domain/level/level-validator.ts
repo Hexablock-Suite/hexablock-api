@@ -3,10 +3,10 @@ import type { LevelProblem } from './level-problem.js';
 import type { LevelSection } from './level-section.js';
 import type { TopologyId } from './topology-id.js';
 
-// The strategy of one variant with level files (§3.3, DS-6, decision 5). It
+// The factory of one variant with level files (§3.3, DS-6, decision 5). It
 // only picks the section type of its game and asks it to read the raw
 // section. The section checks its own shape and holds its own rules, so the
-// strategy holds no rule. SortLevelValidator (#78) and FitLevelValidator
+// factory holds no rule. SortLevelValidator (#78) and FitLevelValidator
 // (#79) implement it.
 export interface LevelValidator<TSection extends LevelSection> {
   // Builds the section of a level of its game from the section as it

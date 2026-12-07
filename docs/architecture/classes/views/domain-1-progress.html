@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 1 of 5</p>
       <h1>Progress: one aggregate per user and gameId, and the values that rank a leaderboard</h1>
       <svg
-        viewBox="0 0 1040 1378"
+        viewBox="0 0 1040 2098"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain1progress-title domain1progress-desc"
@@ -79,20 +79,27 @@
           restore() from those parts and keeps its LevelResult values, each one with the
           isBetterThan order of DS-4. The Standing value object holds the totals of a player in one
           game, a Stars, a LevelsCompleted, a Moves and an ElapsedTime, and the isBetterThan order
-          of S3-03. In layer 2, the LeaderboardEntry response type is an alias of BoardEntry of the
-          domain with its TResult (#213). BoardEntry names the player by UserId, names the account
-          by Username (#230), and holds the value that ranks the player: a LevelResult, a Score or a
-          Standing. The view draws no line from the alias, because the alias holds no field of its
-          own (#224). ProgressKey takes the UserId and the GameId built in of(), which returns the
-          key itself, compares them in equals() and delivers both to a ProgressKeyReceiver with
-          deliverTo(). GameId, Score, SyncInstant and UserId keep their value private and deliver it
-          to a receiver with deliverTo(). Each of their factories returns a Result with the code of
-          a broken rule. LevelResult keeps its four value objects private, takes them built in of(),
-          and delivers all four to a LevelResultReceiver with deliverTo(). A dashed frame labelled
-          Aggregate encloses PlayerProgress and the value objects that it holds: ProgressKey,
-          UserId, GameId, LevelResult, Score and SyncInstant. A footnote gives the port signatures
-          find(key: ProgressKey) and update(key: ProgressKey, change: ProgressChange) of
-          ProgressRepository.
+          of S3-03. LevelResult builds the Standing of its one level with standing(), through
+          Standing.ofLevel(), so no part leaves the result. Standing.plus() adds two standings, and
+          Standing.of() takes CompletedLevel values, an interface with the one operation standing(),
+          and folds them with plus(). Standing holds a LevelsCompleted, which counts one level with
+          one() and adds two counts with plus() (#396). In layer 2, the LeaderboardEntry response
+          type is an alias of BoardEntry of the domain with its TResult (#213). BoardEntry names the
+          player by UserId, names the account by Username (#230), and holds the value that ranks the
+          player: a LevelResult, a Score or a Standing. The view draws no line from the alias,
+          because the alias holds no field of its own (#224). ProgressKey takes the UserId and the
+          GameId built in of(), which returns the key itself, compares them in equals() and delivers
+          both to a ProgressKeyReceiver with deliverTo(). GameId, Score, SyncInstant and UserId keep
+          their value private and deliver it to a receiver with deliverTo(). Each of their factories
+          returns a Result with the code of a broken rule. LevelResult keeps its four value objects
+          private, takes them built in of(), and delivers all four to a LevelResultReceiver with
+          deliverTo(). A dashed frame labelled Aggregate encloses PlayerProgress and the value
+          objects that it holds: ProgressKey, UserId, GameId, LevelResult, Score and SyncInstant. A
+          footnote gives the port signatures find(key: ProgressKey) and update(key: ProgressKey,
+          change: ProgressChange) of ProgressRepository. A band under the Aggregate frame draws
+          BoardEntry, a value object of the domain with private fields, of(), isBetterThan(),
+          comesBeforeByUser() and deliverTo(), which gives its values to the BoardEntryReceiver
+          interface; BoardEntry holds a UserId and a Username (#293).
         </desc>
         <defs>
           <marker
@@ -134,7 +141,7 @@
           x="24"
           y="200"
           width="992"
-          height="840"
+          height="1480"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -142,7 +149,7 @@
         />
         <!-- Pattern and group frames: the Aggregate frame of PlayerProgress encloses the root and the value objects that it holds. Standing and LeaderboardEntry stay outside. -->
         <path
-          d="M56 236 L700 236 Q708 236 708 244 L708 556 Q708 564 716 564 L996 564 Q1004 564 1004 572 L1004 1008 Q1004 1016 996 1016 L56 1016 Q48 1016 48 1008 L48 244 Q48 236 56 236 Z"
+          d="M56 512 L700 512 Q708 512 708 520 L708 852 Q708 860 716 860 L996 860 Q1004 860 1004 868 L1004 1284 Q1004 1292 996 1292 L56 1292 Q48 1292 48 1284 L48 520 Q48 512 56 512 Z"
           fill="none"
           stroke="rgba(23,33,42,0.65)"
           stroke-width="1.25"
@@ -150,7 +157,7 @@
         />
         <text
           x="188"
-          y="252"
+          y="528"
           fill="#17212a"
           font-size="8"
           font-weight="600"
@@ -163,9 +170,9 @@
         <!-- PlayerProgress holds levelResults: LevelResult[]: use with role and multiplicity, no diamond, because LevelResult is a value object (decision 13) -->
         <line
           x1="540"
-          y1="576"
+          y1="852"
           x2="540"
-          y2="540"
+          y2="816"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain1progress-open)"
@@ -173,9 +180,9 @@
         <!-- PlayerProgress holds key: ProgressKey: use with role and multiplicity (#107) -->
         <line
           x1="400"
-          y1="616"
+          y1="892"
           x2="288"
-          y2="616"
+          y2="892"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain1progress-open)"
@@ -183,9 +190,9 @@
         <!-- ProgressKey holds userId: UserId: use with role and multiplicity (#107) -->
         <line
           x1="176"
-          y1="478"
+          y1="754"
           x2="176"
-          y2="448"
+          y2="724"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain1progress-open)"
@@ -193,16 +200,16 @@
         <!-- ProgressKey holds gameId: GameId: use with role and multiplicity (#107) -->
         <line
           x1="176"
-          y1="686"
+          y1="962"
           x2="176"
-          y2="716"
+          y2="992"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain1progress-open)"
         />
         <!-- PlayerProgress holds best: Score | null: use with role and multiplicity -->
         <path
-          d="M680 740 L744 740"
+          d="M680 1016 L744 1016"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
@@ -210,17 +217,70 @@
         />
         <!-- PlayerProgress holds lastSync: SyncInstant: use with role and multiplicity (#97) -->
         <path
-          d="M680 916 L744 916"
+          d="M680 1192 L744 1192"
           fill="none"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain1progress-open)"
         />
+        <!-- BoardEntry holds userId: UserId: use with role and multiplicity, routed along the left margin (#293) -->
+        <path
+          d="M112 1420 L44 1420 Q36 1420 36 1412 L36 644 Q36 636 44 636 L64 636"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain1progress-open)"
+        />
+        <!-- BoardEntry delivers its values to a BoardEntryReceiver with deliverTo(): use with a verb (#293) -->
+        <path
+          d="M432 1406 L520 1406"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain1progress-open)"
+        />
+        <!-- BoardEntry holds username: Username: use with role and multiplicity (#230) -->
+        <path
+          d="M208 1552 L208 1608"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain1progress-open)"
+        />
+
+        <!-- Standing holds levelsCompleted: LevelsCompleted: use with role and multiplicity (#396) -->
+        <line
+          x1="868"
+          y1="548"
+          x2="868"
+          y2="500"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain1progress-open)"
+        />
+        <!-- Standing.of() takes CompletedLevel values as a parameter: use (#396) -->
+        <path
+          d="M744 568 L726 568 L726 460 L680 460"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain1progress-open)"
+        />
+        <!-- LevelResult.standing() returns a Standing, which Standing.ofLevel() builds: use (#396) -->
+        <line
+          x1="680"
+          y1="640"
+          x2="744"
+          y2="640"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain1progress-open)"
+        />
         <!-- Arrow labels and multiplicities -->
-        <rect x="546" y="552" width="72" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="546" y="828" width="72" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="582"
-          y="561"
+          y="837"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -229,10 +289,10 @@
         >
           levelResults
         </text>
-        <rect x="502" y="552" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="502" y="828" width="32" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="518"
-          y="561"
+          y="837"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -241,10 +301,10 @@
         >
           0..*
         </text>
-        <rect x="182" y="695" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="182" y="971" width="56" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="210"
-          y="704"
+          y="980"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -253,10 +313,10 @@
         >
           gameId 1
         </text>
-        <rect x="182" y="457" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="182" y="733" width="56" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="210"
-          y="466"
+          y="742"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -265,10 +325,10 @@
         >
           userId 1
         </text>
-        <rect x="316" y="598" width="40" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="316" y="874" width="40" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="336"
-          y="607"
+          y="883"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -277,10 +337,10 @@
         >
           key 1
         </text>
-        <rect x="694" y="722" width="36" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="694" y="998" width="36" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="712"
-          y="731"
+          y="1007"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -289,10 +349,10 @@
         >
           best
         </text>
-        <rect x="696" y="746" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="696" y="1022" width="32" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="712"
-          y="755"
+          y="1031"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -301,10 +361,10 @@
         >
           0..1
         </text>
-        <rect x="686" y="898" width="52" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="686" y="1174" width="52" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="712"
-          y="907"
+          y="1183"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -313,10 +373,10 @@
         >
           lastSync
         </text>
-        <rect x="704" y="922" width="16" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="704" y="1198" width="16" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="712"
-          y="931"
+          y="1207"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -324,6 +384,79 @@
           letter-spacing="0.06em"
         >
           1
+        </text>
+        <rect x="44" y="1376" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="72"
+          y="1385"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          userId 1
+        </text>
+        <rect x="446" y="1390" width="60" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="476"
+          y="1399"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          deliverTo()
+        </text>
+        <rect x="216" y="1564" width="72" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="252"
+          y="1573"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          username 1
+        </text>
+
+        <rect x="874" y="518" width="96" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="922"
+          y="527"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          levelsCompleted 1
+        </text>
+        <rect x="686" y="442" width="37" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="704.5"
+          y="451"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          takes
+        </text>
+        <rect x="684" y="622" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="712"
+          y="631"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          standing()
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
         <rect x="36" y="35" width="296" height="12" rx="2" fill="#efe7f8" />
@@ -390,7 +523,7 @@
         <!-- Class: UserId («value object») -->
         <rect
           x="64"
-          y="272"
+          y="548"
           width="224"
           height="176"
           rx="6"
@@ -400,7 +533,7 @@
         />
         <text
           x="176"
-          y="290"
+          y="566"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -411,7 +544,7 @@
         </text>
         <text
           x="176"
-          y="308"
+          y="584"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -420,14 +553,14 @@
         >
           UserId
         </text>
-        <line x1="64" y1="320" x2="288" y2="320" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="336" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="596" x2="288" y2="596" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="612" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: string
         </text>
-        <line x1="64" y1="344" x2="288" y2="344" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="620" x2="288" y2="620" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="80"
-          y="360"
+          y="636"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -437,7 +570,7 @@
         </text>
         <text
           x="102"
-          y="376"
+          y="652"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -445,32 +578,32 @@
         >
           Result&lt;UserId, UserIdProblem&gt;
         </text>
-        <text x="80" y="392" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="668" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: UserId): boolean
         </text>
         <text
           textLength="200"
           lengthAdjust="spacingAndGlyphs"
           x="80"
-          y="408"
+          y="684"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + comesBefore(other: UserId): boolean
         </text>
-        <text x="80" y="424" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="102" y="440" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ValueReceiver&lt;string&gt;): void
         </text>
         <!-- Class: LevelResult («value object») -->
         <rect
           x="400"
-          y="288"
+          y="548"
           width="280"
-          height="252"
+          height="268"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -478,7 +611,7 @@
         />
         <text
           x="540"
-          y="306"
+          y="566"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -489,7 +622,7 @@
         </text>
         <text
           x="540"
-          y="324"
+          y="584"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -500,7 +633,7 @@
         </text>
         <text
           x="540"
-          y="338"
+          y="598"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -509,23 +642,23 @@
         >
           API-FR-03 · DS-5 · order: DS-4
         </text>
-        <line x1="400" y1="348" x2="680" y2="348" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="416" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="608" x2="680" y2="608" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="416" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levelId: LevelId
         </text>
-        <text x="416" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - stars: Stars
         </text>
-        <text x="416" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - moves: Moves
         </text>
-        <text x="416" y="412" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - elapsedTime: ElapsedTime
         </text>
-        <line x1="400" y1="420" x2="680" y2="420" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="400" y1="680" x2="680" y2="680" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="416"
-          y="436"
+          y="696"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -535,7 +668,7 @@
         </text>
         <text
           x="438"
-          y="452"
+          y="712"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -545,7 +678,7 @@
         </text>
         <text
           x="438"
-          y="468"
+          y="728"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -557,36 +690,39 @@
           textLength="258"
           lengthAdjust="spacingAndGlyphs"
           x="416"
-          y="484"
+          y="744"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + deliverTo(receiver: LevelResultReceiver): void
         </text>
-        <text x="416" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + standing(): Standing
+        </text>
+        <text x="416" y="776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: LevelResult): boolean
         </text>
         <text
           textLength="258"
           lengthAdjust="spacingAndGlyphs"
           x="416"
-          y="516"
+          y="792"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + isForSameLevelAs(other: LevelResult): boolean
         </text>
-        <text x="416" y="532" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="808" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + isBetterThan(other: LevelResult): boolean
         </text>
         <!-- Class: Standing («value object») -->
         <rect
           x="744"
-          y="272"
+          y="548"
           width="248"
-          height="236"
+          height="284"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -594,7 +730,7 @@
         />
         <text
           x="868"
-          y="290"
+          y="566"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -605,7 +741,7 @@
         </text>
         <text
           x="868"
-          y="308"
+          y="584"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -616,7 +752,7 @@
         </text>
         <text
           x="868"
-          y="322"
+          y="598"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -625,33 +761,35 @@
         >
           API-FR-03 · order: S3-03
         </text>
-        <line x1="744" y1="332" x2="992" y2="332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="760" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="744" y1="608" x2="992" y2="608" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="760" y="624" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - stars: Stars
         </text>
-        <text x="760" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="640" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levelsCompleted: LevelsCompleted
         </text>
-        <text x="760" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="656" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - moves: Moves
         </text>
-        <text x="760" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="672" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - elapsedTime: ElapsedTime
         </text>
-        <line x1="744" y1="404" x2="992" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="744" y1="680" x2="992" y2="680" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
+          textLength="216"
+          lengthAdjust="spacingAndGlyphs"
           x="760"
-          y="420"
+          y="696"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
           text-decoration="underline"
         >
-          + of(results: readonly LevelResult[]):
+          + of(results: readonly CompletedLevel[]):
         </text>
         <text
           x="782"
-          y="436"
+          y="712"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -659,30 +797,210 @@
         >
           Result&lt;Standing, StandingProblem&gt;
         </text>
-        <text x="760" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="760"
+          y="728"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + ofLevel(stars: Stars, moves: Moves,
+        </text>
+        <text
+          textLength="196"
+          lengthAdjust="spacingAndGlyphs"
+          x="782"
+          y="744"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          elapsedTime: ElapsedTime): Standing
+        </text>
+        <text x="760" y="760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + plus(other: Standing): Standing
+        </text>
+        <text x="760" y="776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: Standing): boolean
         </text>
         <text
           textLength="216"
           lengthAdjust="spacingAndGlyphs"
           x="760"
-          y="468"
+          y="792"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + isBetterThan(other: Standing): boolean
         </text>
-        <text x="760" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="808" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="782" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="782" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           StandingReceiver): void
+        </text>
+        <!-- Class: LevelsCompleted («value object», #396) -->
+        <rect
+          x="744"
+          y="232"
+          width="248"
+          height="268"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="868"
+          y="250"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="868"
+          y="268"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LevelsCompleted
+        </text>
+        <text
+          x="868"
+          y="282"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          API-FR-03 · S3-03
+        </text>
+        <line x1="744" y1="292" x2="992" y2="292" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="760" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - value: number
+        </text>
+        <line x1="744" y1="316" x2="992" y2="316" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="760"
+          y="332"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + of(value: number):
+        </text>
+        <text
+          x="782"
+          y="348"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          Result&lt;LevelsCompleted,
+        </text>
+        <text
+          x="782"
+          y="364"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          LevelsCompletedProblem&gt;
+        </text>
+        <text
+          x="760"
+          y="380"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + one(): LevelsCompleted
+        </text>
+        <text x="760" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + plus(other: LevelsCompleted):
+        </text>
+        <text x="782" y="412" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          LevelsCompleted
+        </text>
+        <text
+          textLength="216"
+          lengthAdjust="spacingAndGlyphs"
+          x="760"
+          y="428"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + equals(other: LevelsCompleted): boolean
+        </text>
+        <text x="760" y="444" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isMoreThan(other:
+        </text>
+        <text x="782" y="460" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          LevelsCompleted): boolean
+        </text>
+        <text x="760" y="476" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + deliverTo(receiver:
+        </text>
+        <text x="782" y="492" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ValueReceiver&lt;number&gt;): void
+        </text>
+        <!-- Class: CompletedLevel («interface», #396) -->
+        <rect
+          x="400"
+          y="424"
+          width="280"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="540"
+          y="442"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="540"
+          y="460"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          CompletedLevel
+        </text>
+        <line x1="400" y1="472" x2="680" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="416" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + standing(): Standing
         </text>
         <!-- Class: PlayerProgress (focal, «entity» «aggregate root») -->
         <rect
           x="400"
-          y="576"
+          y="852"
           width="280"
           height="372"
           rx="6"
@@ -690,11 +1008,11 @@
           stroke="#0f6f74"
           stroke-width="1"
         />
-        <rect x="400" y="576" width="280" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="400" y="628" width="280" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="400" y="852" width="280" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
+        <rect x="400" y="904" width="280" height="8" fill="rgba(15,111,116,0.10)" />
         <text
           x="540"
-          y="594"
+          y="870"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -705,7 +1023,7 @@
         </text>
         <text
           x="540"
-          y="612"
+          y="888"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -716,7 +1034,7 @@
         </text>
         <text
           x="540"
-          y="626"
+          y="902"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -725,24 +1043,24 @@
         >
           API-FR-02 · DS-5
         </text>
-        <line x1="400" y1="636" x2="680" y2="636" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="416" y="652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="912" x2="680" y2="912" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="416" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - key: ProgressKey
         </text>
-        <line x1="400" y1="660" x2="680" y2="660" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="416" y="676" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="936" x2="680" y2="936" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <text x="416" y="952" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - best: Score | null
         </text>
-        <text x="416" y="692" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="968" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - lastSync: SyncInstant
         </text>
-        <text x="416" y="708" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="984" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levelResults: LevelResult[]
         </text>
-        <line x1="400" y1="716" x2="680" y2="716" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
+        <line x1="400" y1="992" x2="680" y2="992" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
         <text
           x="416"
-          y="732"
+          y="1008"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -752,7 +1070,7 @@
         </text>
         <text
           x="438"
-          y="748"
+          y="1024"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -762,7 +1080,7 @@
         </text>
         <text
           x="416"
-          y="764"
+          y="1040"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -772,7 +1090,7 @@
         </text>
         <text
           x="438"
-          y="780"
+          y="1056"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -782,7 +1100,7 @@
         </text>
         <text
           x="438"
-          y="796"
+          y="1072"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -792,7 +1110,7 @@
         </text>
         <text
           x="438"
-          y="812"
+          y="1088"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -802,7 +1120,7 @@
         </text>
         <text
           x="438"
-          y="828"
+          y="1104"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -810,31 +1128,73 @@
         >
           PlayerProgress
         </text>
-        <text x="416" y="844" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="416"
+          y="1120"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: PlayerProgress): boolean
         </text>
-        <text x="416" y="860" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="416"
+          y="1136"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + deliverTo(receiver:
         </text>
-        <text x="438" y="876" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="438"
+          y="1152"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           PlayerProgressReceiver): void
         </text>
-        <text x="416" y="892" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="416"
+          y="1168"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + recordScore(score: Score,
         </text>
-        <text x="438" y="908" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="438"
+          y="1184"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           at: SyncInstant): void
         </text>
-        <text x="416" y="924" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="416"
+          y="1200"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + recordLevel(result: LevelResult,
         </text>
-        <text x="438" y="940" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="438"
+          y="1216"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           at: SyncInstant): void
         </text>
         <!-- Class: Score («value object») -->
         <rect
           x="744"
-          y="620"
+          y="896"
           width="248"
           height="176"
           rx="6"
@@ -844,7 +1204,7 @@
         />
         <text
           x="868"
-          y="638"
+          y="914"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -855,7 +1215,7 @@
         </text>
         <text
           x="868"
-          y="656"
+          y="932"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -864,14 +1224,14 @@
         >
           Score
         </text>
-        <line x1="744" y1="668" x2="992" y2="668" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="760" y="684" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="744" y1="944" x2="992" y2="944" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="760" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: number
         </text>
-        <line x1="744" y1="692" x2="992" y2="692" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="744" y1="968" x2="992" y2="968" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="760"
-          y="708"
+          y="984"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -881,7 +1241,7 @@
         </text>
         <text
           x="782"
-          y="724"
+          y="1000"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -889,30 +1249,48 @@
         >
           Result&lt;Score, ScoreProblem&gt;
         </text>
-        <text x="760" y="740" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="760"
+          y="1016"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: Score): boolean
         </text>
         <text
           textLength="210"
           lengthAdjust="spacingAndGlyphs"
           x="760"
-          y="756"
+          y="1032"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + isHigherThan(other: Score): boolean
         </text>
-        <text x="760" y="772" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="760"
+          y="1048"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + deliverTo(receiver:
         </text>
-        <text x="782" y="788" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="782"
+          y="1064"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           ValueReceiver&lt;number&gt;): void
         </text>
         <!-- Class: SyncInstant («value object», #97) -->
         <rect
           x="744"
-          y="824"
+          y="1100"
           width="248"
           height="176"
           rx="6"
@@ -922,7 +1300,7 @@
         />
         <text
           x="868"
-          y="842"
+          y="1118"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -933,7 +1311,7 @@
         </text>
         <text
           x="868"
-          y="860"
+          y="1136"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -942,14 +1320,20 @@
         >
           SyncInstant
         </text>
-        <line x1="744" y1="872" x2="992" y2="872" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="760" y="888" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - epochMs: number
-        </text>
-        <line x1="744" y1="896" x2="992" y2="896" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="744" y1="1148" x2="992" y2="1148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="760"
-          y="912"
+          y="1164"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - epochMs: number
+        </text>
+        <line x1="744" y1="1172" x2="992" y2="1172" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="760"
+          y="1188"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -961,7 +1345,7 @@
           textLength="202"
           lengthAdjust="spacingAndGlyphs"
           x="782"
-          y="928"
+          y="1204"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -969,30 +1353,48 @@
         >
           Result&lt;SyncInstant, SyncInstantProblem&gt;
         </text>
-        <text x="760" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="760"
+          y="1220"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + equals(other: SyncInstant): boolean
         </text>
         <text
           textLength="222"
           lengthAdjust="spacingAndGlyphs"
           x="760"
-          y="960"
+          y="1236"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + isLaterThan(other: SyncInstant): boolean
         </text>
-        <text x="760" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="760"
+          y="1252"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           + deliverTo(receiver:
         </text>
-        <text x="782" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="782"
+          y="1268"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           ValueReceiver&lt;number&gt;): void
         </text>
         <!-- Class: ProgressKey («value object», #107) -->
         <rect
           x="64"
-          y="478"
+          y="754"
           width="224"
           height="208"
           rx="6"
@@ -1002,7 +1404,7 @@
         />
         <text
           x="176"
-          y="496"
+          y="772"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1013,7 +1415,7 @@
         </text>
         <text
           x="176"
-          y="514"
+          y="790"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1022,17 +1424,17 @@
         >
           ProgressKey
         </text>
-        <line x1="64" y1="526" x2="288" y2="526" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="542" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="802" x2="288" y2="802" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="818" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - userId: UserId
         </text>
-        <text x="80" y="558" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="834" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - gameId: GameId
         </text>
-        <line x1="64" y1="566" x2="288" y2="566" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="842" x2="288" y2="842" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="80"
-          y="582"
+          y="858"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1042,7 +1444,7 @@
         </text>
         <text
           x="102"
-          y="598"
+          y="874"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1052,7 +1454,7 @@
         </text>
         <text
           x="102"
-          y="614"
+          y="890"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1060,22 +1462,22 @@
         >
           ProgressKey
         </text>
-        <text x="80" y="630" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="906" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: ProgressKey):
         </text>
-        <text x="102" y="646" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="922" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           boolean
         </text>
-        <text x="80" y="662" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="938" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="102" y="678" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="954" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ProgressKeyReceiver): void
         </text>
         <!-- Class: GameId («value object») -->
         <rect
           x="64"
-          y="716"
+          y="992"
           width="224"
           height="160"
           rx="6"
@@ -1085,7 +1487,7 @@
         />
         <text
           x="176"
-          y="734"
+          y="1010"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1096,7 +1498,7 @@
         </text>
         <text
           x="176"
-          y="752"
+          y="1028"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -1105,14 +1507,14 @@
         >
           GameId
         </text>
-        <line x1="64" y1="764" x2="288" y2="764" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="780" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="1040" x2="288" y2="1040" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="80" y="1056" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - value: string
         </text>
-        <line x1="64" y1="788" x2="288" y2="788" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="1064" x2="288" y2="1064" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="80"
-          y="804"
+          y="1080"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1122,7 +1524,7 @@
         </text>
         <text
           x="102"
-          y="820"
+          y="1096"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -1130,16 +1532,270 @@
         >
           Result&lt;GameId, GameIdProblem&gt;
         </text>
-        <text x="80" y="836" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1112" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: GameId): boolean
         </text>
-        <text x="80" y="852" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1128" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="102" y="868" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text
+          x="102"
+          y="1144"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
           ValueReceiver&lt;string&gt;): void
         </text>
+        <!-- Class: BoardEntry («value object», #293) -->
+        <rect
+          x="112"
+          y="1348"
+          width="320"
+          height="204"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="272"
+          y="1366"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="272"
+          y="1384"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          BoardEntry
+        </text>
+        <text
+          x="272"
+          y="1398"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          API-FR-03 · #213 · #293
+        </text>
+        <line x1="112" y1="1408" x2="432" y2="1408" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="128"
+          y="1424"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - userId: UserId
+        </text>
+        <text
+          x="128"
+          y="1440"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - username: Username
+        </text>
+        <text
+          x="128"
+          y="1456"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - result: T
+        </text>
+        <line x1="112" y1="1464" x2="432" y2="1464" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="128"
+          y="1480"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + of(userId: UserId, username: Username,
+        </text>
+        <text
+          x="150"
+          y="1496"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          result: T): BoardEntry&lt;T&gt;
+        </text>
+        <text
+          x="128"
+          y="1512"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + isBetterThan(other: BoardEntry&lt;T&gt;): boolean
+        </text>
+        <text
+          x="128"
+          y="1528"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + comesBeforeByUser(other: BoardEntry&lt;T&gt;): boolean
+        </text>
+        <text
+          x="128"
+          y="1544"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + deliverTo(receiver: BoardEntryReceiver&lt;T&gt;): void
+        </text>
+        <!-- Class: BoardEntryReceiver («interface», #293) -->
+        <rect
+          x="520"
+          y="1348"
+          width="320"
+          height="88"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="680"
+          y="1366"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="680"
+          y="1384"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          BoardEntryReceiver
+        </text>
+        <line x1="520" y1="1396" x2="840" y2="1396" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="536"
+          y="1412"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + receive(userId: UserId, username: Username,
+        </text>
+        <text
+          x="558"
+          y="1428"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          result: T): void
+        </text>
+        <!-- Class: Username (PART 1 · VIEW 3) -->
+        <rect
+          x="112"
+          y="1608"
+          width="192"
+          height="48"
+          rx="6"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="208"
+          y="1626"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 1 · VIEW 3
+        </text>
+        <text
+          x="208"
+          y="1644"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Username
+        </text>
         <!-- UML template box: the type parameter on the top-right corner -->
+        <rect
+          x="192"
+          y="1335"
+          width="240"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="312"
+          y="1347"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          T extends { isBetterThan(other: T): boolean }
+        </text>
+        <rect
+          x="600"
+          y="1335"
+          width="240"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="720"
+          y="1347"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          T extends { isBetterThan(other: T): boolean }
+        </text>
         <rect
           x="616"
           y="55"
@@ -1161,284 +1817,359 @@
         >
           TResult
         </text>
-        <!-- Footnote -->
-        <text
-          x="24"
-          y="1064"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          PlayerProgress is the aggregate root, one per ProgressKey: a userId and a gameId. It keeps
-          the level results of its game, and recordLevel() is the only way to add one.
-        </text>
-        <text
-          x="24"
-          y="1080"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ProgressRepository saves the whole aggregate; its adapter splits it into the progress and
-          level_results tables (DS-5). recordLevel() keeps the best result of a level (DS-4).
-        </text>
-        <text
-          x="24"
-          y="1096"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          recordScore() keeps the highest Score, as Score.isHigherThan() tells. GameId is an open
-          value: hexa-lines, hexa-fit, hexa-sort and hexa-merge.
-        </text>
-        <text
-          x="24"
-          y="1112"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          updatedAt is the SyncInstant of the last sync: the use case passes it from the Clock port,
-          each record takes it, and isLaterThan() keeps updatedAt from moving back (decision 3).
-        </text>
-        <text
-          x="24"
-          y="1128"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          PlayerProgress refers to User by id: its ProgressKey holds a UserId, not a User. View 3
-          draws User and its values, and view 4 draws the values of LevelResult.
-        </text>
-        <text
-          x="24"
-          y="1144"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          PlayerProgress has no getter: deliverTo() gives its parts to a PlayerProgressReceiver of
-          the border, and restore() builds it again from those parts. Part 3, view 1, draws the
-          receiver.
-        </text>
-        <text
-          x="24"
-          y="1160"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          GameId, Score, SyncInstant and UserId keep their value private (decision 15): deliverTo()
-          delivers it to layers 3 and 4. Each factory returns a Result with the code of a broken
-          rule.
-        </text>
-        <text
-          x="24"
-          y="1176"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ProgressKey holds the UserId and the GameId of a progress (#107). of() takes both built
-          and returns the key itself (#148); deliverTo() gives both to a ProgressKeyReceiver.
-        </text>
-        <text
-          x="24"
-          y="1192"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LevelResult keeps its four values private: of() takes the four value objects built by
-          layer 3, and deliverTo() gives all four to a LevelResultReceiver in one call.
-        </text>
-        <text
-          x="24"
-          y="1208"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Standing holds the totals of a player in one game. isBetterThan() ranks more stars, then
-          more levels completed, then fewer moves, then less time (S3-03).
-        </text>
-        <text
-          x="24"
-          y="1224"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LeaderboardEntry is a response type of layer 2 with no rule of its own. TResult is
-          LevelResult on a level board, Score for Lines and Merge, and Standing for Fit and Sort.
-        </text>
-        <text
-          x="24"
-          y="1240"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          GlobalBoardReader and LevelBoardReader only filter. Standing.of() adds the results of each
-          player up, and the two leaderboard use cases order the entries with these comparisons of
-          the domain (decision 2, #218, #330).
-        </text>
-        <text
-          x="24"
-          y="1256"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          It is an alias of BoardEntry&lt;TResult&gt; of the domain (#213), which holds the UserId,
-          the Username (#230) and the result, so no line starts at the alias (#224).
-        </text>
-        <text
-          x="24"
-          y="1272"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ProgressRepository finds the aggregate with find(key: ProgressKey) and changes it with
-          update(key: ProgressKey, change: ProgressChange) (#107).
-        </text>
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1296"
-          x2="1016"
-          y2="1296"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
-        <text
-          x="24"
-          y="1314"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
-        <line
-          x1="24"
-          y1="1332"
-          x2="52"
-          y2="1332"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#domain1progress-open)"
-        />
-        <text
-          x="60"
-          y="1336"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
-        <text
-          x="299"
-          y="1336"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Underlined member · static
-        </text>
-        <rect
-          x="24"
-          y="1352"
-          width="20"
-          height="12"
-          rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
-          stroke-width="1"
-        />
-        <rect
-          x="48"
-          y="1352"
-          width="20"
-          height="12"
-          rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
-          stroke-width="1"
-        />
-        <text
-          x="80"
-          y="1361"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zones · Clean layers, outer on top
-        </text>
-        <rect
-          x="240"
-          y="1352"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(23,33,42,0.65)"
-          stroke-width="1.25"
-          stroke-dasharray="9,4"
-        />
-        <text
-          x="276"
-          y="1361"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Aggregate frame · root and its members
-        </text>
-        <rect
-          x="446"
-          y="1352"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="482"
-          y="1361"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
-        </text>
-        <rect
-          x="592"
-          y="1352"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="628"
-          y="1361"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
+        <g transform="translate(0,640)">
+          <!-- Footnote -->
+          <text
+            x="24"
+            y="1064"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            PlayerProgress is the aggregate root, one per ProgressKey: a userId and a gameId. It
+            keeps the level results of its game, and recordLevel() is the only way to add one.
+          </text>
+          <text
+            x="24"
+            y="1080"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            ProgressRepository saves the whole aggregate; its adapter splits it into the progress
+            and level_results tables (DS-5). recordLevel() keeps the best result of a level (DS-4).
+          </text>
+          <text
+            x="24"
+            y="1096"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            recordScore() keeps the highest Score, as Score.isHigherThan() tells. GameId is an open
+            value: hexa-lines, hexa-fit, hexa-sort and hexa-merge.
+          </text>
+          <text
+            x="24"
+            y="1112"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            updatedAt is the SyncInstant of the last sync: the use case passes it from the Clock
+            port, each record takes it, and isLaterThan() keeps updatedAt from moving back (decision
+            3).
+          </text>
+          <text
+            x="24"
+            y="1128"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            PlayerProgress refers to User by id: its ProgressKey holds a UserId, not a User. View 3
+            draws User and its values, and view 4 draws the values of LevelResult.
+          </text>
+          <text
+            x="24"
+            y="1144"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            PlayerProgress has no getter: deliverTo() gives its parts to a PlayerProgressReceiver of
+            the border, and restore() builds it again from those parts. Part 3, view 1, draws the
+            receiver.
+          </text>
+          <text
+            x="24"
+            y="1160"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            GameId, Score, SyncInstant and UserId keep their value private (decision 15):
+            deliverTo() delivers it to layers 3 and 4. Each factory returns a Result with the code
+            of a broken rule.
+          </text>
+          <text
+            x="24"
+            y="1176"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            ProgressKey holds the UserId and the GameId of a progress (#107). of() takes both built
+            and returns the key itself (#148); deliverTo() gives both to a ProgressKeyReceiver.
+          </text>
+          <text
+            x="24"
+            y="1192"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelResult keeps its four values private: of() takes the four value objects built by
+            layer 3, and deliverTo() gives all four to a LevelResultReceiver in one call.
+          </text>
+          <text
+            x="24"
+            y="1208"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelResult.standing() builds the Standing of its one level from its own parts with
+            Standing.ofLevel(), so no part leaves the result and no read of a part exists (#396).
+          </text>
+          <text
+            x="24"
+            y="1224"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Standing holds the totals of a player in one game. isBetterThan() ranks more stars, then
+            more levels completed, then fewer moves, then less time (S3-03).
+          </text>
+          <text
+            x="24"
+            y="1240"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Standing.of() takes CompletedLevel values and folds the standing() of each with plus(),
+            which adds the four totals of two standings (#330, #396).
+          </text>
+          <text
+            x="24"
+            y="1256"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelResult fits CompletedLevel with no declaration, so standing.ts imports no
+            LevelResult and the imports have no cycle. LevelsCompleted adds with one() and plus().
+          </text>
+          <text
+            x="24"
+            y="1272"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LeaderboardEntry is a response type of layer 2 with no rule of its own. TResult is
+            LevelResult on a level board, Score for Lines and Merge, and Standing for Fit and Sort.
+          </text>
+          <text
+            x="24"
+            y="1288"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            GlobalBoardReader and LevelBoardReader only filter. Standing.of() adds the results of
+            each player up, and the two leaderboard use cases order the entries (decision 2, #218,
+            #330).
+          </text>
+          <text
+            x="24"
+            y="1304"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            It is an alias of BoardEntry&lt;TResult&gt; of the domain (#213), which holds the
+            UserId, the Username (#230) and the result, so no line starts at the alias (#224).
+          </text>
+          <text
+            x="24"
+            y="1320"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            ProgressRepository finds the aggregate with find(key: ProgressKey) and changes it with
+            update(key: ProgressKey, change: ProgressChange) (#107).
+          </text>
+          <text
+            x="24"
+            y="1336"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            BoardEntry is the entry of a board: it keeps the player, the name of the account and the
+            value in private fields. of() takes the three built, isBetterThan()
+          </text>
+          <text
+            x="24"
+            y="1352"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            and comesBeforeByUser() give the order of the board, and deliverTo() gives the three
+            values to a BoardEntryReceiver of the border (#293).
+          </text>
+        </g>
+        <g transform="translate(0,720)">
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="1296"
+            x2="1016"
+            y2="1296"
+            stroke="rgba(23,33,42,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="1314"
+            fill="#5b6873"
+            font-size="8"
+            font-family="'IBM Plex Mono', monospace"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
+          <line
+            x1="24"
+            y1="1332"
+            x2="52"
+            y2="1332"
+            stroke="#5b6873"
+            stroke-width="1"
+            marker-end="url(#domain1progress-open)"
+          />
+          <text
+            x="60"
+            y="1336"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Use · attribute, parameter, return, local or new
+          </text>
+          <text
+            x="299"
+            y="1336"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Underlined member · static
+          </text>
+          <rect
+            x="460"
+            y="1324"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="496"
+            y="1336"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Dashed class · detailed in another view
+          </text>
+          <rect
+            x="24"
+            y="1352"
+            width="20"
+            height="12"
+            rx="2"
+            fill="#efe7f8"
+            stroke="rgba(126,34,206,0.40)"
+            stroke-width="1"
+          />
+          <rect
+            x="48"
+            y="1352"
+            width="20"
+            height="12"
+            rx="2"
+            fill="#f9f4dc"
+            stroke="rgba(180,83,9,0.45)"
+            stroke-width="1"
+          />
+          <text
+            x="80"
+            y="1361"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Zones · Clean layers, outer on top
+          </text>
+          <rect
+            x="240"
+            y="1352"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(23,33,42,0.65)"
+            stroke-width="1.25"
+            stroke-dasharray="9,4"
+          />
+          <text
+            x="276"
+            y="1361"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Aggregate frame · root and its members
+          </text>
+          <rect
+            x="446"
+            y="1352"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(15,111,116,0.10)"
+            stroke="#0f6f74"
+            stroke-width="1"
+          />
+          <text
+            x="482"
+            y="1361"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Teal · focal class
+          </text>
+          <rect
+            x="592"
+            y="1352"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="0.8"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="628"
+            y="1361"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Corner box · type parameters
+          </text>
+        </g>
       </svg>
     </div>
   </body>
