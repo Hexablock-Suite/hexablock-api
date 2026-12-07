@@ -37,6 +37,15 @@ export function changedStarsFitJson(levelId = 'fit-01', version = 1): LevelJson 
   };
 }
 
+// The same level with the keys of the level and of its section in the
+// reverse order. The content stays the same: a JSON object has no key order
+// (S3-10).
+export function reversedKeysJson(json: LevelJson): LevelJson {
+  const reversed = <T extends object>(value: T): T =>
+    Object.fromEntries(Object.entries(value).toReversed()) as T;
+  return { ...reversed(json), section: reversed(json.section) };
+}
+
 // One level of an update request, as LevelDtoMapper builds it: the values
 // of the common part as domain values, and the section as it arrives.
 export function incomingLevel(json: LevelJson): IncomingLevel {
