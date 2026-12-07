@@ -51,7 +51,8 @@
             "Rank",
             "PlayedLevel",
             "RankProblem",
-            "BoardEntryReceiver"
+            "BoardEntryReceiver",
+            "Rankable"
           ]
         },
         {
@@ -418,7 +419,8 @@
             "Standing",
             "PlayedLevel",
             "RankProblem",
-            "BoardEntryReceiver"
+            "BoardEntryReceiver",
+            "Rankable"
           ]
         },
         {
