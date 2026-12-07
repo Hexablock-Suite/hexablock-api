@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 1 of 5</p>
       <h1>Progress: one aggregate per user and gameId, and the values that rank a leaderboard</h1>
       <svg
-        viewBox="0 0 1040 1378"
+        viewBox="0 0 1040 1426"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain1progress-title domain1progress-desc"
@@ -83,16 +83,18 @@
           domain with its TResult (#213). BoardEntry names the player by UserId, names the account
           by Username (#230), and holds the value that ranks the player: a LevelResult, a Score or a
           Standing. The view draws no line from the alias, because the alias holds no field of its
-          own (#224). ProgressKey takes the UserId and the GameId built in of(), which returns the
-          key itself, compares them in equals() and delivers both to a ProgressKeyReceiver with
-          deliverTo(). GameId, Score, SyncInstant and UserId keep their value private and deliver it
-          to a receiver with deliverTo(). Each of their factories returns a Result with the code of
-          a broken rule. LevelResult keeps its four value objects private, takes them built in of(),
-          and delivers all four to a LevelResultReceiver with deliverTo(). A dashed frame labelled
-          Aggregate encloses PlayerProgress and the value objects that it holds: ProgressKey,
-          UserId, GameId, LevelResult, Score and SyncInstant. A footnote gives the port signatures
-          find(key: ProgressKey) and update(key: ProgressKey, change: ProgressChange) of
-          ProgressRepository.
+          own (#224). Rankable, an interface of layer 1 with the one operation isBetterThan(other:
+          T), is the bound of that value: LevelResult, Score and Standing satisfy it by their shape,
+          with no implements clause, so the view draws no line to it (#409). ProgressKey takes the
+          UserId and the GameId built in of(), which returns the key itself, compares them in
+          equals() and delivers both to a ProgressKeyReceiver with deliverTo(). GameId, Score,
+          SyncInstant and UserId keep their value private and deliver it to a receiver with
+          deliverTo(). Each of their factories returns a Result with the code of a broken rule.
+          LevelResult keeps its four value objects private, takes them built in of(), and delivers
+          all four to a LevelResultReceiver with deliverTo(). A dashed frame labelled Aggregate
+          encloses PlayerProgress and the value objects that it holds: ProgressKey, UserId, GameId,
+          LevelResult, Score and SyncInstant. A footnote gives the port signatures find(key:
+          ProgressKey) and update(key: ProgressKey, change: ProgressChange) of ProgressRepository.
         </desc>
         <defs>
           <marker
@@ -142,7 +144,7 @@
         />
         <!-- Pattern and group frames: the Aggregate frame of PlayerProgress encloses the root and the value objects that it holds. Standing and LeaderboardEntry stay outside. -->
         <path
-          d="M56 236 L700 236 Q708 236 708 244 L708 556 Q708 564 716 564 L996 564 Q1004 564 1004 572 L1004 1008 Q1004 1016 996 1016 L56 1016 Q48 1016 48 1008 L48 244 Q48 236 56 236 Z"
+          d="M56 236 L700 236 Q708 236 708 244 L708 580 Q708 588 716 588 L996 588 Q1004 588 1004 596 L1004 1008 Q1004 1016 996 1016 L56 1016 Q48 1016 48 1008 L48 244 Q48 236 56 236 Z"
           fill="none"
           stroke="rgba(23,33,42,0.65)"
           stroke-width="1.25"
@@ -584,7 +586,7 @@
         <!-- Class: Standing («value object») -->
         <rect
           x="744"
-          y="272"
+          y="312"
           width="248"
           height="236"
           rx="6"
@@ -594,7 +596,7 @@
         />
         <text
           x="868"
-          y="290"
+          y="330"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -605,7 +607,7 @@
         </text>
         <text
           x="868"
-          y="308"
+          y="348"
           fill="#17212a"
           font-size="12"
           font-weight="600"
@@ -616,7 +618,7 @@
         </text>
         <text
           x="868"
-          y="322"
+          y="362"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -625,23 +627,23 @@
         >
           API-FR-03 · order: S3-03
         </text>
-        <line x1="744" y1="332" x2="992" y2="332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="760" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="744" y1="372" x2="992" y2="372" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="760" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - stars: Stars
         </text>
-        <text x="760" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="404" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - levelsCompleted: LevelsCompleted
         </text>
-        <text x="760" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - moves: Moves
         </text>
-        <text x="760" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="436" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           - elapsedTime: ElapsedTime
         </text>
-        <line x1="744" y1="404" x2="992" y2="404" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="744" y1="444" x2="992" y2="444" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text
           x="760"
-          y="420"
+          y="460"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -651,7 +653,7 @@
         </text>
         <text
           x="782"
-          y="436"
+          y="476"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
@@ -659,25 +661,62 @@
         >
           Result&lt;Standing, StandingProblem&gt;
         </text>
-        <text x="760" y="452" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="492" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + equals(other: Standing): boolean
         </text>
         <text
           textLength="216"
           lengthAdjust="spacingAndGlyphs"
           x="760"
-          y="468"
+          y="508"
           fill="#17212a"
           font-size="9"
           font-family="'IBM Plex Mono', monospace"
         >
           + isBetterThan(other: Standing): boolean
         </text>
-        <text x="760" y="484" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="760" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           + deliverTo(receiver:
         </text>
-        <text x="782" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="782" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           StandingReceiver): void
+        </text>
+        <!-- Class: Rankable («interface», #409): the bound of the values that a board ranks -->
+        <rect
+          x="744"
+          y="220"
+          width="248"
+          height="72"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="868"
+          y="238"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="868"
+          y="256"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Rankable
+        </text>
+        <line x1="744" y1="264" x2="992" y2="264" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="760" y="280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + isBetterThan(other: T): boolean
         </text>
         <!-- Class: PlayerProgress (focal, «entity» «aggregate root») -->
         <rect
@@ -1161,6 +1200,28 @@
         >
           TResult
         </text>
+        <!-- UML template box of Rankable: the type parameter on the top-right corner -->
+        <rect
+          x="960"
+          y="211"
+          width="40"
+          height="18"
+          rx="2"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="0.8"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="980"
+          y="223"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+        >
+          T
+        </text>
         <!-- Footnote -->
         <text
           x="24"
@@ -1282,12 +1343,20 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           GlobalBoardReader and LevelBoardReader only filter. Standing.of() adds the results of each
-          player up, and the two leaderboard use cases order the entries with these comparisons of
-          the domain (decision 2, #218, #330).
+          player up, and the two leaderboard use cases
         </text>
         <text
           x="24"
           y="1256"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          order the entries with these comparisons of the domain (decision 2, #218, #330).
+        </text>
+        <text
+          x="24"
+          y="1272"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1297,7 +1366,27 @@
         </text>
         <text
           x="24"
-          y="1272"
+          y="1288"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Rankable&lt;T&gt; is the one operation that a board asks of a value: isBetterThan().
+          LevelResult, Score and Standing satisfy it by their shape, with no implements
+        </text>
+        <text
+          x="24"
+          y="1304"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          clause, so the view draws no line to it. BoardEntry&lt;T&gt; and RankedBoard&lt;T&gt; of
+          the domain bound T by it, and the alias bounds TResult by it (#409).
+        </text>
+        <text
+          x="24"
+          y="1320"
           fill="#5b6873"
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1308,15 +1397,15 @@
         <!-- Legend -->
         <line
           x1="24"
-          y1="1296"
+          y1="1344"
           x2="1016"
-          y2="1296"
+          y2="1344"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1314"
+          y="1362"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1326,16 +1415,16 @@
         </text>
         <line
           x1="24"
-          y1="1332"
+          y1="1380"
           x2="52"
-          y2="1332"
+          y2="1380"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#domain1progress-open)"
         />
         <text
           x="60"
-          y="1336"
+          y="1384"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1344,7 +1433,7 @@
         </text>
         <text
           x="299"
-          y="1336"
+          y="1384"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1353,7 +1442,7 @@
         </text>
         <rect
           x="24"
-          y="1352"
+          y="1400"
           width="20"
           height="12"
           rx="2"
@@ -1363,7 +1452,7 @@
         />
         <rect
           x="48"
-          y="1352"
+          y="1400"
           width="20"
           height="12"
           rx="2"
@@ -1373,7 +1462,7 @@
         />
         <text
           x="80"
-          y="1361"
+          y="1409"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1382,7 +1471,7 @@
         </text>
         <rect
           x="240"
-          y="1352"
+          y="1400"
           width="28"
           height="12"
           rx="2"
@@ -1393,7 +1482,7 @@
         />
         <text
           x="276"
-          y="1361"
+          y="1409"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1402,7 +1491,7 @@
         </text>
         <rect
           x="446"
-          y="1352"
+          y="1400"
           width="28"
           height="12"
           rx="2"
@@ -1412,7 +1501,7 @@
         />
         <text
           x="482"
-          y="1361"
+          y="1409"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1421,7 +1510,7 @@
         </text>
         <rect
           x="592"
-          y="1352"
+          y="1400"
           width="28"
           height="12"
           rx="2"
@@ -1432,7 +1521,7 @@
         />
         <text
           x="628"
-          y="1361"
+          y="1409"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
