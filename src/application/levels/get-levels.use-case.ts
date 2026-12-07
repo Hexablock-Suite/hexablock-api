@@ -14,7 +14,7 @@ export const GET_LEVELS = Symbol('GetLevels');
 // Gives every stored level, by gameId and then by levelId, as
 // LevelRepository.list() gives them. It holds only the LevelLister role of
 // that port (decision 23, #193). No validator runs: LevelRowMapper
-// restores each row through the strategy of its gameId. A stored row that
+// restores each row through the LevelValidator of its gameId. A stored row that
 // breaks a rule hides no other level (#147). The read gives it apart, as an
 // unavailable level with its key and the code of its rule. The use case
 // holds no logger: LoggingAspect wraps it and writes one entry per such row
