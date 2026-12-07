@@ -21,7 +21,7 @@ export type LevelChange = (stored: StoredLevel) => Result<LevelDefinition, Level
 export interface LevelLister {
   // Gives every stored row, by gameId and then by levelId. It compares the
   // values as text, not as numbers: fit-10 comes before fit-9. A row whose
-  // section passed the strategy of its gameId is a valid level. Any other
+  // section passed the LevelValidator of its gameId is a valid level. Any other
   // row is an unavailable level.
   list(): Promise<ListedLevels>;
 }
