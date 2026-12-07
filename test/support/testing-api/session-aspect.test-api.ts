@@ -213,14 +213,14 @@ export class SessionAspectTestApi {
     expect(this.storedOf(user)).toBeNull();
   }
 
-  // The answer is the read view of the progress of user n: the view holds no
-  // userId, so it names its game and its high score (PRG-04). The stored
-  // values of the two users differ, so the high score tells the user.
+  // The answer delivers the progress of user n: its key names the game, and
+  // its high score tells the user, because the stored values of the two users
+  // differ (PRG-04).
   thenTheAnswerIsTheProgressOfUser(user: number, gameId: string, score: number): void {
     const answer = this.outcome.value();
-    const view = answer.ok ? (answer.value as ProgressView) : undefined;
-    expect(view === undefined ? answer : view.gameId).toEqual(ProgressMother.gameId(gameId));
-    expect(view?.highScore).toEqual(valueOf(Score.of(score)));
+    const parts = answer.ok ? progressPartsOf(answer.value as ProgressView) : undefined;
+    expect(parts === undefined ? answer : parts.key).toEqual(ProgressMother.key(user, gameId));
+    expect(parts?.highScore).toEqual(valueOf(Score.of(score)));
   }
 
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {

@@ -17,9 +17,28 @@ export class LevelsCompleted {
       : err('invalid-levels-completed');
   }
 
+  // The count of one completed level: the standing of one level result
+  // starts from it (#396).
+  static one(): LevelsCompleted {
+    return new LevelsCompleted(1);
+  }
+
   // Delivers the value to a receiver of the border. No operation returns it.
   deliverTo(receiver: ValueReceiver<number>): void {
     receiver.receive(this.value);
+  }
+
+  // The total of both counts. The parts are built, so the only broken rule
+  // left is a total outside the safe non-negative integers, which is a defect
+  // of the code, as the position of a row of a board is (#195).
+  plus(other: LevelsCompleted): LevelsCompleted {
+    const total = this.value + other.value;
+    if (!Number.isSafeInteger(total) || total < 0) {
+      throw new RangeError(
+        `The total of levels completed ${total} is not a non-negative safe integer.`,
+      );
+    }
+    return new LevelsCompleted(total);
   }
 
   equals(other: LevelsCompleted): boolean {

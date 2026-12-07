@@ -4,6 +4,7 @@ import type { LevelId } from '../shared/level-id.js';
 import type { Moves } from '../shared/moves.js';
 import type { Stars } from '../shared/stars.js';
 import type { PlayedLevel } from './played-level.js';
+import { Standing } from './standing.js';
 
 // The receiver of the four values of a LevelResult. LevelResult.deliverTo()
 // calls it once. Only the border implements it, for example a repository.
@@ -32,20 +33,12 @@ export class LevelResult {
     receiver.receive(this.levelId, this.stars, this.moves, this.elapsedTime);
   }
 
-  // The stars that the play earned. The totals of a standing ask the result
-  // for its parts (#330).
-  earnedStars(): Stars {
-    return this.stars;
-  }
-
-  // The moves that the play used.
-  usedMoves(): Moves {
-    return this.moves;
-  }
-
-  // The time that the play took.
-  takenTime(): ElapsedTime {
-    return this.elapsedTime;
+  // The standing of this one level: its stars, its moves and its time, and
+  // one level completed. The result builds it from its own parts, so no part
+  // leaves the result. Standing.of() folds the standing of each result of a
+  // player with plus() (#330, #396).
+  standing(): Standing {
+    return Standing.ofLevel(this.stars, this.moves, this.elapsedTime);
   }
 
   // Two results are equal when every field is equal.

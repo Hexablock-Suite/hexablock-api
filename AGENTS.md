@@ -5,7 +5,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 ## Commands
 
 - `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, db:check, in that order.
-- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-07 it passed 617 tests in 41 files: 561 tests in 30 files, then 56 e2e tests in 11 files.
+- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-07 it passed 618 tests in 41 files: 561 tests in 30 files, then 57 e2e tests in 11 files.
 - `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database.
 - `pnpm arch`: dependency-cruiser layer rules.
 - `pnpm contract:verify`: verify the client pact against the API at `BACKEND_URL`. `PACT_FILE` picks a local pact. The API must be the provider composition: `node --env-file=.env.example scripts/contract/start-provider.js` starts it with the state-change endpoint of the pact provider states (#151).
@@ -27,6 +27,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Keep `@nestjs/*` out of `src/adapters/persistence`; `drizzle-orm` is allowed there. Gate: `.dependency-cruiser.cjs`. <!-- rule: R-persistence-no-nest -->
 - Never import `src/infrastructure` from `src/adapters`. Gate: `.dependency-cruiser.cjs`. <!-- rule: R-adapters-no-infrastructure -->
 - Never import `src/adapters/persistence` from `src/adapters/http`, and never import `src/adapters/http` from `src/adapters/persistence`; a controller talks to use cases only. Gate: `.dependency-cruiser.cjs`. <!-- rule: R-http-persistence-apart -->
+- Keep every file of `src/adapters/http` from importing `src/domain/progress/player-progress.ts`: the progress use cases return the root behind `ProgressView`, which only delivers, so a controller or a mapper receives the parts and never calls `recordScore()` or `recordLevel()`. The rule stops an import that names the class, not a cast to a structural type that lists the methods (#396). Gate: `.dependency-cruiser.cjs`. <!-- rule: R-http-no-progress-root -->
 - Let `src/adapters/http` import only `@nestjs/*` among packages; a Node built-in is not a package. Gate: `.dependency-cruiser.cjs`. <!-- rule: R-http-adapters-only-nest -->
 - Let `src/adapters/persistence` import only `drizzle-orm` among packages. Gate: `.dependency-cruiser.cjs`. <!-- rule: R-persistence-adapters-only-drizzle -->
 - Keep every package out of the files of `src/adapters` outside `http/`, `persistence/`, `jwt/` and `logging/`; a new folder of layer 3 gets its own rule before it imports its library. Gate: `.dependency-cruiser.cjs`. <!-- rule: R-other-adapters-no-package -->

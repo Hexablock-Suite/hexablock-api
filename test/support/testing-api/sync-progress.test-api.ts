@@ -25,7 +25,7 @@ import { InMemoryProgressRepository } from '../in-memory-progress-repository.js'
 import { levelJson, levelValidators } from '../level-format.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
-import { progressPartsOf, progressViewOf } from '../recording-receiver.js';
+import { progressPartsOf } from '../recording-receiver.js';
 import { valueOf } from '../result.js';
 import { Arrangements } from './arrangements.js';
 import { RecordingLogger } from './recording-logger.js';
@@ -228,17 +228,19 @@ export class SyncProgressTestApi {
     expect(this.outcome.value().map((answer) => answer.ok)).toEqual([true, true]);
   }
 
-  // The answer of the last sync is the read view of the progress that the
+  // The answer of the last sync delivers the parts of the progress that the
   // store holds.
   thenTheSyncGivesTheStoredProgressOf(gameId: string): void {
     const answer = this.answer();
-    expect(answer.ok && answer.value).toEqual(this.storedViewOf(gameId));
+    expect(answer.ok ? progressPartsOf(answer.value) : answer).toEqual(
+      progressPartsOf(this.storedProgressOf(gameId)),
+    );
   }
 
-  // The answer of the last sync holds these level results, in this order.
+  // The answer of the last sync delivers these level results, in this order.
   thenTheLastSyncGivesTheResults(results: readonly LevelResultValues[]): void {
     const answer = this.answer();
-    expect(answer.ok ? answer.value.results : undefined).toEqual(
+    expect(answer.ok ? progressPartsOf(answer.value).results : undefined).toEqual(
       results.map((values) => ProgressMother.levelResult(values)),
     );
   }
@@ -388,13 +390,6 @@ export class SyncProgressTestApi {
       throw new Error(`No sync of the scenario names user ${user} and the game ${gameId}.`);
     }
     return stored;
-  }
-
-  // The read view of the progress that the store holds, or null when none
-  // is stored.
-  private storedViewOf(gameId: string, user = 1): ProgressView | null {
-    const stored = this.storedProgressOf(gameId, user);
-    return stored === null ? null : progressViewOf(stored);
   }
 
   private answer(): SyncAnswer {

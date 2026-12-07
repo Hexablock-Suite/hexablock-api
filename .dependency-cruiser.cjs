@@ -70,6 +70,14 @@ module.exports = {
       to: { path: '^src/adapters/persistence/' },
     },
     {
+      name: 'http-adapters-never-import-player-progress',
+      comment:
+        'No file of src/adapters/http imports src/domain/progress/player-progress.ts. The progress use cases return the root behind ProgressView, which only delivers, so the border receives the parts and never sees recordScore() or recordLevel(). A cast that names the class would give the root back to a controller, and this rule stops it (#396). It does not stop a cast to a structural type that lists the methods.',
+      severity: 'error',
+      from: { path: '^src/adapters/http/' },
+      to: { path: '^src/domain/progress/player-progress[.]ts$' },
+    },
+    {
       name: 'persistence-adapters-never-import-http',
       comment:
         'Persistence adapters never import src/adapters/http. A repository knows no request and no DTO.',
