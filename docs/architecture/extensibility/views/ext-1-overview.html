@@ -63,7 +63,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 of 2</p>
       <h1>The application core and its extension axes</h1>
       <svg
-        viewBox="0 0 1040 1704"
+        viewBox="0 0 1040 1768"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext1overview-title ext1overview-desc"
@@ -93,7 +93,9 @@
           variant with level files adds a section DTO and leaves the use cases, the aggregate and
           the ports unchanged, that a section rule of its own adds a code to CLIENT_CODES in
           level-problem.ts, and it names the DTO mappers and the four roles of LevelRepository with
-          their operations, which other views draw.
+          their operations, which other views draw. Teal boxes mark the extension points: UseCase,
+          the five driver ports, the five output ports and LevelValidator. The footnote also says
+          that Fit and Sort have level files and that Lines and Merge have none.
         </desc>
         <defs>
           <marker
@@ -996,8 +998,8 @@
           width="168"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1029,8 +1031,8 @@
           width="168"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1062,8 +1064,8 @@
           width="168"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1095,8 +1097,8 @@
           width="168"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1128,8 +1130,8 @@
           width="168"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1161,8 +1163,8 @@
           width="128"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1194,8 +1196,8 @@
           width="128"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1227,8 +1229,8 @@
           width="128"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1260,8 +1262,8 @@
           width="128"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1293,8 +1295,8 @@
           width="128"
           height="40"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1560,8 +1562,8 @@
           width="152"
           height="48"
           rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
           stroke-width="1"
         />
         <text
@@ -1919,18 +1921,58 @@
           wraps (#331, view 2.1). HealthController holds no input port, so the box of the
           controllers leaves it out.
         </text>
+        <text
+          x="24"
+          y="1592"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Teal boxes are the extension points: the interfaces that a new adapter, a new variant or a
+          new use case implements. They are UseCase,
+        </text>
+        <text
+          x="24"
+          y="1608"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          the five driver ports, the five output ports and LevelValidator. A new adapter implements
+          a port, and a new variant implements LevelValidator.
+        </text>
+        <text
+          x="24"
+          y="1624"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Fit and Sort have level files, so each has a section type and a validator (API-FR-04).
+          Lines and Merge have none: a game like them adds no class,
+        </text>
+        <text
+          x="24"
+          y="1640"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          because GameId is an open value object, and LevelValidators.check() gives
+          game-without-levels for a game with no entry.
+        </text>
         <!-- Legend -->
         <line
           x1="24"
-          y1="1588"
+          y1="1652"
           x2="1016"
-          y2="1588"
+          y2="1652"
           stroke="rgba(23,33,42,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1606"
+          y="1670"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1940,9 +1982,9 @@
         </text>
         <line
           x1="24"
-          y1="1624"
+          y1="1688"
           x2="52"
-          y2="1624"
+          y2="1688"
           stroke="#17212a"
           stroke-width="1"
           stroke-dasharray="5,4"
@@ -1950,7 +1992,7 @@
         />
         <text
           x="60"
-          y="1628"
+          y="1692"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1959,16 +2001,16 @@
         </text>
         <line
           x1="128"
-          y1="1624"
+          y1="1688"
           x2="156"
-          y2="1624"
+          y2="1688"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#ext1overview-open)"
         />
         <text
           x="164"
-          y="1628"
+          y="1692"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1978,7 +2020,7 @@
 
         <rect
           x="24"
-          y="1640"
+          y="1704"
           width="12"
           height="12"
           rx="2"
@@ -1988,7 +2030,7 @@
         />
         <rect
           x="40"
-          y="1640"
+          y="1704"
           width="12"
           height="12"
           rx="2"
@@ -1998,7 +2040,7 @@
         />
         <rect
           x="56"
-          y="1640"
+          y="1704"
           width="12"
           height="12"
           rx="2"
@@ -2008,7 +2050,7 @@
         />
         <text
           x="76"
-          y="1650"
+          y="1714"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2017,7 +2059,7 @@
         </text>
         <rect
           x="272"
-          y="1640"
+          y="1704"
           width="28"
           height="12"
           rx="2"
@@ -2028,7 +2070,7 @@
         />
         <text
           x="308"
-          y="1650"
+          y="1714"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2037,7 +2079,7 @@
         </text>
         <rect
           x="520"
-          y="1640"
+          y="1704"
           width="28"
           height="12"
           rx="2"
@@ -2047,16 +2089,16 @@
         />
         <text
           x="556"
-          y="1650"
+          y="1714"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          Teal · focal class
+          Teal · extension point
         </text>
         <rect
           x="768"
-          y="1640"
+          y="1704"
           width="28"
           height="12"
           rx="2"
@@ -2067,7 +2109,7 @@
         />
         <text
           x="804"
-          y="1650"
+          y="1714"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2076,7 +2118,7 @@
         </text>
         <rect
           x="24"
-          y="1662"
+          y="1726"
           width="28"
           height="12"
           rx="2"
@@ -2087,7 +2129,7 @@
         />
         <text
           x="60"
-          y="1672"
+          y="1736"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2096,7 +2138,7 @@
         </text>
         <rect
           x="272"
-          y="1662"
+          y="1726"
           width="28"
           height="12"
           rx="2"
@@ -2107,7 +2149,7 @@
         />
         <text
           x="308"
-          y="1672"
+          y="1736"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -2117,16 +2159,16 @@
         <!-- Legend: generalization (#193) -->
         <line
           x1="400"
-          y1="1624"
+          y1="1688"
           x2="432"
-          y2="1624"
+          y2="1688"
           stroke="#17212a"
           stroke-width="1"
           marker-end="url(#ext1overview-triangle)"
         />
         <text
           x="440"
-          y="1627"
+          y="1691"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
