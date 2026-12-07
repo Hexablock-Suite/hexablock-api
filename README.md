@@ -575,8 +575,9 @@ repository has no procedure for a deployed database with users. Before such a da
 AWS US East (N. Virginia), `aws-us-east-1`. Neon replaces a free Render Postgres, which expires 30
 days after its creation ([#312](https://github.com/Hexablock-Suite/hexablock-api/issues/312)).
 [#313](https://github.com/Hexablock-Suite/hexablock-api/issues/313) prepares the accounts and the
-repository access. No deploy has run from this file yet, so this section names no URL of the
-service.
+repository access. The service runs at <https://hexablock-api-qb26.onrender.com>: its
+[`/v1/health`](https://hexablock-api-qb26.onrender.com/v1/health) and [`/docs`](https://hexablock-api-qb26.onrender.com/docs) answered 200 on 2026-12-07. Give this
+address to a client only after step 8 of [First publication](#first-publication).
 
 | Field of `render.yaml`             | What it does                                                                                                              |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -727,7 +728,7 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-06, one run of `pnpm test` with Node v26.13.1 passed 612 tests in 41 files: 558 tests in
+On 2026-12-07, one run of `pnpm test` with Node v26.13.1 passed 615 tests in 41 files: 561 tests in
 30 files of unit, integration and gate tests, then 54 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
