@@ -320,7 +320,7 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.06em"
         >
-          TResponse → Result&lt;PlayerProgress, ProgressProblem&gt;
+          TResponse → Result&lt;ProgressView, ProgressProblem&gt;
         </text>
         <rect x="94" y="464" width="56" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -550,7 +550,7 @@
           + execute(request: SyncProgressRequest):
         </text>
         <text x="558" y="724" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          Promise&lt;Result&lt;PlayerProgress, ProgressProblem&gt;&gt;
+          Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
 
         <!-- Class: AuthorizationAspect («aspect»; PART 2 · VIEW 3, #180, #182) -->
@@ -914,8 +914,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          SyncProgress returns a Result with the PlayerProgress, and ProgressDtoMapper in layer 3
-          turns it into the response DTO (Part 3, view 5).
+          SyncProgress returns a Result with the ProgressView, which only delivers the progress, and
+          ProgressDtoMapper in layer 3 turns it into the response DTO (Part 3, view 5).
         </text>
         <text
           x="24"

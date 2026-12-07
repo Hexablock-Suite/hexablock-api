@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 2 of 5</p>
       <h1>Level schema: one aggregate root per level and a typed section per gameId</h1>
       <svg
-        viewBox="0 0 1040 1525"
+        viewBox="0 0 1040 2001"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain2levels-title domain2levels-desc"
@@ -88,7 +88,11 @@
           and the plain class Topologies, which holds one Topology per topologyId and picks it with
           TopologyId.equals(). A triangle move keeps the orientation of the cell (#229). A dashed
           Rotation box in the STRATEGY frame stands for the Rotation value object of
-          src/domain/level/, which view 5 details: Topology turns a cell by it (#221).
+          src/domain/level/, which view 5 details: Topology turns a cell by it (#221). A band under
+          the frames draws StoredLevel, the stored state of one level, which the three value objects
+          ValidStoredLevel, AbsentStoredLevel and BrokenStoredLevel extend; each one implements
+          replaceWith(), the version rule of S3-10 over the stored state, and ValidStoredLevel holds
+          the LevelDefinition that it asks (#293).
         </desc>
         <defs>
           <marker
@@ -120,7 +124,7 @@
           x="24"
           y="24"
           width="992"
-          height="1248"
+          height="1676"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -338,6 +342,36 @@
           stroke-width="1"
           marker-end="url(#domain2levels-open)"
         />
+        <!-- StoredLevel states extend StoredLevel: generalization (#293) -->
+        <path
+          d="M520 1548 L520 1476"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#domain2levels-triangle)"
+        />
+        <path
+          d="M200 1548 L200 1528 Q200 1520 208 1520 L392 1520 Q400 1520 400 1512 L400 1476"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#domain2levels-triangle)"
+        />
+        <path
+          d="M840 1548 L840 1528 Q840 1520 832 1520 L648 1520 Q640 1520 640 1512 L640 1476"
+          fill="none"
+          stroke="#17212a"
+          stroke-width="1"
+          marker-end="url(#domain2levels-triangle)"
+        />
+        <!-- ValidStoredLevel holds level: LevelDefinition: use with role and multiplicity, routed along the left margin (#293) -->
+        <path
+          d="M48 1604 L38 1604 Q30 1604 30 1596 L30 388 Q30 380 38 380 L48 380"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#domain2levels-open)"
+        />
         <!-- Arrow labels and multiplicities -->
         <rect x="280" y="411" width="56" height="12" rx="2" fill="#f9f4dc" />
         <text
@@ -470,6 +504,18 @@
           letter-spacing="0.06em"
         >
           TURNS BY
+        </text>
+        <rect x="38" y="1470" width="44" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="60"
+          y="1479"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          level 1
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
         <rect x="36" y="35" width="208" height="12" rx="2" fill="#f9f4dc" />
@@ -1427,6 +1473,280 @@
         >
           Rotation
         </text>
+        <!-- Class: StoredLevel («abstract» «value object», #293) -->
+        <rect
+          x="368"
+          y="1296"
+          width="304"
+          height="180"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="520"
+          y="1314"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «abstract» «value object»
+        </text>
+        <text
+          x="520"
+          y="1332"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+          font-style="italic"
+        >
+          StoredLevel
+        </text>
+        <text
+          x="520"
+          y="1346"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          API-FR-04 · S3-10 · #293
+        </text>
+        <line x1="368" y1="1356" x2="672" y2="1356" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="384"
+          y="1372"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + absent(): StoredLevel
+        </text>
+        <text
+          x="384"
+          y="1388"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + valid(level: LevelDefinition):
+        </text>
+        <text
+          x="406"
+          y="1404"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          StoredLevel
+        </text>
+        <text
+          x="384"
+          y="1420"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          + broken(version: LevelVersion | null):
+        </text>
+        <text
+          x="406"
+          y="1436"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          text-decoration="underline"
+        >
+          StoredLevel
+        </text>
+        <text
+          x="384"
+          y="1452"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          font-style="italic"
+        >
+          + replaceWith(incoming: LevelDefinition):
+        </text>
+        <text
+          x="406"
+          y="1468"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+          font-style="italic"
+        >
+          Result&lt;LevelDefinition, LevelProblem&gt;
+        </text>
+        <!-- Class: ValidStoredLevel («value object») -->
+        <rect
+          x="48"
+          y="1548"
+          width="304"
+          height="112"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="200"
+          y="1566"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="200"
+          y="1584"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ValidStoredLevel
+        </text>
+        <line x1="48" y1="1596" x2="352" y2="1596" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="1612" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          - level: LevelDefinition
+        </text>
+        <line x1="48" y1="1620" x2="352" y2="1620" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text x="64" y="1636" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          + replaceWith(incoming: LevelDefinition):
+        </text>
+        <text x="86" y="1652" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          Result&lt;LevelDefinition, LevelProblem&gt;
+        </text>
+        <!-- Class: AbsentStoredLevel («value object») -->
+        <rect
+          x="368"
+          y="1548"
+          width="304"
+          height="88"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="520"
+          y="1566"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="520"
+          y="1584"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          AbsentStoredLevel
+        </text>
+        <line x1="368" y1="1596" x2="672" y2="1596" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="384"
+          y="1612"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + replaceWith(incoming: LevelDefinition):
+        </text>
+        <text
+          x="406"
+          y="1628"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Result&lt;LevelDefinition, LevelProblem&gt;
+        </text>
+        <!-- Class: BrokenStoredLevel («value object») -->
+        <rect
+          x="688"
+          y="1548"
+          width="304"
+          height="112"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="840"
+          y="1566"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «value object»
+        </text>
+        <text
+          x="840"
+          y="1584"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          BrokenStoredLevel
+        </text>
+        <line x1="688" y1="1596" x2="992" y2="1596" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="704"
+          y="1612"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          - version: LevelVersion | null
+        </text>
+        <line x1="688" y1="1620" x2="992" y2="1620" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <text
+          x="704"
+          y="1636"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          + replaceWith(incoming: LevelDefinition):
+        </text>
+        <text
+          x="726"
+          y="1652"
+          fill="#17212a"
+          font-size="9"
+          font-family="'IBM Plex Mono', monospace"
+        >
+          Result&lt;LevelDefinition, LevelProblem&gt;
+        </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="200"
@@ -1470,281 +1790,333 @@
         >
           TSection extends LevelSection
         </text>
-        <!-- Footnote -->
-        <text
-          x="24"
-          y="1296"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A level is born valid. LevelValidators picks the validator of the gameId outside any
-          level, its sectionOf() creates the section, and the section checks
-        </text>
-        <text
-          x="24"
-          y="1312"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          its own shape and holds its rules. LevelDefinition.of() builds no level without a valid
-          section, so AnyLevel is gone. Each level is one aggregate,
-        </text>
-        <text
-          x="24"
-          y="1328"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          with the gameId and the levelId as its identity (decision 4). LevelValidators finds a
-          validator with GameId.equals(), never with a Map (decision 5).
-        </text>
-        <text
-          x="24"
-          y="1344"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A game with no entry, as Lines and Merge, gives game-without-levels. View 1.5 details
-          LevelOrder, LevelVersion, TopologyId, Coordinate and Rotation.
-        </text>
-        <text
-          x="24"
-          y="1360"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          FitLevelValidator finds the Topology of the level in Topologies with TopologyId.equals(),
-          never with a Map, and FitSection checks A5 on it (decision 6).
-        </text>
-        <text
-          x="24"
-          y="1376"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          A topology with no entry gives unknown-topology. decideReplace(stored) decides the version
-          rule of S3-10 over the stored state (#174). docs/level-format.md gives the shared level
-          format.
-        </text>
-        <text
-          x="24"
-          y="1392"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Topology holds, turns and moves a cell. A triangle move keeps the orientation of the cell
-          (#229). A new topology adds one class and one entry of Topologies.
-        </text>
-        <text
-          x="24"
-          y="1408"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Topology turns a cell by a Rotation, a value object of src/domain/level/, so no shared
-          file of the level imports level/fit/ (#221).
-        </text>
-        <text
-          x="24"
-          y="1424"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LevelDefinition holds a section of type TSection, so its use arrow goes to LevelSection,
-          the bound of TSection. FitSection and SortSection implement LevelSection (#224).
-        </text>
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1448"
-          x2="1016"
-          y2="1448"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
-        <text
-          x="24"
-          y="1466"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
-        <line
-          x1="24"
-          y1="1484"
-          x2="52"
-          y2="1484"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#domain2levels-triangle)"
-        />
-        <text
-          x="60"
-          y="1488"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Realization
-        </text>
-        <line
-          x1="128"
-          y1="1484"
-          x2="156"
-          y2="1484"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#domain2levels-open)"
-        />
-        <text
-          x="164"
-          y="1488"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
-        <text
-          x="420"
-          y="1488"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Underlined member · static
-        </text>
-        <rect
-          x="572"
-          y="1476"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="1"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="608"
-          y="1488"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed class · detailed in another view
-        </text>
-        <rect
-          x="24"
-          y="1501"
-          width="20"
-          height="12"
-          rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
-          stroke-width="1"
-        />
-        <text
-          x="56"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zone · Clean layer
-        </text>
-        <rect
-          x="166"
-          y="1501"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
-        />
-        <text
-          x="202"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · pattern or group
-        </text>
-        <rect
-          x="372"
-          y="1501"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="408"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
-        </text>
-        <rect
-          x="518"
-          y="1501"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="554"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
-        <rect
-          x="700"
-          y="1501"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(23,33,42,0.65)"
-          stroke-width="1.25"
-          stroke-dasharray="9,4"
-        />
-        <text
-          x="736"
-          y="1513"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Aggregate frame · root and its members
-        </text>
+        <g transform="translate(0,428)">
+          <!-- Footnote -->
+          <text
+            x="24"
+            y="1296"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A level is born valid. LevelValidators picks the validator of the gameId outside any
+            level, its sectionOf() creates the section, and the section checks
+          </text>
+          <text
+            x="24"
+            y="1312"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            its own shape and holds its rules. LevelDefinition.of() builds no level without a valid
+            section, so AnyLevel is gone. Each level is one aggregate,
+          </text>
+          <text
+            x="24"
+            y="1328"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            with the gameId and the levelId as its identity (decision 4). LevelValidators finds a
+            validator with GameId.equals(), never with a Map (decision 5).
+          </text>
+          <text
+            x="24"
+            y="1344"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A game with no entry, as Lines and Merge, gives game-without-levels. View 1.5 details
+            LevelOrder, LevelVersion, TopologyId, Coordinate and Rotation.
+          </text>
+          <text
+            x="24"
+            y="1360"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            FitLevelValidator finds the Topology of the level in Topologies with
+            TopologyId.equals(), never with a Map, and FitSection checks A5 on it (decision 6).
+          </text>
+          <text
+            x="24"
+            y="1376"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A topology with no entry gives unknown-topology. decideReplace(stored) decides the
+            version rule of S3-10 over the stored state (#174). docs/level-format.md gives the
+            shared level format.
+          </text>
+          <text
+            x="24"
+            y="1392"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Topology holds, turns and moves a cell. A triangle move keeps the orientation of the
+            cell (#229). A new topology adds one class and one entry of Topologies.
+          </text>
+          <text
+            x="24"
+            y="1408"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Topology turns a cell by a Rotation, a value object of src/domain/level/, so no shared
+            file of the level imports level/fit/ (#221).
+          </text>
+          <text
+            x="24"
+            y="1424"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelDefinition holds a section of type TSection, so its use arrow goes to LevelSection,
+            the bound of TSection. FitSection and SortSection implement LevelSection (#224).
+          </text>
+          <text
+            x="24"
+            y="1440"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            StoredLevel is the stored state of one level. Its factories build the three states, and
+            replaceWith(incoming) runs the version rule of S3-10 (#293).
+          </text>
+          <text
+            x="24"
+            y="1456"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            AbsentStoredLevel takes the incoming copy. ValidStoredLevel asks the stored copy: a
+            lower version gives older-version, and an equal version with other
+          </text>
+          <text
+            x="24"
+            y="1472"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            content gives changed-content (#305). BrokenStoredLevel compares the stored version
+            alone, when it holds a valid one, because it has no content to repeat.
+          </text>
+        </g>
+        <g transform="translate(0,476)">
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="1448"
+            x2="1016"
+            y2="1448"
+            stroke="rgba(23,33,42,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="1466"
+            fill="#5b6873"
+            font-size="8"
+            font-family="'IBM Plex Mono', monospace"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
+          <line
+            x1="24"
+            y1="1484"
+            x2="52"
+            y2="1484"
+            stroke="#17212a"
+            stroke-width="1"
+            stroke-dasharray="5,4"
+            marker-end="url(#domain2levels-triangle)"
+          />
+          <text
+            x="60"
+            y="1488"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Realization
+          </text>
+          <line
+            x1="128"
+            y1="1484"
+            x2="156"
+            y2="1484"
+            stroke="#5b6873"
+            stroke-width="1"
+            marker-end="url(#domain2levels-open)"
+          />
+          <text
+            x="164"
+            y="1488"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Use · attribute, parameter, return, local or new
+          </text>
+          <text
+            x="420"
+            y="1488"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Underlined member · static
+          </text>
+          <rect
+            x="572"
+            y="1476"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="608"
+            y="1488"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Dashed class · detailed in another view
+          </text>
+          <line
+            x1="800"
+            y1="1484"
+            x2="828"
+            y2="1484"
+            stroke="#17212a"
+            stroke-width="1"
+            marker-end="url(#domain2levels-triangle)"
+          />
+          <text
+            x="836"
+            y="1488"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Solid line · generalization
+          </text>
+          <rect
+            x="24"
+            y="1501"
+            width="20"
+            height="12"
+            rx="2"
+            fill="#f9f4dc"
+            stroke="rgba(180,83,9,0.45)"
+            stroke-width="1"
+          />
+          <text
+            x="56"
+            y="1513"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Zone · Clean layer
+          </text>
+          <rect
+            x="166"
+            y="1501"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(91,104,115,0.55)"
+            stroke-width="1"
+            stroke-dasharray="4,4"
+          />
+          <text
+            x="202"
+            y="1513"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Dashed frame · pattern or group
+          </text>
+          <rect
+            x="372"
+            y="1501"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(15,111,116,0.10)"
+            stroke="#0f6f74"
+            stroke-width="1"
+          />
+          <text
+            x="408"
+            y="1513"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Teal · focal class
+          </text>
+          <rect
+            x="518"
+            y="1501"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="0.8"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="554"
+            y="1513"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Corner box · type parameters
+          </text>
+          <rect
+            x="700"
+            y="1501"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(23,33,42,0.65)"
+            stroke-width="1.25"
+            stroke-dasharray="9,4"
+          />
+          <text
+            x="736"
+            y="1513"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Aggregate frame · root and its members
+          </text>
+        </g>
       </svg>
     </div>
   </body>

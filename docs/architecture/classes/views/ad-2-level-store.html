@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Part 3 · View 2 of 5</p>
       <h1>Level and user store: Drizzle adapters and their row mappers</h1>
       <svg
-        viewBox="0 0 1040 1118"
+        viewBox="0 0 1040 1134"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ad2levelstore-title ad2levelstore-desc"
@@ -81,9 +81,11 @@
           LevelFinder and LevelUpdater, one per use case, which view 2.3 draws (#193).
           LevelRowMapper restores each stored row through the validator that LevelValidators finds
           for its gameId, so each LevelDefinition is valid; a row that no validator accepts is a
-          broken row with its reason and its stored version: list() gives it apart, findFor() gives
-          no level for it, and update() passes it to the change as the broken state (#147), whose
-          change asks decideReplace() of the incoming level (#174).
+          broken row: list() gives it apart with its reason, findFor() gives no level for it, and
+          update() passes it to the change as the broken state (#147), which keeps only its stored
+          version (#409). The change asks decideReplace() of the incoming level (#174). A dashed
+          StoredLevel box stands for the stored state of view 1.2, which LevelRowMapper builds as a
+          valid or a broken state through its factories (#293).
         </desc>
         <defs>
           <marker
@@ -264,6 +266,14 @@
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
+        <!-- LevelRowMapper builds each StoredLevel: use with a verb (return of toStoredLevel(), #293); routed under LevelRepository -->
+        <path
+          d="M340 496 L340 776 Q340 784 348 784 L632 784 Q640 784 640 792 L640 836"
+          fill="none"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#ad2levelstore-open)"
+        />
         <!-- Arrow labels and multiplicities -->
         <rect x="306" y="314" width="32" height="12" rx="2" fill="#e2ebf8" />
         <text
@@ -324,6 +334,18 @@
           letter-spacing="0.06em"
         >
           MAPS
+        </text>
+        <rect x="470" y="758" width="44" height="12" rx="2" fill="#efe7f8" />
+        <text
+          x="492"
+          y="767"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          BUILDS
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
         <rect x="36" y="35" width="360" height="12" rx="2" fill="#e2ebf8" />
@@ -563,16 +585,8 @@
         >
           + toStoredLevel(row: LevelRow, validators: LevelValidators):
         </text>
-        <text
-          textLength="282"
-          lengthAdjust="spacingAndGlyphs"
-          x="150"
-          y="440"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
-          Exclude&lt;StoredLevel, { readonly state: 'absent' }&gt;
+        <text x="150" y="440" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          StoredLevel
         </text>
         <text
           textLength="304"
@@ -799,6 +813,40 @@
         >
           LevelDefinition
         </text>
+        <!-- Class: StoredLevel (PART 1 · VIEW 2) -->
+        <rect
+          x="544"
+          y="836"
+          width="192"
+          height="48"
+          rx="6"
+          fill="#ffffff"
+          stroke="#5b6873"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+        />
+        <text
+          x="640"
+          y="854"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.14em"
+        >
+          PART 1 · VIEW 2
+        </text>
+        <text
+          x="640"
+          y="872"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          StoredLevel
+        </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="456"
@@ -822,6 +870,16 @@
           TSection
         </text>
         <!-- Footnote -->
+        <text
+          x="24"
+          y="1028"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          LevelRowMapper.toStoredLevel() builds the valid and the broken state of StoredLevel
+          through its factories, and DrizzleLevelRepository builds the absent state (#293).
+        </text>
         <text
           x="24"
           y="932"
@@ -882,8 +940,8 @@
           LevelRepository takes its four operations from its roles LevelLister, LevelHolder,
           LevelFinder and LevelUpdater, one per use case (Part 2, view 3; decision 23, #193).
         </text>
-        <!-- Legend: moved down 16 for the footnote line of #193 -->
-        <g transform="translate(0,16)">
+        <!-- Legend: moved down 32 for the footnote lines of #193 and #293 -->
+        <g transform="translate(0,32)">
           <line
             x1="24"
             y1="1020"

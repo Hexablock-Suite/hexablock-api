@@ -23,7 +23,7 @@ const FIELDS_PROBLEM =
 // Translates between LevelDto and LevelDefinition (decision 12). The
 // controller holds no translation code. The mapper builds the values of the
 // common part of each level, so the use case gets them built. It keeps the
-// section as it arrives: only the strategy of the gameId knows the section
+// section as it arrives: only the LevelValidator of the gameId knows the section
 // type, and a mapper never picks one (#77, decision 5). Each problem names
 // its level by its gameId and levelId, so a client can show it.
 export const LevelDtoMapper = {

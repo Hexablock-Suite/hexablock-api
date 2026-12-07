@@ -16,9 +16,9 @@ export type LevelRow = typeof levels.$inferSelect;
 // Turns a levels row into a LevelDefinition and back (DS-6, classes.md
 // decision 5). A level is born valid (#77), also from the database:
 // restoredLevel() builds the values of the common part and asks
-// LevelValidators for the strategy of the row's gameId, which builds the
+// LevelValidators for the LevelValidator of the row's gameId, which builds the
 // section. The mapper never picks a section type, so a new variant with
-// level files changes no code here. A row that no strategy accepts is a
+// level files changes no code here. A row that no LevelValidator accepts is a
 // broken row, not a level (#147): toStoredLevel() keeps only its version, when
 // the version column passes the rule of LevelVersion, and toListedLevels()
 // gives the code of its first broken rule.

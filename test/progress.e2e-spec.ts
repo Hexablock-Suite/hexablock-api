@@ -52,6 +52,18 @@ describe('progress endpoints (API-FR-02, API-FR-06)', () => {
     expect(readBack.body.highScore).toBe(120);
   });
 
+  it('should_return_a_body_without_user_id_when_a_progress_is_synced_and_read', async () => {
+    const { token } = await signIn('ada');
+
+    const synced = await sync(token, { gameId: 'hexa-fit', results: [FIT_LEVEL] });
+    const readBack = await read(token, 'hexa-fit');
+
+    const fields = ['gameId', 'highScore', 'results', 'updatedAt'];
+    expect(Object.keys(synced.body).sort()).toEqual(fields);
+    expect(Object.keys(readBack.body).sort()).toEqual(fields);
+    expect(readBack.body).toEqual(synced.body);
+  });
+
   const storedRows = (userId: string) =>
     testApp.database.db.select().from(progress).where(eq(progress.userId, userId));
 
