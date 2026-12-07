@@ -114,8 +114,9 @@ class ModuleSurface {
     private readonly checker: ts.TypeChecker,
   ) {}
 
-  // Every class counts, exported or not: a class that its module does not
-  // export can still reach another module through an exported base class. An
+  // Every class declaration and every class expression counts, exported or
+  // not: a class that its module does not export can still reach another
+  // module through an exported base class. An
   // interface counts only when its module exports it, because an interface
   // that stays inside its module names a record and is no part of the surface.
   sites(): string[] {
@@ -143,7 +144,10 @@ class ModuleSurface {
   private checkedStatements(): ts.Node[] {
     const exported = this.exportedDeclarations();
     return this.declarations().filter(
-      (declaration) => exported.has(declaration) || ts.isClassDeclaration(declaration),
+      (declaration) =>
+        exported.has(declaration) ||
+        ts.isClassDeclaration(declaration) ||
+        classExpressionOf(declaration),
     );
   }
 
@@ -173,8 +177,11 @@ class ModuleSurface {
   }
 
   private checkDeclaration(node: ts.Node): void {
+    const expression = classExpressionOf(node);
     if (ts.isClassDeclaration(node)) {
-      this.checkClass(node);
+      this.checkClass(node, node.name?.text ?? 'default');
+    } else if (expression !== undefined) {
+      this.checkClass(expression, this.text((node as ts.VariableDeclaration).name));
     } else if (ts.isInterfaceDeclaration(node)) {
       this.checkInterface(node);
     } else if (ts.isTypeAliasDeclaration(node)) {
@@ -186,8 +193,7 @@ class ModuleSurface {
     }
   }
 
-  private checkClass(node: ts.ClassDeclaration): void {
-    const owner = node.name?.text ?? 'default';
+  private checkClass(node: ts.ClassLikeDeclaration, owner: string): void {
     const valueObject = node.members.some(
       (member) => ts.isMethodDeclaration(member) && DELIVERY_OPERATIONS.has(this.text(member.name)),
     );
@@ -254,13 +260,14 @@ class ModuleSurface {
 
   // Tells if every return of a public method of an instance gives a stored
   // part of `this`, or a copy of one. The name does not matter. A method that
-  // is static or has no body passes, and so does a method with a written
-  // return type boolean: the rule lets a boolean pass.
+  // is static or has no body passes, and so does a method whose return type is
+  // boolean, written or resolved by the checker: the rule lets a boolean pass.
+  // A Promise of a boolean and a boolean that may be undefined do not pass.
   private returnsStoredPart(node: ts.MethodDeclaration): boolean {
     if (
       node.body === undefined ||
       (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static) !== 0 ||
-      node.type?.kind === ts.SyntaxKind.BooleanKeyword
+      this.returnTypeOf(node)?.kind === ts.SyntaxKind.BooleanKeyword
     ) {
       return false;
     }
@@ -439,6 +446,16 @@ function returnsClass(type: ts.TypeNode | undefined, owner: string): boolean {
   }
   const name = ts.idText(type.typeName);
   return name === owner || (name === 'Result' && returnsClass(type.typeArguments?.[0], owner));
+}
+
+// The class expression that a variable declaration holds, such as
+// `const Shelf = class { ... }`.
+function classExpressionOf(node: ts.Node): ts.ClassExpression | undefined {
+  return ts.isVariableDeclaration(node) &&
+    node.initializer !== undefined &&
+    ts.isClassExpression(node.initializer)
+    ? node.initializer
+    : undefined;
 }
 
 // Removes the parentheses, the casts and the non-null marks around an expression.

@@ -18,6 +18,8 @@ export class Scoreboard {
   private readonly items: readonly Score[];
   private readonly record: Pair;
   private readonly structured: Pair;
+  private readonly waiting: Promise<boolean>;
+  private readonly maybeSeen: boolean | undefined;
 
   constructor(
     best: Score,
@@ -32,6 +34,8 @@ export class Scoreboard {
     this.items = items;
     this.record = record;
     this.structured = record;
+    this.waiting = Promise.resolve(true);
+    this.maybeSeen = undefined;
   }
 
   best(): Score {
@@ -79,6 +83,15 @@ export class Scoreboard {
     return (this.items as Score[]).slice();
   }
 
+  // Only a boolean passes. A promise of a boolean and an optional boolean do not.
+  pending(): Promise<boolean> {
+    return this.waiting;
+  }
+
+  perhaps(): boolean | undefined {
+    return this.maybeSeen;
+  }
+
   // Every return gives a stored part, so the branch does not matter.
   either(first: boolean): Score {
     if (first) {
@@ -101,6 +114,21 @@ class Hidden {
   }
 }
 
+// Wrong example: a class expression that the module keeps to itself. An
+// exported one cannot have a private field, because TypeScript cannot write
+// its declaration.
+const Shelf = class {
+  readonly #score: Score;
+
+  constructor(score: Score) {
+    this.#score = score;
+  }
+
+  entry(): Score {
+    return this.#score;
+  }
+};
+
 export function holdOf(score: Score): Hidden {
   return new Hidden(score);
 }
@@ -118,6 +146,11 @@ export class Tally {
   }
 
   hasSeen(): boolean {
+    return this.seen;
+  }
+
+  // The resolved return type is boolean, so no written type is needed.
+  isSeen() {
     return this.seen;
   }
 

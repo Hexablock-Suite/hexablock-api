@@ -149,13 +149,30 @@ describe('domain surface gate', () => {
         'Scoreboard.cloned field-read',
         'Scoreboard.cast field-read',
         'Scoreboard.parenthesized field-read',
+        'Scoreboard.pending field-read',
+        'Scoreboard.perhaps field-read',
         'Scoreboard.either field-read',
         'Hidden.held field-read',
+        'Shelf.entry field-read',
       ]);
     });
 
     it('should_accept_the_method_when_it_returns_a_boolean', () => {
+      // A written boolean and a boolean that the checker resolves.
       expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.hasSeen field-read');
+      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.isSeen field-read');
+    });
+
+    it('should_report_the_method_when_it_returns_a_promise_or_an_optional_boolean', () => {
+      expect(sitesIn('stored-part-read.ts')).toEqual(
+        expect.arrayContaining(['Scoreboard.pending field-read', 'Scoreboard.perhaps field-read']),
+      );
+    });
+
+    it('should_report_the_method_when_the_class_is_a_class_expression', () => {
+      expect(sitesIn('stored-part-read.ts')).toEqual(
+        expect.arrayContaining(['Shelf.entry field-read']),
+      );
     });
 
     it('should_accept_the_method_when_it_builds_a_new_value', () => {
