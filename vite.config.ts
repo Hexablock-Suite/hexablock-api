@@ -86,10 +86,14 @@ export default defineConfig({
       {
         files: CLEAN_TEST_FILES,
         rules: {
-          'no-restricted-globals': ['error', { name: 'vi', message: NO_TEST_DOUBLE }],
+          'no-restricted-globals': [
+            'error',
+            { name: 'vi', message: NO_TEST_DOUBLE },
+            { name: 'vitest', message: NO_TEST_DOUBLE },
+          ],
           'no-restricted-imports': [
             'error',
-            { paths: [{ name: 'vitest', importNames: ['vi'], message: NO_TEST_DOUBLE }] },
+            { paths: [{ name: 'vitest', importNames: ['vi', 'vitest'], message: NO_TEST_DOUBLE }] },
           ],
         },
       },
