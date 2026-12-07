@@ -3,16 +3,25 @@ import { valueOrThrow } from '../shared/result.js';
 import type { UserId } from '../shared/user-id.js';
 import type { Username } from '../shared/username.js';
 
+// The one operation that a value needs to be ranked on a board: it tells if
+// this value is better than another value of its type. A full tie is not
+// equality, so the interface asks no equals() (decision of #83). RankedBoard,
+// BoardEntry and their receivers bound their value by it, so the bound is
+// written once (#409).
+export interface Rankable<T> {
+  isBetterThan(other: T): boolean;
+}
+
 // The receiver of the rows of a RankedBoard. RankedBoard.deliverTo() calls it
 // once per row, in board order. Only the border implements it, for example a
 // DTO mapper.
-export interface RankedBoardReceiver<T extends { isBetterThan(other: T): boolean }> {
+export interface RankedBoardReceiver<T extends Rankable<T>> {
   receive(rank: Rank, entry: BoardEntry<T>): void;
 }
 
 // The receiver of the values of a BoardEntry. BoardEntry.deliverTo() calls it
 // once. Only the border implements it, for example a DTO mapper.
-export interface BoardEntryReceiver<T extends { isBetterThan(other: T): boolean }> {
+export interface BoardEntryReceiver<T extends Rankable<T>> {
   receive(userId: UserId, username: Username, result: T): void;
 }
 
@@ -25,7 +34,7 @@ export interface BoardEntryReceiver<T extends { isBetterThan(other: T): boolean 
 // built, as LevelResult.of() takes the four parts of a result, the order
 // asks the peer operations isBetterThan() and comesBeforeByUser(), and
 // deliverTo() gives the values to a receiver of the border.
-export class BoardEntry<T extends { isBetterThan(other: T): boolean }> {
+export class BoardEntry<T extends Rankable<T>> {
   private constructor(
     private readonly userId: UserId,
     private readonly username: Username,
@@ -35,11 +44,7 @@ export class BoardEntry<T extends { isBetterThan(other: T): boolean }> {
   // Takes the three values built: the border builds them, as it builds every
   // domain value. No pair of built values breaks a rule, so the factory
   // cannot fail and gives the entry itself.
-  static of<T extends { isBetterThan(other: T): boolean }>(
-    userId: UserId,
-    username: Username,
-    result: T,
-  ): BoardEntry<T> {
+  static of<T extends Rankable<T>>(userId: UserId, username: Username, result: T): BoardEntry<T> {
     return new BoardEntry(userId, username, result);
   }
 
@@ -67,7 +72,7 @@ export class BoardEntry<T extends { isBetterThan(other: T): boolean }> {
 
 // One row of the board, as the factory of the board keeps it: an entry and
 // its rank.
-interface Row<T extends { isBetterThan(other: T): boolean }> {
+interface Row<T extends Rankable<T>> {
   readonly rank: Rank;
   readonly entry: BoardEntry<T>;
 }
@@ -82,15 +87,13 @@ interface Row<T extends { isBetterThan(other: T): boolean }> {
 // adds the results of each player up, the use case
 // holds the board that this factory builds and orders nothing, and the
 // adapter adds no order (classes.md decision 2).
-export class RankedBoard<T extends { isBetterThan(other: T): boolean }> {
+export class RankedBoard<T extends Rankable<T>> {
   private constructor(private readonly rows: readonly Row<T>[]) {}
 
   // The entries name the player and hold the value that ranks the player.
   // The factory takes them built and keeps its own copy, so the caller
   // cannot change the board afterwards.
-  static of<T extends { isBetterThan(other: T): boolean }>(
-    entries: readonly BoardEntry<T>[],
-  ): RankedBoard<T> {
+  static of<T extends Rankable<T>>(entries: readonly BoardEntry<T>[]): RankedBoard<T> {
     const ordered = entries.toSorted((one, other) => {
       if (one.isBetterThan(other)) return -1;
       if (other.isBetterThan(one)) return 1;

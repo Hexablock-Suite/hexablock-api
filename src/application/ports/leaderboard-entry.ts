@@ -1,4 +1,4 @@
-import type { BoardEntry } from '../../domain/progress/ranked-board.js';
+import type { BoardEntry, Rankable } from '../../domain/progress/ranked-board.js';
 
 // One row of a leaderboard (API-FR-03): the player, the Username of the
 // account of the player and the domain value that ranks the player. TResult
@@ -11,8 +11,7 @@ import type { BoardEntry } from '../../domain/progress/ranked-board.js';
 // in the value object that TResult names (classes.md decision 2). It is an
 // alias of BoardEntry of the domain, the entry that RankedBoard.of() takes,
 // so the shape has one declaration (#213). Since #293, BoardEntry is the
-// value object class of the domain, and the bound on TResult is its bound:
-// the alias names the same bound, because a type alias repeats the bound of
-// the type that it aliases.
-export type LeaderboardEntry<TResult extends { isBetterThan(other: TResult): boolean }> =
-  BoardEntry<TResult>;
+// value object class of the domain, and the bound on TResult is its bound,
+// Rankable<TResult>, because a type alias repeats the bound of the type that
+// it aliases.
+export type LeaderboardEntry<TResult extends Rankable<TResult>> = BoardEntry<TResult>;

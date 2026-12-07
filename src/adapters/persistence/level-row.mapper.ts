@@ -19,8 +19,9 @@ export type LevelRow = typeof levels.$inferSelect;
 // LevelValidators for the LevelValidator of the row's gameId, which builds the
 // section. The mapper never picks a section type, so a new variant with
 // level files changes no code here. A row that no LevelValidator accepts is a
-// broken row, not a level (#147): it keeps the code of its first broken rule
-// and its version when the version column passes the rule of LevelVersion.
+// broken row, not a level (#147): toStoredLevel() keeps only its version, when
+// the version column passes the rule of LevelVersion, and toListedLevels()
+// gives the code of its first broken rule.
 // toStoredLevel() builds each state of StoredLevel through its factories,
 // and toRow() receives the value of each part, while the section delivers its
 // parts as the JSON of the shared level format.
@@ -31,7 +32,7 @@ export const LevelRowMapper = {
       return StoredLevel.valid(level.value);
     }
     const version = LevelVersion.of(row.version);
-    return StoredLevel.broken(level.error, version.ok ? version.value : null);
+    return StoredLevel.broken(version.ok ? version.value : null);
   },
 
   // Sorts nothing: the rows come in the order of the port.
