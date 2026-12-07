@@ -114,9 +114,10 @@ class ModuleSurface {
     private readonly checker: ts.TypeChecker,
   ) {}
 
-  // Every class declaration and every class expression counts, exported or
-  // not: a class that its module does not export can still reach another
-  // module through an exported base class. An
+  // Each top-level class declaration and each class expression that a
+  // top-level const names counts, exported or not: a class that its module
+  // does not export can still reach another module through an exported base
+  // class. A class nested in a function or a namespace is not read. An
   // interface counts only when its module exports it, because an interface
   // that stays inside its module names a record and is no part of the surface.
   sites(): string[] {
