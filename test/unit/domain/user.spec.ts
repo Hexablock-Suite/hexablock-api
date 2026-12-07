@@ -1,10 +1,9 @@
-import { PasswordAttempt } from '../../../src/domain/user/password-attempt.js';
 import { PasswordHash } from '../../../src/domain/user/password-hash.js';
 import { User } from '../../../src/domain/user/user.js';
 import { UserId } from '../../../src/domain/shared/user-id.js';
 import { Username } from '../../../src/domain/shared/username.js';
-import { RecordingVerifier, failingVerifier } from '../../support/auth/fakes.js';
 import { deliveredBy, keyDeliveredBy, userPartsOf } from '../../support/recording-receiver.js';
+import { UserTestApi } from '../../support/testing-api/user.test-api.js';
 import { testUserId } from '../../support/user-ids.js';
 import { valueOf } from '../../support/result.js';
 
@@ -130,32 +129,42 @@ describe('User serialization', () => {
 // #91: the user checks a typed password, so no caller reads its hash.
 // #98: the typed text is a PasswordAttempt, not a string.
 describe('User password check', () => {
-  const ATTEMPT = PasswordAttempt.of('correct horse');
+  let user: UserTestApi;
 
-  it('should_give_the_answer_of_the_verifier_when_a_typed_password_is_checked', async () => {
-    const user = userOf(1, 'ada', '$one');
+  beforeEach(() => {
+    user = new UserTestApi().givenAUserWithHash('ada', '$one');
+  });
 
-    expect(await user.passwordMatches(ATTEMPT, new RecordingVerifier(true))).toBe(true);
-    expect(await user.passwordMatches(ATTEMPT, new RecordingVerifier(false))).toBe(false);
+  it('should_match_the_password_when_the_verifier_accepts_the_typed_password', async () => {
+    user.givenTheVerifierAnswers(true);
+
+    await user.whenCheckingTheTypedPassword('correct horse');
+
+    user.thenThePasswordMatches();
+  });
+
+  it('should_not_match_the_password_when_the_verifier_rejects_the_typed_password', async () => {
+    user.givenTheVerifierAnswers(false);
+
+    await user.whenCheckingTheTypedPassword('correct horse');
+
+    user.thenThePasswordDoesNotMatch();
   });
 
   it('should_pass_the_attempt_and_its_own_hash_to_the_verifier_when_a_typed_password_is_checked', async () => {
-    const hash = valueOf(PasswordHash.from('$one'));
-    const user = User.register(valueOf(UserId.from(testUserId(1))), nameOf('ada'), hash);
-    const verifier = new RecordingVerifier(true);
-    const short = PasswordAttempt.of('short');
+    user.givenTheVerifierAnswers(true);
 
-    await user.passwordMatches(short, verifier);
+    await user.whenCheckingTheTypedPassword('short');
 
-    expect(verifier.calls).toHaveLength(1);
-    expect(verifier.calls[0][0]).toBe(short);
-    expect(verifier.calls[0][1]).toBe(hash);
+    user.thenTheVerifierGotTheAttemptAndTheHashOfTheUser();
   });
 
   it('should_reject_with_the_failure_of_the_verifier_when_the_check_fails', async () => {
     const failure = new Error('hasher is down');
-    const user = userOf(1, 'ada', '$one');
+    user.givenTheVerifierFailsWith(failure);
 
-    await expect(user.passwordMatches(ATTEMPT, failingVerifier(failure))).rejects.toBe(failure);
+    await user.whenCheckingTheTypedPassword('correct horse');
+
+    user.thenTheCheckRejectsWith(failure);
   });
 });
