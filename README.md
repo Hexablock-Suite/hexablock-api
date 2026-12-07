@@ -45,7 +45,7 @@ error the `ErrorDto` body. [docs/architecture/](docs/architecture/) draws the de
 The API follows Clean Architecture with four layers (statement §3.4). Every source dependency
 points toward the domain.
 
-![The four Clean layers as concentric rings: the entities in the centre, then the use cases and their ports, the interface adapters, and the frameworks and drivers outside](docs/architecture/layers/views/layers-1-rings.png)
+![The four Clean layers as concentric rings: the entities in the centre, then the use cases with their ports on the border, the interface adapters with the adapter of each port, and the frameworks and drivers outside](docs/architecture/layers/views/layers-1-rings.png)
 
 | Layer                      | Folder                                                                      | What lives there                                                                                                                                                   |
 | -------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -161,7 +161,7 @@ its own adds a `LevelProblem` code ([docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.m
 See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
 and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classes.md).
 
-![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects and the level validators](docs/architecture/extensibility/views/ext-1-overview.png)
+![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects and the level validators; the extension points are teal: UseCase, the driver ports, the output ports and LevelValidator](docs/architecture/extensibility/views/ext-1-overview.png)
 
 [View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes).
 The application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame

@@ -63,7 +63,7 @@
       <p class="eyebrow">Layers · View 1 of 1</p>
       <h1>The four Clean layers as concentric rings</h1>
       <svg
-        viewBox="0 0 1040 924"
+        viewBox="0 0 1040 1140"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="rings-title rings-desc"
@@ -73,7 +73,16 @@
           Four concentric rings: layer 1, the entities in src/domain, in the yellow centre; layer 2,
           the use cases and their ports in src/application, in purple; layer 3, the interface
           adapters in src/adapters, in light blue; layer 4, the frameworks and drivers in
-          src/infrastructure, in dark blue on the outside. Arrows on both sides point toward the
+          src/infrastructure, in dark blue on the outside. The ports of layer 2 sit on the border of
+          layer 2 and their adapters sit in layer 3, joined by dashed arrows with a hollow head. On
+          the east border, UserRepository, ProgressRepository, LevelRepository, GlobalBoardReader
+          and LevelBoardReader are implemented by DrizzleUserRepository, DrizzleProgressRepository,
+          DrizzleLevelRepository and DrizzleLeaderboardReader, which implements both readers. On the
+          west border, Clock, Stopwatch, Logger, TokenIssuer, PasswordHasher and UserIdGenerator are
+          implemented by SystemClock, PerformanceStopwatch, NestLogger, JwtTokenIssuer,
+          ScryptPasswordHasher and RandomUserIdGenerator, grouped by the folders clock, logging, jwt
+          and crypto. On the south border, the nine input ports are implemented by the use cases and
+          called by the four controllers of the http folder. Arrows on both sides point toward the
           centre, because every source dependency points inward.
         </desc>
         <defs>
@@ -88,92 +97,103 @@
           >
             <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
           </marker>
+          <marker
+            id="rings-triangle"
+            markerWidth="12"
+            markerHeight="10"
+            refX="11"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <polygon points="0 0, 12 5, 0 10" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+          </marker>
         </defs>
         <rect width="100%" height="100%" fill="#f3f5f6" />
         <!-- Rings: outer to inner, so each inner ring paints over the one around it -->
         <circle
           cx="520"
-          cy="420"
-          r="380"
+          cy="510"
+          r="490"
           fill="#cfdcf3"
           stroke="rgba(30,58,138,0.50)"
           stroke-width="1"
         />
         <circle
           cx="520"
-          cy="420"
-          r="290"
+          cy="510"
+          r="410"
           fill="#e2ebf8"
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
         <circle
           cx="520"
-          cy="420"
-          r="200"
+          cy="510"
+          r="250"
           fill="#efe7f8"
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
         <circle
           cx="520"
-          cy="420"
+          cy="510"
           r="110"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <!-- Dependencies: one arrow per boundary on each side, toward the centre -->
+        <!-- Dependencies: one arrow per boundary on each diagonal, toward the centre -->
         <line
-          x1="202"
-          y1="460"
-          x2="258"
-          y2="460"
+          x1="838.2"
+          y1="191.8"
+          x2="785.2"
+          y2="244.8"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
         />
         <line
-          x1="292"
-          y1="460"
-          x2="348"
-          y2="460"
+          x1="725.1"
+          y1="304.9"
+          x2="672.0"
+          y2="358.0"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
         />
         <line
-          x1="382"
-          y1="460"
-          x2="438"
-          y2="460"
+          x1="640.2"
+          y1="389.8"
+          x2="583.6"
+          y2="446.4"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
         />
         <line
-          x1="838"
-          y1="460"
-          x2="782"
-          y2="460"
+          x1="201.8"
+          y1="191.8"
+          x2="254.8"
+          y2="244.8"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
         />
         <line
-          x1="748"
-          y1="460"
-          x2="692"
-          y2="460"
+          x1="314.9"
+          y1="304.9"
+          x2="368.0"
+          y2="358.0"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
         />
         <line
-          x1="658"
-          y1="460"
-          x2="602"
-          y2="460"
+          x1="399.8"
+          y1="389.8"
+          x2="456.4"
+          y2="446.4"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
@@ -181,7 +201,7 @@
         <!-- Ring labels and contents -->
         <text
           x="520"
-          y="68"
+          y="48"
           fill="#1e3a8a"
           font-size="8"
           font-weight="500"
@@ -193,7 +213,7 @@
         </text>
         <text
           x="520"
-          y="86"
+          y="66"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -203,7 +223,7 @@
         </text>
         <text
           x="520"
-          y="740"
+          y="955"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -213,7 +233,7 @@
         </text>
         <text
           x="520"
-          y="755"
+          y="970"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -223,7 +243,7 @@
         </text>
         <text
           x="520"
-          y="158"
+          y="128"
           fill="#1d4ed8"
           font-size="8"
           font-weight="500"
@@ -235,7 +255,7 @@
         </text>
         <text
           x="520"
-          y="176"
+          y="146"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -245,37 +265,7 @@
         </text>
         <text
           x="520"
-          y="650"
-          fill="#17212a"
-          font-size="10"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          HTTP mappers · bearer token · error filter
-        </text>
-        <text
-          x="520"
-          y="665"
-          fill="#17212a"
-          font-size="10"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          Drizzle repositories · row mappers
-        </text>
-        <text
-          x="520"
-          y="680"
-          fill="#17212a"
-          font-size="10"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          clock, JWT, scrypt and logger adapters
-        </text>
-        <text
-          x="520"
-          y="248"
+          y="288"
           fill="#7e22ce"
           font-size="8"
           font-weight="500"
@@ -287,7 +277,7 @@
         </text>
         <text
           x="520"
-          y="266"
+          y="306"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -297,27 +287,17 @@
         </text>
         <text
           x="520"
-          y="560"
+          y="321"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
-          input ports · output ports
+          aspects (Q12)
         </text>
         <text
           x="520"
-          y="575"
-          fill="#17212a"
-          font-size="10"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          Clock and Logger ports · aspects (Q12)
-        </text>
-        <text
-          x="520"
-          y="382"
+          y="472"
           fill="#b45309"
           font-size="8"
           font-weight="500"
@@ -329,7 +309,7 @@
         </text>
         <text
           x="520"
-          y="400"
+          y="490"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -339,7 +319,7 @@
         </text>
         <text
           x="520"
-          y="428"
+          y="518"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -349,7 +329,7 @@
         </text>
         <text
           x="520"
-          y="443"
+          y="533"
           fill="#17212a"
           font-size="10"
           font-family="'IBM Plex Sans', sans-serif"
@@ -357,11 +337,760 @@
         >
           LevelDefinition · LevelValidators
         </text>
+        <!-- Persistence: the output ports of layer 2 on the east border, with the Drizzle adapters of layer 3 -->
+        <rect
+          x="661.5"
+          y="448.5"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="715.532206467778"
+          y="461.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          UserRepository
+        </text>
+        <rect
+          x="665.6"
+          y="474.5"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="719.6443242867208"
+          y="487.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ProgressRepository
+        </text>
+        <rect
+          x="667.0"
+          y="500.5"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="721"
+          y="513.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LevelRepository
+        </text>
+        <rect
+          x="665.6"
+          y="526.5"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="719.6443242867208"
+          y="539.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          GlobalBoardReader
+        </text>
+        <rect
+          x="661.5"
+          y="552.5"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="715.532206467778"
+          y="565.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LevelBoardReader
+        </text>
+        <rect
+          x="791.5"
+          y="448.5"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="853.532206467778"
+          y="461.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          DrizzleUserRepository
+        </text>
+        <rect
+          x="795.6"
+          y="474.5"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="857.6443242867208"
+          y="487.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          DrizzleProgressRepository
+        </text>
+        <rect
+          x="797.0"
+          y="500.5"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="859"
+          y="513.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          DrizzleLevelRepository
+        </text>
+        <rect
+          x="795.6"
+          y="526.5"
+          width="124"
+          height="45"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="857.6443242867208"
+          y="552.2"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          DrizzleLeaderboardReader
+        </text>
+        <line
+          x1="791.5"
+          y1="458"
+          x2="769.5"
+          y2="458"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="795.6"
+          y1="484"
+          x2="773.6"
+          y2="484"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="797.0"
+          y1="510"
+          x2="775.0"
+          y2="510"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="795.6"
+          y1="536"
+          x2="773.6"
+          y2="536"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="795.6"
+          y1="562"
+          x2="769.5"
+          y2="562"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <text
+          x="790.9932571670834"
+          y="443.5"
+          fill="#1d4ed8"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          persistence/
+        </text>
+        <!-- System services: the driver ports of layer 2 on the west border, with their adapters of layer 3 -->
+        <rect
+          x="278.7"
+          y="419.0"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="332.65755776839404"
+          y="431.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Clock
+        </text>
+        <rect
+          x="271.7"
+          y="443.0"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="325.70234279796284"
+          y="455.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Stopwatch
+        </text>
+        <rect
+          x="265.4"
+          y="486.0"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="319.42085423657693"
+          y="498.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Logger
+        </text>
+        <rect
+          x="266.6"
+          y="529.0"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="320.62981257807934"
+          y="541.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          TokenIssuer
+        </text>
+        <rect
+          x="275.4"
+          y="572.0"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="329.44259560598005"
+          y="584.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PasswordHasher
+        </text>
+        <rect
+          x="284.0"
+          y="596.0"
+          width="108"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="337.95941914892956"
+          y="608.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          UserIdGenerator
+        </text>
+        <rect
+          x="132.7"
+          y="419.0"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="194.65755776839404"
+          y="431.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          SystemClock
+        </text>
+        <rect
+          x="125.7"
+          y="443.0"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="187.70234279796284"
+          y="455.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          PerformanceStopwatch
+        </text>
+        <rect
+          x="119.4"
+          y="486.0"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="181.42085423657693"
+          y="498.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          NestLogger
+        </text>
+        <rect
+          x="120.6"
+          y="529.0"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="182.62981257807934"
+          y="541.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          JwtTokenIssuer
+        </text>
+        <rect
+          x="129.4"
+          y="572.0"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="191.44259560598005"
+          y="584.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          ScryptPasswordHasher
+        </text>
+        <rect
+          x="138.0"
+          y="596.0"
+          width="124"
+          height="19"
+          rx="9.5"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="199.95941914892956"
+          y="608.7"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          RandomUserIdGenerator
+        </text>
+        <line
+          x1="256.7"
+          y1="428.5"
+          x2="278.7"
+          y2="428.5"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="249.7"
+          y1="452.5"
+          x2="271.7"
+          y2="452.5"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="243.4"
+          y1="495.5"
+          x2="265.4"
+          y2="495.5"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="244.6"
+          y1="538.5"
+          x2="266.6"
+          y2="538.5"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="253.4"
+          y1="581.5"
+          x2="275.4"
+          y2="581.5"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <line
+          x1="262.0"
+          y1="605.5"
+          x2="284.0"
+          y2="605.5"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
+        <text
+          x="142.00869581655923"
+          y="412"
+          fill="#1d4ed8"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          clock/
+        </text>
+        <text
+          x="123.9294455200295"
+          y="479"
+          fill="#1d4ed8"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          logging/
+        </text>
+        <text
+          x="122.28816607937858"
+          y="522"
+          fill="#1d4ed8"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          jwt/
+        </text>
+        <text
+          x="128.12503203485602"
+          y="565"
+          fill="#1d4ed8"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          crypto/
+        </text>
+        <!-- Input ports of layer 2 and the controllers of layer 3 that call them, on the south border -->
+        <rect
+          x="380.0"
+          y="658.0"
+          width="292"
+          height="62"
+          rx="6"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="384"
+          y="671"
+          fill="#7e22ce"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          INPUT PORTS · IMPLEMENTED BY THE USE CASES
+        </text>
+        <text
+          x="386"
+          y="685"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          RegisterUser
+        </text>
+        <text
+          x="386"
+          y="698"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Login
+        </text>
+        <text
+          x="386"
+          y="711"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          AuthenticateToken
+        </text>
+        <text
+          x="478"
+          y="685"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          SyncProgress
+        </text>
+        <text
+          x="478"
+          y="698"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          GetProgress
+        </text>
+        <text
+          x="478"
+          y="711"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          UpdateLevels
+        </text>
+        <text
+          x="550"
+          y="685"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          GetGlobalLeaderboard
+        </text>
+        <text
+          x="550"
+          y="698"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          GetLevelLeaderboard
+        </text>
+        <text
+          x="550"
+          y="711"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          GetLevels
+        </text>
+        <rect
+          x="370.0"
+          y="786.0"
+          width="300"
+          height="56"
+          rx="6"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="374"
+          y="799"
+          fill="#1d4ed8"
+          font-size="7.5"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.06em"
+        >
+          http/
+        </text>
+        <text
+          x="520"
+          y="817"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          AuthController · ProgressController
+        </text>
+        <text
+          x="520"
+          y="831"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          LeaderboardController · LevelsController
+        </text>
+        <line
+          x1="520"
+          y1="786"
+          x2="520"
+          y2="720"
+          stroke="#5b6873"
+          stroke-width="1"
+          marker-end="url(#rings-arrow)"
+        />
+        <text
+          x="528"
+          y="776"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          calls
+        </text>
         <!-- Legend -->
-        <line x1="24" y1="840" x2="1016" y2="840" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
+        <line
+          x1="24"
+          y1="1030"
+          x2="1016"
+          y2="1030"
+          stroke="rgba(23,33,42,0.10)"
+          stroke-width="0.8"
+        />
         <text
           x="24"
-          y="858"
+          y="1048"
           fill="#5b6873"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -371,7 +1100,7 @@
         </text>
         <rect
           x="24"
-          y="870"
+          y="1060"
           width="20"
           height="12"
           rx="2"
@@ -381,7 +1110,7 @@
         />
         <text
           x="52"
-          y="879"
+          y="1069"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -390,7 +1119,7 @@
         </text>
         <rect
           x="236"
-          y="870"
+          y="1060"
           width="20"
           height="12"
           rx="2"
@@ -400,7 +1129,7 @@
         />
         <text
           x="264"
-          y="879"
+          y="1069"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -409,7 +1138,7 @@
         </text>
         <rect
           x="448"
-          y="870"
+          y="1060"
           width="20"
           height="12"
           rx="2"
@@ -419,7 +1148,7 @@
         />
         <text
           x="476"
-          y="879"
+          y="1069"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -428,7 +1157,7 @@
         </text>
         <rect
           x="660"
-          y="870"
+          y="1060"
           width="20"
           height="12"
           rx="2"
@@ -438,7 +1167,7 @@
         />
         <text
           x="688"
-          y="879"
+          y="1069"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -447,25 +1176,82 @@
         </text>
         <line
           x1="24"
-          y1="902"
+          y1="1092"
           x2="52"
-          y2="902"
+          y2="1092"
           stroke="#5b6873"
           stroke-width="1"
           marker-end="url(#rings-arrow)"
         />
         <text
           x="60"
-          y="906"
+          y="1096"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"
         >
           Arrow · a source dependency; every one points toward the centre
         </text>
+        <line
+          x1="372"
+          y1="1092"
+          x2="400"
+          y2="1092"
+          stroke="#17212a"
+          stroke-width="1"
+          stroke-dasharray="3,2"
+          marker-end="url(#rings-triangle)"
+        />
         <text
-          x="448"
-          y="906"
+          x="408"
+          y="1096"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Implements · an adapter implements a port
+        </text>
+        <rect
+          x="616"
+          y="1086"
+          width="20"
+          height="12"
+          rx="6"
+          fill="#ffffff"
+          stroke="rgba(126,34,206,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="644"
+          y="1096"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Port · owned by layer 2
+        </text>
+        <rect
+          x="776"
+          y="1086"
+          width="20"
+          height="12"
+          rx="6"
+          fill="#ffffff"
+          stroke="rgba(29,78,216,0.75)"
+          stroke-width="1"
+        />
+        <text
+          x="804"
+          y="1096"
+          fill="#5b6873"
+          font-size="8.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          Adapter · class of layer 3
+        </text>
+        <text
+          x="24"
+          y="1124"
           fill="#5b6873"
           font-size="8.5"
           font-family="'IBM Plex Sans', sans-serif"

@@ -6,9 +6,9 @@ This page shows the four Clean layers of the API (statement §3.4 and §4.2). It
 
 ## Concentric view
 
-![The four Clean layers as concentric rings: layer 1, the entities, in the yellow centre; layer 2, the use cases and their ports, in purple; layer 3, the interface adapters, in light blue; layer 4, the frameworks and drivers, in dark blue on the outside; arrows point toward the centre](layers/views/layers-1-rings.png)
+![The four Clean layers as concentric rings: layer 1, the entities, in the yellow centre; layer 2, the use cases and their ports, in purple; layer 3, the interface adapters, in light blue; layer 4, the frameworks and drivers, in dark blue on the outside; the five output ports of persistence and the six output ports of the system services sit on the border of layer 2, each one with its adapter of layer 3 outside it, and the nine input ports sit on the same border, called by the four controllers of layer 3; arrows point toward the centre](layers/views/layers-1-rings.png)
 
-Statement §4.2 asks for a visual representation of the four concentric layers. This view draws them as rings, with the legend inside the drawing. Every source dependency points toward the centre. The component diagram below gives the detail of each layer.
+Statement §4.2 asks for the four concentric layers with the ports and the adapters between them identified. This view draws the layers as rings and the ports on the border of layer 2: the output ports on the east and west sides, the nine input ports at the bottom. Each adapter of layer 3 sits outside its port, joined to it by a dashed arrow with a hollow head, and the adapters are grouped by their folder of `src/adapters`: `persistence`, `clock`, `logging`, `jwt` and `crypto`. The four controllers of `http` call the input ports; `HealthController` holds no input port, so the view leaves it out. The legend is inside the drawing. Every source dependency points toward the centre. The component diagram below gives the detail of each layer.
 
 The view comes from [`layers/views/layers-1-rings.html`](layers/views/layers-1-rings.html), one inline SVG drawn with the diagram-design skill and the HexaBlock profile, as the class views are. The `.png` image next to it is that SVG rendered at scale 2 by a headless browser, in the page width that [«Render the images» of classes.md](classes.md#render-the-images) gives. Commit the `.html` file together with its `.png` image.
 
@@ -114,7 +114,7 @@ flowchart TB
 
 How to read it:
 
-- The concentric view above answers statement §4.2. Mermaid cannot draw rings, so this diagram stacks the same layers: the outer layer is at the top and the domain, the center, is at the bottom.
+- The concentric view above answers statement §4.2, with its ports and adapters. Mermaid cannot draw rings, so this diagram stacks the same layers: the outer layer is at the top and the domain, the center, is at the bottom.
 - Each arrow is a source-code dependency that the rules allow. No arrow points outward, away from the domain. Some arrows stay inside one layer, such as `AppModule` importing `DatabaseModule`.
 - A rounded node is a port: an interface that an inner layer owns and an outer layer implements.
 - A dotted arrow labelled `implements` is a realization: the class implements the port. Mermaid cannot draw the hollow triangle of UML, so the dotted line stands for it, as in the layers page of `hexablock-app`. A solid arrow is any other dependency.
