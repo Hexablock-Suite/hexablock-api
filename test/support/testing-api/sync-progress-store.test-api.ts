@@ -67,21 +67,41 @@ export class SyncProgressStoreTestApi {
   }
 
   async whenSyncingAScore(gameId: string, score: number): Promise<this> {
-    return this.when(heldLevels([]), {
+    return this.when(heldLevels([]), [
+      {
+        userId: UserMother.id(1),
+        gameId: ProgressMother.gameId(gameId),
+        score: valueOf(Score.of(score)),
+        results: [],
+      },
+    ]);
+  }
+
+  // Two syncs of a score of the same game run at the same time on one use
+  // case. The answer is the first one that is not ok, else the first.
+  async whenTwoScoresOfTheSameGameOverlap(
+    gameId: string,
+    first: number,
+    second: number,
+  ): Promise<this> {
+    const requests = [first, second].map((score) => ({
       userId: UserMother.id(1),
       gameId: ProgressMother.gameId(gameId),
       score: valueOf(Score.of(score)),
       results: [],
-    });
+    }));
+    return this.when(heldLevels([]), requests);
   }
 
   // The sync reads the level of the result through the real level store.
   async whenSyncingAResult(gameId: string, result: LevelResultValues): Promise<this> {
-    return this.when(new DrizzleLevelRepository(this.store().db, levelValidators()), {
-      userId: UserMother.id(1),
-      gameId: ProgressMother.gameId(gameId),
-      results: [ProgressMother.levelResult(result)],
-    });
+    return this.when(new DrizzleLevelRepository(this.store().db, levelValidators()), [
+      {
+        userId: UserMother.id(1),
+        gameId: ProgressMother.gameId(gameId),
+        results: [ProgressMother.levelResult(result)],
+      },
+    ]);
   }
 
   thenTheSyncFailsWithAnUnknownLevel(result: LevelResultValues): void {
@@ -102,12 +122,20 @@ export class SyncProgressStoreTestApi {
     expect(this.outcome.rejection()).toEqual(new Error(message));
   }
 
+  // The syncs gave an answer and the store holds one progress row of the
+  // game, with this high score. The primary key of the table keeps one row
+  // of a user and a game.
+  thenTheStoreHoldsTheHighScore(score: number): void {
+    expect(this.outcome.value().ok).toBe(true);
+    expect(this.stored?.highScore).toBe(score);
+  }
+
   thenTheStoreStillHolds(rows: StoredProgressRows): void {
     this.outcome.ran();
     expect(this.stored).toEqual(rows);
   }
 
-  private async when(finder: LevelFinder, request: SyncProgressRequest): Promise<this> {
+  private async when(finder: LevelFinder, requests: readonly SyncProgressRequest[]): Promise<this> {
     const database = this.store();
     await storeRows(database, this.rows);
     if (this.levelRows.length > 0) {
@@ -118,8 +146,11 @@ export class SyncProgressStoreTestApi {
       finder,
       new FixedClock(ProgressMother.FIVE_MINUTES_LATER),
     );
-    await this.outcome.record(() => sync.execute(request));
-    this.stored = await storedRowsOf(database, receiveValueOf(request.gameId));
+    await this.outcome.record(async () => {
+      const answers = await Promise.all(requests.map((request) => sync.execute(request)));
+      return answers.find((answer) => !answer.ok) ?? answers[0];
+    });
+    this.stored = await storedRowsOf(database, receiveValueOf(requests[0].gameId));
     return this;
   }
 
