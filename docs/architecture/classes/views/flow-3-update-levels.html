@@ -63,7 +63,7 @@
       <p class="eyebrow">Class diagram · Use case slice 3 of 3</p>
       <h1>Update levels: one guarded request and the section factories</h1>
       <svg
-        viewBox="0 0 1240 1908"
+        viewBox="0 0 1240 1940"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flow3updatelevels-title flow3updatelevels-desc"
@@ -96,7 +96,10 @@
           LevelDefinition, that LevelValidator and its validators form a Factory Method, and that
           AppModule binds UpdateLevels to
           LoggingAspect(SessionAspect(AuthorizationAspect(UpdateLevelsUseCase))), so an account
-          outside LevelEditors gets a 403 after LevelDtoMapper has checked the body.
+          outside LevelEditors gets a 403 after LevelDtoMapper has checked the body. The footnote
+          says that the stored state decides the version rule through replaceWith(), which gives
+          older-version or changed-content, and that a batch with one level twice gives
+          repeated-level to each entry after the first (#293, #305).
         </desc>
         <defs>
           <marker
@@ -1638,8 +1641,29 @@
           UpdateLevelsUseCase holds only LevelUpdater, and view 2.3 draws all four (decision 23,
           #193).
         </text>
-        <!-- Legend: moved down 32 for the footnote lines of #193 and #180 -->
-        <g transform="translate(0,32)">
+        <text
+          x="24"
+          y="1814"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          The stored state decides the version rule through replaceWith(): a lower version gives
+          older-version, and an equal version with other content gives changed-content (S3-10, #293,
+          #305).
+        </text>
+        <text
+          x="24"
+          y="1830"
+          fill="#5b6873"
+          font-size="11"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          A batch that holds one level twice gives repeated-level to each entry after the first, and
+          no level of that batch is saved (API-FR-04, #305).
+        </text>
+        <!-- Legend: moved down 64 for the footnote lines of #193, #180 and #305 -->
+        <g transform="translate(0,64)">
           <line
             x1="24"
             y1="1794"
