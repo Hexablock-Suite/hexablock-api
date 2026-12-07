@@ -16,7 +16,7 @@ import type { TopologyId } from './topology-id.js';
 // two files would import each other (#221). The three states are closed, so
 // the one operation handles each:
 // - absent: no level is stored for the key.
-// - valid: a stored level that the strategy of its gameId restores. The
+// - valid: a stored level that the LevelValidator of its gameId restores. The
 //   version rule asks the stored copy.
 // - broken: a stored level that breaks a rule. It has no level. It holds its
 //   stored version, or null when the stored version itself breaks the rule of
@@ -34,7 +34,7 @@ export abstract class StoredLevel {
     return new AbsentStoredLevel();
   }
 
-  // A stored level that the strategy of its gameId restores. The border
+  // A stored level that the LevelValidator of its gameId restores. The border
   // builds the level, as it builds every domain value.
   static valid(level: LevelDefinition): StoredLevel {
     return new ValidStoredLevel(level);
@@ -60,7 +60,7 @@ class AbsentStoredLevel extends StoredLevel {
   }
 }
 
-// A stored level that the strategy of its gameId restores: the version rule
+// A stored level that the LevelValidator of its gameId restores: the version rule
 // asks the stored copy.
 class ValidStoredLevel extends StoredLevel {
   constructor(private readonly level: LevelDefinition) {

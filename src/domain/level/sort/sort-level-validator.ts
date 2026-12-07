@@ -4,7 +4,7 @@ import type { LevelValidator } from '../level-validator.js';
 import type { TopologyId } from '../topology-id.js';
 import { SortSection } from './sort-section.js';
 
-// The strategy of the Sort variant (§3.3, DS-6, decision 5). It only picks
+// The factory of the Sort variant (§3.3, DS-6, decision 5). It only picks
 // SortSection and asks it to read the section as it arrives. SortSection
 // checks its own shape and holds its own rules, so this class holds no rule.
 // The composition root registers it under the Sort gameId.
