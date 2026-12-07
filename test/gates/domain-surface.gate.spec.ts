@@ -12,11 +12,13 @@ import {
 // cases pass: a boolean query, the factory of a value object that takes the
 // raw value, and the delivery operations (decision 15). An aggregate root
 // has a private constructor, and no domain type declares snapshot() (#255).
+// A public method of a class that only returns a stored part, or a copy of
+// one, breaks the rule under any name (#397).
 // The baseline lists the sites that break the rule today. The list only
 // shrinks.
 const FIXTURES = 'test/fixtures/domain-surface';
 const SITE =
-  /^src\/domain\/\S+\.ts \S+ (field|get-accessor|set-accessor|get-method|parameter|return|constant|type|public-constructor|snapshot-method)$/;
+  /^src\/domain\/\S+\.ts \S+ (field|get-accessor|set-accessor|get-method|parameter|return|constant|type|public-constructor|snapshot-method|field-read)$/;
 
 describe('domain surface gate', () => {
   describe('rule', () => {
@@ -99,6 +101,72 @@ describe('domain surface gate', () => {
         'TITLE constant',
         'LIMITS constant',
       ]);
+    });
+
+    it('should_report_the_method_when_its_body_only_returns_a_private_field', () => {
+      // A private field, a #private field, a field of a field, and a body
+      // where every branch returns a field.
+      expect(sitesIn('stored-part-read.ts')).toEqual(
+        expect.arrayContaining([
+          'Scoreboard.best field-read',
+          'Scoreboard.sealed field-read',
+          'Scoreboard.leadGame field-read',
+          'Scoreboard.either field-read',
+        ]),
+      );
+    });
+
+    it('should_report_the_method_when_its_body_returns_a_copy_of_a_private_field', () => {
+      expect(sitesIn('stored-part-read.ts')).toEqual(
+        expect.arrayContaining([
+          'Scoreboard.spread field-read',
+          'Scoreboard.sliced field-read',
+          'Scoreboard.asSet field-read',
+          'Scoreboard.copied field-read',
+          'Scoreboard.recorded field-read',
+          'Scoreboard.cloned field-read',
+          'Scoreboard.cast field-read',
+          'Scoreboard.parenthesized field-read',
+        ]),
+      );
+    });
+
+    it('should_report_the_method_when_the_class_is_not_exported', () => {
+      expect(sitesIn('stored-part-read.ts')).toContain('Hidden.held field-read');
+    });
+
+    it('should_report_nothing_else_when_a_fixture_class_mixes_wrong_and_right_methods', () => {
+      // The interface that the module does not export reports no field.
+      expect(sitesIn('stored-part-read.ts')).toEqual([
+        'Scoreboard.best field-read',
+        'Scoreboard.sealed field-read',
+        'Scoreboard.leadGame field-read',
+        'Scoreboard.spread field-read',
+        'Scoreboard.sliced field-read',
+        'Scoreboard.asSet field-read',
+        'Scoreboard.copied field-read',
+        'Scoreboard.recorded field-read',
+        'Scoreboard.cloned field-read',
+        'Scoreboard.cast field-read',
+        'Scoreboard.parenthesized field-read',
+        'Scoreboard.either field-read',
+        'Hidden.held field-read',
+      ]);
+    });
+
+    it('should_accept_the_method_when_it_returns_a_boolean', () => {
+      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.hasSeen field-read');
+    });
+
+    it('should_accept_the_method_when_it_builds_a_new_value', () => {
+      // A new Tally, a call of an operation, and a body with another return.
+      const sites = sitesIn('stored-part-read.ts').filter((site) => site.startsWith('Tally.'));
+      expect(sites).toEqual([]);
+    });
+
+    it('should_accept_the_method_when_it_is_private_or_static', () => {
+      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.stored field-read');
+      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.none field-read');
     });
 
     it('should_accept_the_query_when_an_operation_returns_a_boolean', () => {

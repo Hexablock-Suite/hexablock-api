@@ -18,6 +18,11 @@ const COMPILER_OPTIONS: ts.CompilerOptions = {
 // A method whose name starts with get is a getter (class of 2026-11-09).
 const GET_METHOD = /^get/;
 
+// Calls that copy their argument. A method that returns one of these over a
+// stored part gives that part under another name (decision 15, #397).
+const COPY_CONSTRUCTORS = new Set(['Set', 'Map']);
+const COPY_FUNCTIONS = new Set(['Array.from', 'structuredClone']);
+
 // A value object delivers its datum to a receiver of the border. The
 // delivery passes a primitive on purpose (decision 15), so the gate accepts
 // these declarations. Rule R-no-delivery-call keeps their calls out of the core.
@@ -109,8 +114,12 @@ class ModuleSurface {
     private readonly checker: ts.TypeChecker,
   ) {}
 
+  // Every class counts, exported or not: a class that its module does not
+  // export can still reach another module through an exported base class. An
+  // interface counts only when its module exports it, because an interface
+  // that stays inside its module names a record and is no part of the surface.
   sites(): string[] {
-    for (const declaration of this.exportedStatements()) {
+    for (const declaration of this.checkedStatements()) {
       this.checkDeclaration(declaration);
     }
     return this.found;
@@ -126,11 +135,22 @@ class ModuleSurface {
   // The exported declarations, in the order of the source.
   private exportedStatements(): ts.Node[] {
     const exported = this.exportedDeclarations();
-    return this.source.statements
-      .flatMap((statement): readonly ts.Node[] =>
-        ts.isVariableStatement(statement) ? statement.declarationList.declarations : [statement],
-      )
-      .filter((declaration) => exported.has(declaration));
+    return this.declarations().filter((declaration) => exported.has(declaration));
+  }
+
+  // The exported declarations and the classes that the module keeps to itself,
+  // in the order of the source.
+  private checkedStatements(): ts.Node[] {
+    const exported = this.exportedDeclarations();
+    return this.declarations().filter(
+      (declaration) => exported.has(declaration) || ts.isClassDeclaration(declaration),
+    );
+  }
+
+  private declarations(): ts.Node[] {
+    return this.source.statements.flatMap((statement): readonly ts.Node[] =>
+      ts.isVariableStatement(statement) ? statement.declarationList.declarations : [statement],
+    );
   }
 
   // An `export` keyword, an `export { name }` list and a default export all
@@ -220,12 +240,87 @@ class ModuleSurface {
       this.report(`${owner}.${name}`, 'snapshot-method');
     } else if (DELIVERY_OPERATIONS.has(name)) {
       return;
-    } else if (valueObject && this.isRawValueFactory(owner, node)) {
-      // The parameters take the raw value. The return type still counts.
-      this.checkSignature(`${owner}.${name}`, node, { parameters: false });
     } else {
-      this.checkSignature(`${owner}.${name}`, node);
+      // A return type that names a primitive is a site of its own.
+      if (!this.namesPrimitive(this.returnTypeOf(node)) && this.returnsStoredPart(node)) {
+        this.report(`${owner}.${name}`, 'field-read');
+      }
+      // The parameters of a raw value factory take the raw value. The return
+      // type still counts.
+      const factory = valueObject && this.isRawValueFactory(owner, node);
+      this.checkSignature(`${owner}.${name}`, node, { parameters: !factory });
     }
+  }
+
+  // Tells if every return of a public method of an instance gives a stored
+  // part of `this`, or a copy of one. The name does not matter. A method that
+  // is static or has no body passes, and so does a method with a written
+  // return type boolean: the rule lets a boolean pass.
+  private returnsStoredPart(node: ts.MethodDeclaration): boolean {
+    if (
+      node.body === undefined ||
+      (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static) !== 0 ||
+      node.type?.kind === ts.SyntaxKind.BooleanKeyword
+    ) {
+      return false;
+    }
+    const returns = returnStatementsOf(node.body);
+    return (
+      returns.length > 0 &&
+      returns.every(
+        (statement) =>
+          statement.expression !== undefined && this.isStoredPart(statement.expression),
+      )
+    );
+  }
+
+  // A field of `this`, a field of a field, or a copy of one of them.
+  private isStoredPart(expression: ts.Expression): boolean {
+    const node = unwrapped(expression);
+    if (ts.isPropertyAccessExpression(node)) {
+      return rootsInThis(node.expression);
+    }
+    if (ts.isArrayLiteralExpression(node)) {
+      const [only] = node.elements;
+      return (
+        node.elements.length === 1 && ts.isSpreadElement(only) && this.isStoredPart(only.expression)
+      );
+    }
+    if (ts.isObjectLiteralExpression(node)) {
+      const [only] = node.properties;
+      return (
+        node.properties.length === 1 &&
+        ts.isSpreadAssignment(only) &&
+        this.isStoredPart(only.expression)
+      );
+    }
+    if (ts.isNewExpression(node)) {
+      return (
+        COPY_CONSTRUCTORS.has(this.text(node.expression)) && this.copiesStoredPart(node.arguments)
+      );
+    }
+    if (ts.isCallExpression(node)) {
+      return (
+        this.isSliceOfStoredPart(node) ||
+        (COPY_FUNCTIONS.has(this.text(node.expression)) && this.copiesStoredPart(node.arguments))
+      );
+    }
+    return false;
+  }
+
+  // `new Set(this.items)` and `structuredClone(this.value)` take one argument.
+  private copiesStoredPart(args: readonly ts.Expression[] | undefined): boolean {
+    return args?.length === 1 && this.isStoredPart(args[0]);
+  }
+
+  // `this.items.slice()` copies the items. A slice with bounds copies part of them.
+  private isSliceOfStoredPart(call: ts.CallExpression): boolean {
+    const callee = unwrapped(call.expression);
+    return (
+      ts.isPropertyAccessExpression(callee) &&
+      callee.name.text === 'slice' &&
+      this.isStoredPart(callee.expression)
+    );
   }
 
   // The factory of a value object is static, returns its class or a Result of
@@ -344,6 +439,45 @@ function returnsClass(type: ts.TypeNode | undefined, owner: string): boolean {
   }
   const name = ts.idText(type.typeName);
   return name === owner || (name === 'Result' && returnsClass(type.typeArguments?.[0], owner));
+}
+
+// Removes the parentheses, the casts and the non-null marks around an expression.
+function unwrapped(expression: ts.Expression): ts.Expression {
+  let node = expression;
+  while (
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isNonNullExpression(node) ||
+    ts.isTypeAssertionExpression(node)
+  ) {
+    node = node.expression;
+  }
+  return node;
+}
+
+// Tells if a chain of property reads starts at `this`: `this`, `this.key`.
+function rootsInThis(expression: ts.Expression): boolean {
+  const node = unwrapped(expression);
+  return (
+    node.kind === ts.SyntaxKind.ThisKeyword ||
+    (ts.isPropertyAccessExpression(node) && rootsInThis(node.expression))
+  );
+}
+
+// The return statements of a body. A nested function has returns of its own.
+function returnStatementsOf(body: ts.Node): ts.ReturnStatement[] {
+  if (ts.isReturnStatement(body)) {
+    return [body];
+  }
+  if (ts.isFunctionLike(body) || ts.isClassLike(body)) {
+    return [];
+  }
+  const found: ts.ReturnStatement[] = [];
+  ts.forEachChild(body, (child) => {
+    found.push(...returnStatementsOf(child));
+  });
+  return found;
 }
 
 function isPrivate(node: ts.Declaration): boolean {
