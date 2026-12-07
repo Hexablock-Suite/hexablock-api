@@ -21,10 +21,9 @@ export type GetProgress = UseCase<GetProgressRequest, Result<ProgressView, Progr
 export const GET_PROGRESS = Symbol('GetProgress');
 
 // Finds the one progress of the user and the game. The key of the progress
-// joins the two values of the request. The use case returns the read view of
-// the stored progress, not the aggregate (decision 12, #299): the view holds
-// the parts that the border shows, and the use case reads them from the peer
-// reads of the aggregate, so the aggregate stays closed (decision 15).
+// joins the two values of the request. The use case returns the stored
+// progress behind ProgressView, which only delivers (decision 12, #299, #396):
+// it reads no part of it, and only the border receives the parts (decision 15).
 export class GetProgressUseCase implements GetProgress {
   constructor(private readonly progress: ProgressRepository) {}
 
@@ -34,11 +33,6 @@ export class GetProgressUseCase implements GetProgress {
     if (stored === null) {
       return err({ kind: 'progress-not-found' });
     }
-    return ok({
-      gameId: request.gameId,
-      highScore: stored.highScore(),
-      updatedAt: stored.syncedAt(),
-      results: stored.results(),
-    });
+    return ok(stored);
   }
 }

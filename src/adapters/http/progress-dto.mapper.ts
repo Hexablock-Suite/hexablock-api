@@ -7,13 +7,13 @@ import type { ProgressProblem } from '../../application/progress/progress-proble
 import type { ProgressView } from '../../application/progress/progress-view.js';
 import type { LevelResult } from '../../domain/progress/level-result.js';
 import { ok, type Result } from '../../domain/shared/result.js';
-import { receiveLevelResultOf, receiveValueOf } from '../received.js';
+import { receiveLevelResultOf, receiveProgressOf, receiveValueOf } from '../received.js';
 import type { ProgressDto } from './progress.dto.js';
 import { gameIdFrom, levelResultFrom, scoreFrom } from './progress-values.js';
 import { invalidInput, REFUSED_TOKEN_MESSAGE } from './session-failure.js';
 
-// Translates between the progress DTOs and the read view of the progress
-// use cases (decision 12). The controller holds no translation code. The mapper builds
+// Translates between the progress DTOs and the ProgressView that the progress
+// use cases return (decision 12). The controller holds no translation code. The mapper builds
 // the domain values of each input, so a use case gets them built. The mapper
 // gets no userId: SessionAspect takes the user from the session (PRG-04). A
 // value that breaks its rule gives the text of the rule as the one problem: the
@@ -50,16 +50,13 @@ export const ProgressDtoMapper = {
     return built.ok ? ok({ gameId: built.value }) : invalidInput([built.error]);
   },
 
-  // The read view of a use case holds domain values. The mapper receives the
-  // value that each value object delivers. The JSON body keeps numbers and
-  // strings, and each LevelResult delivers its four values in one call.
+  // The view of a use case delivers the parts of the progress in one call.
+  // The mapper receives them with receiveProgressOf(), which gives the datum
+  // of each value object, and writes the fields of the body one by one. The
+  // key also delivers a userId, and the body holds none (#299, #396).
   toDto(view: ProgressView): ProgressDto {
-    return {
-      gameId: receiveValueOf(view.gameId),
-      highScore: view.highScore === null ? null : receiveValueOf(view.highScore),
-      updatedAt: new Date(receiveValueOf(view.updatedAt)).toISOString(),
-      results: view.results.map((result) => receiveLevelResultOf(result)),
-    };
+    const { gameId, highScore, updatedAt, results } = receiveProgressOf(view);
+    return { gameId, highScore, updatedAt: updatedAt.toISOString(), results };
   },
 
   // The lines of the ErrorDto of a failed Result, one line per problem. The

@@ -22,8 +22,11 @@ export interface PlayerProgressReceiver {
 // updatedAt follow the proposal of classes.md decision 3. updatedAt is the
 // instant of the last sync: each record takes the instant of its sync, and
 // updatedAt never moves back. The instant is a parameter: the use case reads
-// it from the Clock port. The aggregate has no getter and no snapshot: deliverTo() gives its
-// parts to a receiver of the border. A broken rule of a value stops at its
+// it from the Clock port. The aggregate has no getter and no snapshot:
+// deliverTo() gives its parts to a receiver of the border, and no other
+// operation returns a stored part. The use cases of a sync and of a read pass
+// the progress on behind ProgressView, which only delivers, and only the border
+// receives its parts (decision 15, #396). A broken rule of a value stops at its
 // factory, which returns a failed Result (decision 11). So a wrong argument
 // here is a defect of the caller, and its guard throws a TypeError.
 export class PlayerProgress {
@@ -80,26 +83,6 @@ export class PlayerProgress {
   // to what the receiver gets does not change the aggregate.
   deliverTo(receiver: PlayerProgressReceiver): void {
     receiver.receive(this.key, this.best, this.lastSync, [...this.levelResults]);
-  }
-
-  // The score that the progress keeps highest, or null when it holds none.
-  // The use cases of a sync and of a read ask the progress for its parts
-  // (#299).
-  highScore(): Score | null {
-    return this.best;
-  }
-
-  // The instant of the last sync: the one that deliverTo() gives as
-  // updatedAt.
-  syncedAt(): SyncInstant {
-    return this.lastSync;
-  }
-
-  // The results that the progress keeps, in the order of the first record.
-  // The list is new, and the values are immutable, so a change to what a
-  // caller gets does not change the aggregate.
-  results(): readonly LevelResult[] {
-    return [...this.levelResults];
   }
 
   // Keeps the highest score. The record moves updatedAt to its instant, but

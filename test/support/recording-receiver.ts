@@ -1,9 +1,7 @@
 import type { LevelResult } from '../../src/domain/progress/level-result.js';
-import type { PlayerProgress } from '../../src/domain/progress/player-progress.js';
 import type { ProgressKey } from '../../src/domain/progress/progress-key.js';
 import type { Score } from '../../src/domain/progress/score.js';
 import type { SyncInstant } from '../../src/domain/progress/sync-instant.js';
-import type { GameId } from '../../src/domain/shared/game-id.js';
 import type { ValueReceiver } from '../../src/domain/shared/value-receiver.js';
 import type { PasswordHash } from '../../src/domain/user/password-hash.js';
 import type { User } from '../../src/domain/user/user.js';
@@ -50,14 +48,15 @@ export interface UserParts {
   readonly passwordHash: PasswordHash;
 }
 
-// Runs one delivery of a progress and gives its parts. A progress that a
+// Runs one delivery of a progress and gives its parts. A PlayerProgress and
+// the ProgressView that a use case returns both fit. A progress that a
 // repository does not find gives undefined, so a test reads it with ?.
-export function progressPartsOf(progress: PlayerProgress): ProgressParts;
+export function progressPartsOf(progress: ProgressView): ProgressParts;
 export function progressPartsOf(
-  progress: PlayerProgress | null | undefined,
+  progress: ProgressView | null | undefined,
 ): ProgressParts | undefined;
 export function progressPartsOf(
-  progress: PlayerProgress | null | undefined,
+  progress: ProgressView | null | undefined,
 ): ProgressParts | undefined {
   if (progress === null || progress === undefined) {
     return undefined;
@@ -69,35 +68,6 @@ export function progressPartsOf(
     },
   });
   return onlyDelivery(received);
-}
-
-// The read view that a use case of the progress gives for one progress: it
-// builds it from the parts of the aggregate, as the use case builds it from
-// the peer reads (#299). A progress that a repository does not find gives
-// undefined, so a test reads it with ?.
-export function progressViewOf(progress: PlayerProgress): ProgressView;
-export function progressViewOf(
-  progress: PlayerProgress | null | undefined,
-): ProgressView | undefined;
-export function progressViewOf(
-  progress: PlayerProgress | null | undefined,
-): ProgressView | undefined {
-  const parts = progressPartsOf(progress);
-  if (parts === undefined) {
-    return undefined;
-  }
-  const received: GameId[] = [];
-  parts.key.deliverTo({
-    receive(_userId, gameId) {
-      received.push(gameId);
-    },
-  });
-  return {
-    gameId: onlyDelivery(received),
-    highScore: parts.highScore,
-    updatedAt: parts.updatedAt,
-    results: parts.results,
-  };
 }
 
 // Runs one delivery of a user and gives its parts.

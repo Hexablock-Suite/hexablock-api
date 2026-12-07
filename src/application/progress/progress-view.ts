@@ -1,15 +1,14 @@
-import type { LevelResult } from '../../domain/progress/level-result.js';
-import type { Score } from '../../domain/progress/score.js';
-import type { SyncInstant } from '../../domain/progress/sync-instant.js';
-import type { GameId } from '../../domain/shared/game-id.js';
+import type { PlayerProgressReceiver } from '../../domain/progress/player-progress.js';
 
-// What the border sees of a progress: both progress use cases return it. Its
-// values are the parts that the border shows, and it holds no userId: the
-// session aspect puts the user in the request, so the answer of one user
-// names its game only (#299).
+// What the border gets of a progress: both progress use cases return it. It
+// has one operation, deliverTo(), and no field, so the border receives the
+// parts of the progress and cannot call recordScore() or recordLevel() through
+// the type. PlayerProgress fits it, so the use cases pass the progress on and
+// build nothing. The key arrives inside the delivery: the answer of one user
+// names its game, and the mapper of the border leaves the userId out of the
+// body (#299, #396). This is a rule of the declared type: the value at run
+// time is the progress itself, and a dependency rule keeps src/adapters/http
+// from importing the class (decision 12).
 export interface ProgressView {
-  readonly gameId: GameId;
-  readonly highScore: Score | null;
-  readonly updatedAt: SyncInstant;
-  readonly results: readonly LevelResult[];
+  deliverTo(receiver: PlayerProgressReceiver): void;
 }
