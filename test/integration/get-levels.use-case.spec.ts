@@ -58,7 +58,7 @@ describe('GetLevelsUseCase over the level store (API-FR-04)', () => {
   });
 
   // LVL-05: the topology of a level is a lowercase slug. A capital letter
-  // breaks the slug, so the read never asks the strategy of the game.
+  // breaks the slug, so the read never asks the LevelValidator of the game.
   it('should_name_the_row_unavailable_with_invalid_topology_when_its_stored_topology_is_not_a_slug', async () => {
     getLevels
       .givenAStoredRowOf(levelJson('hexa-fit'), { topology: 'Hex' })

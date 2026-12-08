@@ -113,7 +113,7 @@ export class UpdateLevelsUseCase implements UpdateLevels {
     const checked: CheckedLevel[] = [];
     const problems: LevelProblemReport[] = [];
     // The keys of the batch collect in a list, as LevelValidators keeps its
-    // strategies: no map keyed by a value of a value object (decision 2).
+    // entries: no map keyed by a value of a value object (decision 2).
     const seen: { gameId: GameId; levelId: LevelId }[] = [];
     for (const { gameId, levelId, order, version, topology, section } of incoming) {
       const level = this.rules.check(gameId, levelId, order, version, topology, section);

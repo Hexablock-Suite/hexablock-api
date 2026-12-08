@@ -106,7 +106,7 @@ import { DATABASE, DatabaseModule } from './database/database.module.js';
 // UpdateLevels share it.
 export const LEVEL_VALIDATORS = Symbol('LevelValidators');
 
-// The strategies of the variants with level files (decision 5), under the
+// The LevelValidators of the variants with level files (decision 5), under the
 // game ids of the product: hexa-fit and hexa-sort. Fit reads the rotation
 // steps and the moves of the hex, square and triangle topologies (decision 6,
 // #229). hexa-lines and hexa-merge have no level files, so they have no entry

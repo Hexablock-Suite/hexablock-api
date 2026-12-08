@@ -100,7 +100,7 @@ export function levelFrom<TSection extends LevelSection>(
   );
 }
 
-// The strategies as the composition root registers them: Fit on the hex,
+// The LevelValidators as the composition root registers them: Fit on the hex,
 // square and triangle topologies, and Sort.
 export function levelValidators(): LevelValidators {
   const topologies = Topologies.of([
@@ -127,7 +127,7 @@ export function levelJson(
 }
 
 // Builds a level as the border does: the common part as domain values and
-// the section through the strategy of its game. A broken value throws.
+// the section through the LevelValidator of its game. A broken value throws.
 export function checkedLevel(
   json: LevelJson,
   validators: LevelValidators = levelValidators(),
