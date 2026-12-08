@@ -79,15 +79,16 @@ In the frame `DATABASE ENGINE · ADAPTER`, the ports keep `«interface»` `«por
 
 ## A driver
 
-View 1 draws five driver ports. Each one has one adapter in a folder of `src/adapters/` named for the library that it adapts (#212, option C):
+View 1 draws five of the six driver ports. The sixth, `UserIdGenerator`, has no box there: the [layer view](architecture/layers.md) draws it, and the table [Extension points](architecture/extensibility.md#extension-points) lists it. Each of the six has one adapter in a folder of `src/adapters/` named for the library that it adapts (#212, option C):
 
-| Port                                                            | Adapter                                                                    | Binding           |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------- |
-| [`Clock`](../src/application/ports/clock.ts)                    | [`SystemClock`](../src/adapters/clock/system-clock.ts)                     | `CLOCK`           |
-| [`Logger`](../src/application/ports/logger.ts)                  | [`NestLogger`](../src/adapters/logging/nest-logger.ts)                     | `LOGGER`          |
-| [`Stopwatch`](../src/application/ports/stopwatch.ts)            | [`PerformanceStopwatch`](../src/adapters/clock/performance-stopwatch.ts)   | `STOPWATCH`       |
-| [`PasswordHasher`](../src/application/ports/password-hasher.ts) | [`ScryptPasswordHasher`](../src/adapters/crypto/scrypt-password-hasher.ts) | `PASSWORD_HASHER` |
-| [`TokenIssuer`](../src/application/ports/token-issuer.ts)       | [`JwtTokenIssuer`](../src/adapters/jwt/jwt-token-issuer.ts)                | `TOKEN_ISSUER`    |
+| Port                                                               | Adapter                                                                       | Binding             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------- |
+| [`Clock`](../src/application/ports/clock.ts)                       | [`SystemClock`](../src/adapters/clock/system-clock.ts)                        | `CLOCK`             |
+| [`Logger`](../src/application/ports/logger.ts)                     | [`NestLogger`](../src/adapters/logging/nest-logger.ts)                        | `LOGGER`            |
+| [`Stopwatch`](../src/application/ports/stopwatch.ts)               | [`PerformanceStopwatch`](../src/adapters/clock/performance-stopwatch.ts)      | `STOPWATCH`         |
+| [`PasswordHasher`](../src/application/ports/password-hasher.ts)    | [`ScryptPasswordHasher`](../src/adapters/crypto/scrypt-password-hasher.ts)    | `PASSWORD_HASHER`   |
+| [`TokenIssuer`](../src/application/ports/token-issuer.ts)          | [`JwtTokenIssuer`](../src/adapters/jwt/jwt-token-issuer.ts)                   | `TOKEN_ISSUER`      |
+| [`UserIdGenerator`](../src/application/ports/user-id-generator.ts) | [`RandomUserIdGenerator`](../src/adapters/crypto/random-user-id-generator.ts) | `USER_ID_GENERATOR` |
 
 - **Add:** a class in `src/adapters/<library>/` that implements the port, and a rule in [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs) for that folder before it imports its library (rule R-other-adapters-no-package of [`AGENTS.md`](../AGENTS.md)).
 - **Register:** change the provider of its binding in [`app.module.ts`](../src/infrastructure/app.module.ts) to the new class.

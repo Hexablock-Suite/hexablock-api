@@ -63,7 +63,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 of 2</p>
       <h1>The application core and its extension axes</h1>
       <svg
-        viewBox="0 0 1040 1896"
+        viewBox="0 0 1040 1912"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext1overview-title ext1overview-desc"
@@ -95,10 +95,11 @@
           the aggregate and the ports unchanged, that a section rule of its own adds a code to
           CLIENT_CODES in level-problem.ts, and it names the DTO mappers and the four roles of
           LevelRepository with their operations, which other views draw. Teal boxes mark the
-          extension points: UseCase, the five driver ports, the five output ports, LevelValidator
-          and Topology. The footnote also says that a new topology implements Topology and adds one
-          entry of Topologies, that Fit and Sort have level files and that Lines and Merge have
-          none.
+          extension points: UseCase, five of the six driver ports, the five output ports,
+          LevelValidator and Topology. The sixth driver port, UserIdGenerator, has no box in this
+          view, and the footnote says so. The footnote also says that a new topology implements
+          Topology and adds one entry of Topologies, that Fit and Sort have level files and that
+          Lines and Merge have none.
         </desc>
         <defs>
           <marker
@@ -2030,12 +2031,22 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            the five driver ports, the five output ports, LevelValidator and Topology. A new adapter
-            implements a port, and a new variant implements LevelValidator.
+            the five driver ports that the view draws, the five output ports, LevelValidator and
+            Topology. A new adapter implements a port, and a new variant implements LevelValidator.
           </text>
           <text
             x="24"
             y="1624"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The sixth driver port, UserIdGenerator, has no box here: the ring view of the layers
+            draws it, and the table of extension points in extensibility.md lists it.
+          </text>
+          <text
+            x="24"
+            y="1640"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -2045,7 +2056,7 @@
           </text>
           <text
             x="24"
-            y="1640"
+            y="1656"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -2055,7 +2066,7 @@
           </text>
           <text
             x="24"
-            y="1656"
+            y="1672"
             fill="#5b6873"
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
@@ -2064,7 +2075,7 @@
             game-without-levels for a game with no entry.
           </text>
         </g>
-        <g transform="translate(0 128)">
+        <g transform="translate(0 144)">
           <!-- Legend -->
           <line
             x1="24"
