@@ -49,7 +49,10 @@ export function typeScriptFilesIn(directory: string): string[] {
     .sort();
 }
 
-// Gives one key per site that breaks the domain surface rule, in the order of
+// Gives one key per site that breaks the domain surface rule, file by file in
+// the order of the files. In a file, the sites of the declarations of the top
+// level come first, in the order of the source, and the sites of the classes
+// that a namespace, a function or a method declares follow, in the order of
 // the source. A key is "<file> <subject> <kind>", for example
 // "src/domain/user/user.ts User.passwordMatches(typed) parameter".
 export function surfaceSitesOf(files: readonly string[]): string[] {
@@ -119,14 +122,24 @@ class ModuleSurface {
   // another module through an exported base class. A class that a namespace,
   // a function or a method declares counts too, and the gate reads it after
   // the declarations of the top level. An interface counts when its module
-  // exports it, or when a public member of an exported class or interface of
-  // the file names it: a parameter type, a written return type or a return
-  // type that the checker resolves. Any other interface names a record that
-  // stays inside its module and is no part of the surface. The gate does not
-  // follow a named interface into a second interface that its module does not
-  // export. The gate reads classes and interfaces: a type alias is read only
-  // for a function type or a primitive, so a record that a type alias names is
-  // not read, exported or not.
+  // exports it, or when a public signature of the file reaches it. The roots
+  // are the public methods and constructors of each exported class, and the
+  // methods of each exported interface, of the file. The gate takes the
+  // parameter types, the written return types and the return types that the
+  // checker resolves. It follows a union, an intersection, a type argument
+  // (`Promise<X>`, `X[]`, a tuple), and the properties and the call
+  // signatures of an anonymous object type, such as a type literal or a
+  // function type. It does not follow a mapped type (`Readonly<X>`,
+  // `Partial<X>`), a conditional type, an indexed access that the checker
+  // leaves unresolved, or the constraint of a type parameter. It does not
+  // follow an interface that it reads into a second interface that its module
+  // does not export. An exported function, an exported constant, a class that
+  // its module does not export, a field, an accessor and an interface nested
+  // in a namespace are no root. Any other interface names a record that stays
+  // inside its module and is no part of the surface. The gate reads classes
+  // and interfaces: a type alias is read only for a function type or a
+  // primitive, so a record that a type alias names is not read, exported or
+  // not.
   sites(): string[] {
     for (const declaration of this.checkedStatements()) {
       this.checkDeclaration(declaration);
@@ -262,6 +275,8 @@ class ModuleSurface {
     return found;
   }
 
+  // A class expression that is not the direct value of a variable and has no
+  // name of its own takes the name `default`.
   private classNameOf(node: ts.ClassLikeDeclaration): string {
     return ts.isVariableDeclaration(node.parent)
       ? this.text(node.parent.name)
