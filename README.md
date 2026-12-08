@@ -728,7 +728,7 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-08, one run of `pnpm test` with Node v26.13.1 passed 633 tests in 41 files: 576 tests in
+On 2026-12-08, one run of `pnpm test` with Node v26.13.1 passed 634 tests in 41 files: 577 tests in
 30 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
@@ -746,7 +746,11 @@ domain data with the public factories and know no double. Each `then…` step fa
 (`typescript/no-floating-promises`). Every test file of `test/unit/application/` has this shape, the
 tests of the aspects included, and so has the test of the domain
 service `LevelValidators` in `test/domain/level/`: its `when…` steps are `async` too, although
-`check()` is synchronous.
+`check()` is synchronous. So has the spec of the aggregate root `PlayerProgress` in
+`test/domain/progress/` (`PlayerProgressTestApi`, #404): the Testing API builds the root and reads it
+through its delivery, and it holds no double. The specs of `LevelDefinition` and `User` do not
+enter through a Testing API, because their cases take values and return values, with no state
+between the steps. `User` uses `UserTestApi` for the password check only, which needs a double.
 
 The review demo (#257) shows that the tests hold the behavior, not the shape of the code. Run it on a
 scratch branch and never push that branch: a push starts CI and leaves a branch that nobody merges.
