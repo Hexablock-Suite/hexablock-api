@@ -42,7 +42,6 @@
             "PlayerProgressReceiver",
             "StandingReceiver",
             "ScoreProblem",
-            "LevelsCompletedProblem",
             "ProgressKeyReceiver",
             "Standing",
             "RankedBoard",
@@ -405,7 +404,6 @@
           "types": [
             "StandingProblem",
             "ScoreProblem",
-            "LevelsCompletedProblem",
             "PlayerProgressReceiver",
             "LevelsCompleted",
             "StandingReceiver",

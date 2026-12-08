@@ -19,7 +19,7 @@ import { WhenOutcome } from './when-outcome.js';
 
 // Testing API of GetLevelsUseCase over the real level store (API-FR-04,
 // #322). The use case reads the rows through DrizzleLevelRepository, with
-// the strategies that the composition root registers. The database is the
+// the LevelValidators that the composition root registers. The database is the
 // in-memory PGlite database of the test file. A given step can write a row
 // with no check, as a manual change of the database can write it. So a test
 // sees how the read restores each value of the common part of a level. A
