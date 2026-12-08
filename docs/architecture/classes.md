@@ -25,6 +25,12 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 
 [`classes/all-classes.png`](classes/all-classes.png) is page 1 as one image, and the README shows it ([#328](https://github.com/Hexablock-Suite/hexablock-api/issues/328)). The title of the image names the commit of the code that it shows. Export it again after each generation that changes page 1, with the commands of [Render the images](#render-the-images).
 
+## Whole model as text
+
+[`classes/text/`](classes/text/README.md) holds the whole class model as Mermaid class diagrams in Markdown files. People and agents read them as text, and GitHub draws each diagram. One file draws each class view. One file for each part draws every type of the part once, with its members.
+
+The files come from the same class model as `classes.drawio`. `pnpm diagrams:export` writes them with the tool [`drawio-clases`](https://github.com/Hexablock-Suite/.github/tree/main/tools/drawio-clases), and `pnpm diagrams:check` fails when a file does not match the code (rule R-class-text-drift in [`AGENTS.md`](../../AGENTS.md)). Do not edit a file of that folder.
+
 ## How to read it
 
 - The colored zone is the Clean layer, with the colors of [layers.md](layers.md): yellow for layer 1, purple for layer 2, light blue for layer 3 and dark blue for layer 4.
