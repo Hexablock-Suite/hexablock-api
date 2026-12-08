@@ -2,12 +2,14 @@ import type { GameId } from '../../../src/domain/shared/game-id.js';
 import type { Score } from '../../../src/domain/progress/score.js';
 import type { ValueReceiver } from '../../../src/domain/shared/value-receiver.js';
 
-// A record type that its module does not export. The gate reads an interface
-// only when its module exports it, so this one reports nothing.
-interface Pair {
+// A record type that its module does not export. The gate reads classes and
+// interfaces, so a record that a type alias names is not read. Public members
+// of the class below name this record, so an interface here would be read and
+// report its fields.
+type Pair = {
   readonly best: Score;
   readonly last: Score;
-}
+};
 
 // Wrong examples: a public method whose every return gives a stored part, or
 // a copy of one, under a name that does not start with get.

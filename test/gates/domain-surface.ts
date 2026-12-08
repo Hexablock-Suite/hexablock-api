@@ -114,15 +114,25 @@ class ModuleSurface {
     private readonly checker: ts.TypeChecker,
   ) {}
 
-  // Each top-level class declaration and each class expression that a
-  // top-level const names counts, exported or not: a class that its module
-  // does not export can still reach another module through an exported base
-  // class. A class nested in a function or a namespace is not read. An
-  // interface counts only when its module exports it, because an interface
-  // that stays inside its module names a record and is no part of the surface.
+  // Each class declaration and each class expression of the file counts,
+  // exported or not: a class that its module does not export can still reach
+  // another module through an exported base class. A class that a namespace,
+  // a function or a method declares counts too, and the gate reads it after
+  // the declarations of the top level. An interface counts when its module
+  // exports it, or when a public member of an exported class or interface of
+  // the file names it: a parameter type, a written return type or a return
+  // type that the checker resolves. Any other interface names a record that
+  // stays inside its module and is no part of the surface. The gate does not
+  // follow a named interface into a second interface that its module does not
+  // export. The gate reads classes and interfaces: a type alias is read only
+  // for a function type or a primitive, so a record that a type alias names is
+  // not read, exported or not.
   sites(): string[] {
     for (const declaration of this.checkedStatements()) {
       this.checkDeclaration(declaration);
+    }
+    for (const nested of this.nestedClasses()) {
+      this.checkClass(nested, this.classNameOf(nested));
     }
     return this.found;
   }
@@ -140,16 +150,122 @@ class ModuleSurface {
     return this.declarations().filter((declaration) => exported.has(declaration));
   }
 
-  // The exported declarations and the classes that the module keeps to itself,
-  // in the order of the source.
+  // The exported declarations, the classes that the module keeps to itself and
+  // the interfaces that a public member names, in the order of the source.
   private checkedStatements(): ts.Node[] {
     const exported = this.exportedDeclarations();
+    const leaked = this.leakedInterfaces(exported);
     return this.declarations().filter(
       (declaration) =>
         exported.has(declaration) ||
+        leaked.has(declaration) ||
         ts.isClassDeclaration(declaration) ||
         classExpressionOf(declaration),
     );
+  }
+
+  // The interfaces that the module does not export and that a public member of
+  // an exported class or interface names: a parameter type, a written return
+  // type, or a return type that the checker resolves.
+  private leakedInterfaces(exported: Set<ts.Node>): Set<ts.Node> {
+    const hidden = new Map<ts.Symbol, ts.Node>();
+    for (const declaration of this.declarations()) {
+      const symbol =
+        ts.isInterfaceDeclaration(declaration) && !exported.has(declaration)
+          ? this.checker.getSymbolAtLocation(declaration.name)
+          : undefined;
+      if (symbol !== undefined) {
+        hidden.set(symbol, declaration);
+      }
+    }
+    const leaked = new Set<ts.Node>();
+    const seen = new Set<ts.Type>();
+    for (const declaration of this.declarations().filter((node) => exported.has(node))) {
+      for (const member of publicSignaturesOf(declaration)) {
+        for (const type of this.typesOf(member)) {
+          this.collectHidden(type, hidden, leaked, seen);
+        }
+      }
+    }
+    return leaked;
+  }
+
+  // The types of the parameters of a signature, and its return type.
+  private typesOf(node: Signature): ts.Type[] {
+    const types = node.parameters.map((parameter) => this.checker.getTypeAtLocation(parameter));
+    const signature = this.checker.getSignatureFromDeclaration(node);
+    return signature === undefined ? types : [...types, signature.getReturnType()];
+  }
+
+  // Adds each hidden interface that a type names: the type itself, a part of a
+  // union, a type argument, and a member of a type literal or a function type.
+  private collectHidden(
+    type: ts.Type,
+    hidden: ReadonlyMap<ts.Symbol, ts.Node>,
+    leaked: Set<ts.Node>,
+    seen: Set<ts.Type>,
+  ): void {
+    if (seen.has(type)) {
+      return;
+    }
+    seen.add(type);
+    const symbol = type.getSymbol();
+    const declaration = symbol === undefined ? undefined : hidden.get(symbol);
+    if (declaration !== undefined) {
+      leaked.add(declaration);
+    }
+    for (const part of this.partsOf(type)) {
+      this.collectHidden(part, hidden, leaked, seen);
+    }
+  }
+
+  private partsOf(type: ts.Type): ts.Type[] {
+    if (type.isUnionOrIntersection()) {
+      return type.types;
+    }
+    const objectFlags = type.flags & ts.TypeFlags.Object ? (type as ts.ObjectType).objectFlags : 0;
+    if (objectFlags & ts.ObjectFlags.Reference) {
+      return [...this.checker.getTypeArguments(type as ts.TypeReference)];
+    }
+    if (objectFlags & ts.ObjectFlags.Anonymous) {
+      return [
+        ...type.getProperties().map((property) => this.checker.getTypeOfSymbol(property)),
+        ...type
+          .getCallSignatures()
+          .flatMap((signature) => [
+            ...signature
+              .getParameters()
+              .map((parameter) => this.checker.getTypeOfSymbol(parameter)),
+            signature.getReturnType(),
+          ]),
+      ];
+    }
+    return [];
+  }
+
+  // The classes that no top-level statement declares, at any depth, in the
+  // order of the source. A class expression takes the name of its variable.
+  private nestedClasses(): ts.ClassLikeDeclaration[] {
+    const topLevel = new Set<ts.Node | undefined>(
+      this.declarations().map((declaration) =>
+        ts.isClassDeclaration(declaration) ? declaration : classExpressionOf(declaration),
+      ),
+    );
+    const found: ts.ClassLikeDeclaration[] = [];
+    const visit = (node: ts.Node): void => {
+      if (ts.isClassLike(node) && !topLevel.has(node)) {
+        found.push(node);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(this.source);
+    return found;
+  }
+
+  private classNameOf(node: ts.ClassLikeDeclaration): string {
+    return ts.isVariableDeclaration(node.parent)
+      ? this.text(node.parent.name)
+      : (node.name?.text ?? 'default');
   }
 
   private declarations(): ts.Node[] {
@@ -437,6 +553,24 @@ class ModuleSurface {
   private report(subject: string, kind: string): void {
     this.found.push(`${this.file} ${subject} ${kind}`);
   }
+}
+
+// The public methods and constructors of an exported class or class
+// expression, and the methods of an exported interface.
+function publicSignaturesOf(declaration: ts.Node): Signature[] {
+  const owner = ts.isVariableDeclaration(declaration)
+    ? classExpressionOf(declaration)
+    : declaration;
+  if (owner !== undefined && ts.isClassLike(owner)) {
+    return owner.members.filter(
+      (member): member is ts.MethodDeclaration | ts.ConstructorDeclaration =>
+        (ts.isMethodDeclaration(member) || ts.isConstructorDeclaration(member)) &&
+        !isPrivate(member),
+    );
+  }
+  return owner !== undefined && ts.isInterfaceDeclaration(owner)
+    ? owner.members.filter(ts.isMethodSignature)
+    : [];
 }
 
 // Tells if a written return type is the class, such as Score or Range<T>, or
