@@ -1,4 +1,5 @@
-// Writes the class model as Mermaid text to docs/architecture/classes/text.
+// Writes the class model as text: Mermaid files to docs/architecture/classes/text
+// and D2 files to docs/architecture/classes/d2.
 // With --check, it writes nothing and fails when a committed file does not
 // match the code. The tool drawio-clases of Hexablock-Suite/.github computes
 // the class model from the code and the class views, and writes the files.
@@ -11,9 +12,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const OUT = join(ROOT, 'docs/architecture/classes/text');
+// Each text output: the script of the tool that writes it, and its folder.
+const OUTPUTS = [
+  { script: 'mermaid.mjs', folder: 'docs/architecture/classes/text' },
+  { script: 'd2.mjs', folder: 'docs/architecture/classes/d2' },
+];
 const TOOL_REPOSITORY = 'https://github.com/Hexablock-Suite/.github.git';
-const TOOL_COMMIT = '854a5dc127228358c70d2acfaa24976b1ccd533f';
+const TOOL_COMMIT = 'dc6bca09ba3a08a45478ecc2681687fd3893f2d2';
 
 // A git hook sets GIT_DIR and its siblings for the repository that it serves.
 // The clone of the tool is another repository, so its git commands run without them.
@@ -32,7 +37,7 @@ function toolDirectory() {
   }
   const clone = join(ROOT, 'node_modules/.cache/drawio-clases', TOOL_COMMIT);
   const tool = join(clone, 'tools/drawio-clases');
-  if (!existsSync(join(tool, 'mermaid.mjs'))) {
+  if (!OUTPUTS.every((output) => existsSync(join(tool, output.script)))) {
     rmSync(clone, { recursive: true, force: true });
     mkdirSync(clone, { recursive: true });
     const git = (...args) =>
@@ -84,14 +89,21 @@ function main() {
       console.error('error: the tool drawio-clases wrote no class model.');
       return 1;
     }
-    const status = run(tool, 'mermaid.mjs', [
-      join(work, model),
-      OUT,
-      ...(check ? ['--check'] : []),
-    ]);
-    // mermaid.mjs --check ends with 1 when a committed file does not match the model.
+    let status = 0;
+    for (const output of OUTPUTS) {
+      const args = [join(work, model), join(ROOT, output.folder), ...(check ? ['--check'] : [])];
+      status = Math.max(status, run(tool, output.script, args));
+      // The check runs each output, so one run names each file that differs.
+      // The export stops at the first output that fails.
+      if (!check && status !== 0) {
+        return status;
+      }
+    }
+    // A text output with --check ends with 1 when a committed file does not match the model.
     if (check && status === 1) {
-      console.error('Run `pnpm diagrams:export` and commit docs/architecture/classes/text.');
+      console.error(
+        `Run \`pnpm diagrams:export\` and commit ${OUTPUTS.map((output) => output.folder).join(' and ')}.`,
+      );
     }
     return status;
   } finally {
