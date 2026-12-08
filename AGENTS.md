@@ -4,13 +4,14 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 
 ## Commands
 
-- `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, db:check, in that order.
-- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-08 it passed 634 tests in 41 files: 577 tests in 30 files, then 57 e2e tests in 11 files.
+- `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, db:check, diagrams:check, in that order.
+- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-08 it passed 638 tests in 42 files: 581 tests in 31 files, then 57 e2e tests in 11 files.
 - `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database.
 - `pnpm arch`: dependency-cruiser layer rules.
 - `pnpm contract:verify`: verify the client pact against the API at `BACKEND_URL`. `PACT_FILE` picks a local pact. The API must be the provider composition: `node --env-file=.env.example scripts/contract/start-provider.js` starts it with the state-change endpoint of the pact provider states (#151).
 - `pnpm db:generate`: write a migration into `drizzle/` from the schema. `pnpm db:migrate` applies them to `DATABASE_URL`.
 - `pnpm openapi:export`: build the app and write `openapi/openapi.json`. `pnpm openapi:check` fails when that file is stale.
+- `pnpm diagrams:export`: write the class model as Mermaid text into `docs/architecture/classes/text/`. `pnpm diagrams:check` fails when a file there does not match the code. Both read the working tree, so they run before a commit. The first run fetches the pinned tool `drawio-clases` into `node_modules/.cache`; `DRAWIO_CLASES_DIR` names a local copy to use in its place.
 
 ## Rules
 
@@ -44,6 +45,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Run the Node version of `.node-version`, one exact Node 26 release that the two CI jobs also read. `engines.node` of `package.json` starts at that version and stays below 27, and `engineStrict: true` in `pnpm-workspace.yaml` makes `pnpm install` and every `pnpm` script fail on an older version (#250). Gate: `pnpm-workspace.yaml`, `.github/workflows/ci.yml`. <!-- rule: R-pinned-node -->
 - Keep `pnpm verify` and the CI `verify` job in step: a step of the job that a local run cannot repeat the same way — the production dependency audit, which needs registry network access, and the compose validation, which needs the Docker CLI — lives only in the job, and this file names it with the reason. Gate: `.github/workflows/ci.yml`. <!-- rule: R-verify-parity -->
 - Run `pnpm openapi:export` after every HTTP change and commit `openapi/openapi.json`; the client generates its API types from it. Gate: `scripts/openapi/export.js` (`pnpm openapi:check`). <!-- rule: R-openapi-drift -->
+- Run `pnpm diagrams:export` after every change of a class, an interface or a type of `src/`, or of a class view, and commit `docs/architecture/classes/text/`; people and agents read the class model there as Mermaid text. Never edit a file of that folder by hand. Gate: `scripts/diagrams/class-text.js` (`pnpm diagrams:check`), `test/gates/class-text.gate.spec.ts`. <!-- rule: R-class-text-drift -->
 - Keep every client pact interaction green against this API; a missing or empty pact fails the job. Only the provider composition of `scripts/contract/start-provider.js` mounts the state-change endpoint, never `AppModule` (#151). Gate: the contract job in `.github/workflows/ci.yml`, `scripts/contract/verify-provider.js`. <!-- rule: R-contract -->
 - Run each integration test on in-memory PGlite through `test/support/test-database.ts`, never on a shared Postgres. PGlite runs one session, so no test shows that a second session waits on the advisory lock of a repository (#301). Gate: no gate. <!-- rule: R-database-harness -->
 - Change tables only through `drizzle/` migrations. Gate: `scripts/db/check-migrations.js` (`pnpm db:check`). <!-- rule: R-migrations-only -->

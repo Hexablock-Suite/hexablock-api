@@ -120,6 +120,7 @@ export default defineConfig({
       'pnpm-lock.yaml',
       'openapi/openapi.json',
       'drizzle/meta/**',
+      'docs/architecture/classes/text/**',
     ],
     singleQuote: true,
     trailingComma: 'all',
