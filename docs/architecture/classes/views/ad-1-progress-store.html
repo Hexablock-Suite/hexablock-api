@@ -293,7 +293,7 @@
         >
           RECEIVES
         </text>
-        <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
+        <!-- Zone labels: the label of layer 3 sits on a mask of the zone fill; the labels of layers 2 and 1 have two lines left of every line, so they need no mask -->
         <rect x="36" y="35" width="360" height="12" rx="2" fill="#e2ebf8" />
         <text
           x="40"
@@ -306,7 +306,6 @@
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/persistence/
         </text>
-        <rect x="36" y="523" width="248" height="12" rx="2" fill="#efe7f8" />
         <text
           x="40"
           y="532"
@@ -316,9 +315,19 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.18em"
         >
-          LAYER 2 · USE CASES · src/application/
+          LAYER 2 · USE CASES
         </text>
-        <rect x="36" y="659" width="264" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="40"
+          y="543"
+          fill="#7e22ce"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          src/application/
+        </text>
         <text
           x="40"
           y="668"
@@ -328,7 +337,18 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.18em"
         >
-          LAYER 1 · ENTITIES · src/domain/progress/
+          LAYER 1 · ENTITIES
+        </text>
+        <text
+          x="40"
+          y="679"
+          fill="#b45309"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          src/domain/progress/
         </text>
         <!-- Class: DrizzleProgressRepository (focal, no role label) -->
         <rect
