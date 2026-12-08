@@ -746,7 +746,11 @@ domain data with the public factories and know no double. Each `then…` step fa
 (`typescript/no-floating-promises`). Every test file of `test/unit/application/` has this shape, the
 tests of the aspects included, and so has the test of the domain
 service `LevelValidators` in `test/domain/level/`: its `when…` steps are `async` too, although
-`check()` is synchronous.
+`check()` is synchronous. So has the spec of the aggregate root `PlayerProgress` in
+`test/domain/progress/` (`PlayerProgressTestApi`, #404): the Testing API builds the root and reads it
+through its delivery, and it holds no double. The specs of `LevelDefinition` and `User` do not
+enter through a Testing API, because their cases take values and return values, with no state
+between the steps. `User` uses `UserTestApi` for the password check only, which needs a double.
 
 The review demo (#257) shows that the tests hold the behavior, not the shape of the code. Run it on a
 scratch branch and never push that branch: a push starts CI and leaves a branch that nobody merges.
