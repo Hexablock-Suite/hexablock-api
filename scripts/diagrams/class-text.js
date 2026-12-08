@@ -21,7 +21,11 @@ const plainEnv = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')),
 );
 
+// The fetch of the pinned tool stops after this time, so a stalled connection cannot hold the gate.
+const FETCH_TIMEOUT_MS = 120_000;
+
 // The pinned tool is fetched once into node_modules/.cache, which git ignores.
+// toolDirectory gives null when the fetch fails.
 function toolDirectory() {
   if (process.env.DRAWIO_CLASES_DIR) {
     return resolve(process.env.DRAWIO_CLASES_DIR);
@@ -35,10 +39,17 @@ function toolDirectory() {
       execFileSync('git', ['-C', clone, ...args], {
         env: plainEnv,
         stdio: ['ignore', 'ignore', 'inherit'],
+        timeout: FETCH_TIMEOUT_MS,
       });
-    git('init', '--quiet');
-    git('fetch', '--quiet', '--depth', '1', TOOL_REPOSITORY, TOOL_COMMIT);
-    git('checkout', '--quiet', 'FETCH_HEAD');
+    try {
+      git('init', '--quiet');
+      git('fetch', '--quiet', '--depth', '1', TOOL_REPOSITORY, TOOL_COMMIT);
+      git('checkout', '--quiet', 'FETCH_HEAD');
+    } catch {
+      // A partial clone must not pass for the tool on the next run.
+      rmSync(clone, { recursive: true, force: true });
+      return null;
+    }
   }
   return tool;
 }
@@ -49,22 +60,43 @@ function run(tool, script, args) {
   return result.status ?? 1;
 }
 
-const check = process.argv.includes('--check');
-const tool = toolDirectory();
-const work = mkdtempSync(join(tmpdir(), 'class-text-'));
-let status;
-try {
-  // merge.mjs writes the class model of this repository into the temp directory.
-  // --working-tree also reads a change that no commit holds yet.
-  status = run(tool, 'merge.mjs', [ROOT, work, '--working-tree']);
-  if (status === 0) {
-    const model = readdirSync(work).find((name) => name.endsWith('.model.json'));
-    status = run(tool, 'mermaid.mjs', [join(work, model), OUT, ...(check ? ['--check'] : [])]);
+function main() {
+  const check = process.argv.includes('--check');
+  const tool = toolDirectory();
+  if (tool === null) {
+    console.error(
+      `error: cannot fetch the tool drawio-clases at commit ${TOOL_COMMIT} from ${TOOL_REPOSITORY}. Check the network, or set DRAWIO_CLASES_DIR to a local copy of tools/drawio-clases.`,
+    );
+    return 1;
   }
-} finally {
-  rmSync(work, { recursive: true, force: true });
+  const work = mkdtempSync(join(tmpdir(), 'class-text-'));
+  try {
+    // merge.mjs writes the class model of this repository into the temp directory.
+    // --working-tree also reads a change that no commit holds yet.
+    if (run(tool, 'merge.mjs', [ROOT, work, '--working-tree']) !== 0) {
+      console.error(
+        'error: the tool drawio-clases could not compute the class model. Its message is above.',
+      );
+      return 1;
+    }
+    const model = readdirSync(work).find((name) => name.endsWith('.model.json'));
+    if (model === undefined) {
+      console.error('error: the tool drawio-clases wrote no class model.');
+      return 1;
+    }
+    const status = run(tool, 'mermaid.mjs', [
+      join(work, model),
+      OUT,
+      ...(check ? ['--check'] : []),
+    ]);
+    // mermaid.mjs --check ends with 1 when a committed file does not match the model.
+    if (check && status === 1) {
+      console.error('Run `pnpm diagrams:export` and commit docs/architecture/classes/text.');
+    }
+    return status;
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 }
-if (check && status !== 0) {
-  console.error('Run `pnpm diagrams:export` and commit docs/architecture/classes/text.');
-}
-process.exitCode = status;
+
+process.exitCode = main();
