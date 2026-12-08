@@ -13,7 +13,10 @@ import {
 // raw value, and the delivery operations (decision 15). An aggregate root
 // has a private constructor, and no domain type declares snapshot() (#255).
 // A public method of a class that only returns a stored part, or a copy of
-// one, breaks the rule under any name (#397).
+// one, breaks the rule under any name (#397). A class that a namespace or a
+// function declares breaks the rule like a class at the top level (#397).
+// An interface that its module does not export is read when a public member
+// of an exported class or interface of the file names it (#397).
 // The baseline lists the sites that break the rule today. The list only
 // shrinks.
 const FIXTURES = 'test/fixtures/domain-surface';
@@ -31,6 +34,10 @@ describe('domain surface gate', () => {
         .filter((site) => site.startsWith(prefix))
         .map((site) => site.slice(prefix.length));
     };
+
+    // The sites of the classes of one fixture file that have these names.
+    const sitesOfClasses = (file: string, ...names: string[]): string[] =>
+      sitesIn(file).filter((site) => names.some((name) => site.startsWith(`${name}.`)));
 
     it('should_report_the_field_when_a_class_declares_a_public_field', () => {
       // The private field and the #private field pass.
@@ -136,7 +143,7 @@ describe('domain surface gate', () => {
     });
 
     it('should_report_nothing_else_when_a_fixture_class_mixes_wrong_and_right_methods', () => {
-      // The interface that the module does not export reports no field.
+      // The type alias that the module does not export reports no field.
       expect(sitesIn('stored-part-read.ts')).toEqual([
         'Scoreboard.best field-read',
         'Scoreboard.sealed field-read',
@@ -184,6 +191,68 @@ describe('domain surface gate', () => {
     it('should_accept_the_method_when_it_is_private_or_static', () => {
       expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.stored field-read');
       expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.none field-read');
+    });
+
+    it('should_report_each_site_when_a_class_nested_in_a_namespace_breaks_the_rule', () => {
+      // The class that keeps its fields private passes.
+      expect(sitesOfClasses('nested-class.ts', 'Folio', 'Margin')).toEqual([
+        'Folio.page field',
+        'Folio.getPage get-method',
+        'Folio.leaf field-read',
+        'Folio.rename(text) parameter',
+      ]);
+    });
+
+    it('should_report_each_site_when_a_class_nested_in_a_function_breaks_the_rule', () => {
+      expect(sitesOfClasses('nested-class.ts', 'Entry')).toEqual([
+        'Entry.owner field',
+        'Entry.relabel(label) parameter',
+      ]);
+    });
+
+    it('should_report_the_method_when_a_class_expression_nested_in_a_function_returns_a_stored_part', () => {
+      expect(sitesOfClasses('nested-class.ts', 'Crate')).toEqual(['Crate.entry field-read']);
+    });
+
+    it('should_report_the_field_when_a_class_is_nested_in_a_method_of_a_class', () => {
+      expect(sitesOfClasses('nested-class.ts', 'Plan')).toEqual(['Plan.bench field']);
+    });
+
+    it('should_accept_the_class_when_a_nested_class_keeps_its_fields_private', () => {
+      expect(sitesOfClasses('nested-class.ts', 'Seal', 'Workshop')).toEqual([]);
+    });
+
+    it('should_read_the_interface_when_a_public_parameter_names_it', () => {
+      expect(sitesIn('unexported-interface-leak.ts')).toContain('Draft.best field');
+    });
+
+    it('should_read_the_interface_when_a_written_return_type_names_it', () => {
+      expect(sitesIn('unexported-interface-leak.ts')).toContain('Verdict.last field');
+    });
+
+    it('should_read_the_interface_when_the_checker_resolves_a_return_type_that_names_it', () => {
+      expect(sitesIn('unexported-interface-leak.ts')).toContain('Outcome.total field');
+    });
+
+    it('should_read_the_interface_when_a_member_of_an_exported_interface_names_it', () => {
+      expect(sitesIn('unexported-interface-leak.ts')).toContain('Pairing.left field');
+    });
+
+    it('should_read_the_interface_when_a_type_argument_or_a_union_names_it', () => {
+      expect(sitesIn('unexported-interface-leak.ts')).toEqual(
+        expect.arrayContaining(['Batch.size field', 'Echo.mark field']),
+      );
+    });
+
+    it('should_report_nothing_else_when_only_a_private_member_names_the_interface_or_no_member_does', () => {
+      expect(sitesIn('unexported-interface-leak.ts')).toEqual([
+        'Draft.best field',
+        'Verdict.last field',
+        'Outcome.total field',
+        'Pairing.left field',
+        'Batch.size field',
+        'Echo.mark field',
+      ]);
     });
 
     it('should_accept_the_query_when_an_operation_returns_a_boolean', () => {
