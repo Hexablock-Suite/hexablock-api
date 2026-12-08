@@ -37,9 +37,9 @@ const TOPOLOGIES = Topologies.of([
 type Checked = Result<LevelDefinition, LevelProblem>;
 
 // Testing API of the domain service LevelValidators (decision 5). The given
-// steps register a real strategy per game, as the composition root does, and
-// a test names no test double: the strategies are the real Fit and Sort
-// strategies. The when steps build the registry and check one level or a
+// steps register a real LevelValidator per game, as the composition root does, and
+// a test names no test double: they are the real Fit and Sort
+// LevelValidators. The when steps build the registry and check one level or a
 // batch of the Object Mother, and the then steps check the answer or the
 // level that the service built. The service is synchronous, but its when
 // steps are async and return the Testing API, as the when steps of the use
@@ -52,22 +52,22 @@ export class LevelValidatorsTestApi {
   private readonly checked = new WhenOutcome<Checked>();
   private readonly batch = new WhenOutcome<readonly Checked[]>();
 
-  // The real Fit strategy over the three topologies, for the game of the call.
-  givenAFitStrategyFor(gameId: string): this {
+  // The real Fit LevelValidator over the three topologies, for the game of the call.
+  givenAFitLevelValidatorFor(gameId: string): this {
     this.entries.push([valueOf(GameId.of(gameId)), new FitLevelValidator(TOPOLOGIES)]);
     return this;
   }
 
-  // The real Sort strategy, for the game of the call.
-  givenASortStrategyFor(gameId: string): this {
+  // The real Sort LevelValidator, for the game of the call.
+  givenASortLevelValidatorFor(gameId: string): this {
     this.entries.push([valueOf(GameId.of(gameId)), new SortLevelValidator()]);
     return this;
   }
 
-  // The strategies as the composition root registers them: Fit for hexa-fit,
+  // The LevelValidators as the composition root registers them: Fit for hexa-fit,
   // and Sort for hexa-sort.
-  givenTheFitAndTheSortStrategies(): this {
-    return this.givenAFitStrategyFor('hexa-fit').givenASortStrategyFor('hexa-sort');
+  givenTheFitAndTheSortLevelValidators(): this {
+    return this.givenAFitLevelValidatorFor('hexa-fit').givenASortLevelValidatorFor('hexa-sort');
   }
 
   async whenBuildingTheRegistry(): Promise<this> {
@@ -76,7 +76,7 @@ export class LevelValidatorsTestApi {
   }
 
   // Checks level-01 of the game with the raw section of the call. The when
-  // step builds the GameId again, so the registry finds the strategy by value.
+  // step builds the GameId again, so the registry finds the LevelValidator by value.
   async whenCheckingALevelOf(gameId: string, section: Record<string, unknown>): Promise<this> {
     await this.checked.record(() =>
       Promise.resolve(

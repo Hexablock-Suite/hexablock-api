@@ -30,7 +30,7 @@ import { WhenOutcome } from './when-outcome.js';
 // decision 11). It builds the use case with DrizzleProgressRepository on an
 // in-memory PGlite store, which a hook of the test opens and closes. A sync
 // of a level result also reads its level through DrizzleLevelRepository, with
-// the strategies that the composition root registers. A sync of a score reads
+// the LevelValidators that the composition root registers. A sync of a score reads
 // no level. The when step writes the given rows first. Every sync is of user
 // 1, five minutes after ProgressMother.START. A then step reads the answer of
 // the when step and the progress rows that the store held after it. A then
