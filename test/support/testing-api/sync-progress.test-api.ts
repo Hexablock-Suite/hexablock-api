@@ -128,7 +128,7 @@ export class SyncProgressTestApi {
   }
 
   // The level store holds one Sort level: the example of the level format,
-  // cut to its first star thresholds. The Sort strategy restores it (DS-6).
+  // cut to its first star thresholds. The Sort LevelValidator restores it (DS-6).
   givenTheLevelStoreHoldsASortLevel(levelId: string, starThresholds: number): this {
     const json = levelJson('hexa-sort', levelId);
     const stars = (json.section.stars as unknown[]).slice(0, starThresholds);

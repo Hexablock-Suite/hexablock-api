@@ -3,10 +3,10 @@ import { LevelMother } from '../../support/object-mother/level-mother.js';
 import { LevelValidatorsTestApi } from '../../support/testing-api/level-validators.test-api.js';
 
 // The rules of a level enter through the domain service (#255): check()
-// picks the strategy of the game, and the strategy reads the section as it
+// picks the LevelValidator of the game, and the LevelValidator reads the section as it
 // arrives. FitLevelValidator and SortLevelValidator hold no rule, so these
-// cases never call a strategy, a section, a part of a section or a topology
-// alone. The registry holds the strategies and the topologies that the
+// cases never call a LevelValidator, a section, a part of a section or a topology
+// alone. The registry holds the LevelValidators and the topologies that the
 // composition root registers: Fit on hex, square and triangle, and Sort.
 // Each case gives the incoming levels of the Object Mother and reads the
 // answer of the service, or the level that it builds.
@@ -14,7 +14,7 @@ describe('LevelValidators.check() and the Fit section', () => {
   let validators: LevelValidatorsTestApi;
 
   beforeEach(() => {
-    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortStrategies();
+    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortLevelValidators();
   });
 
   it('should_return_invalid_section_when_the_raw_fit_section_is_null', async () => {
@@ -507,7 +507,7 @@ describe('LevelValidators.check() and the Fit section', () => {
     validators.thenTheAnswersAre(['invalid-stars']);
   });
 
-  // Decision 6: the strategy finds the Topology of the level with
+  // Decision 6: the LevelValidator finds the Topology of the level with
   // TopologyId.equals(). A topology with no entry has no rotation steps, so
   // A5 cannot run.
   it('should_return_unknown_topology_when_the_composition_root_knows_no_cube_topology', async () => {
@@ -1054,7 +1054,7 @@ describe('LevelValidators.check() and the Sort section', () => {
   let validators: LevelValidatorsTestApi;
 
   beforeEach(() => {
-    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortStrategies();
+    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortLevelValidators();
   });
 
   it('should_return_invalid_section_when_the_raw_sort_section_is_null', async () => {
@@ -1451,7 +1451,7 @@ describe('LevelValidators.check() and the topologies of the Fit section', () => 
   let validators: LevelValidatorsTestApi;
 
   beforeEach(() => {
-    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortStrategies();
+    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortLevelValidators();
   });
 
   // One hex step is a sixth of a turn: [q, r] turns to [-r, q + r].
@@ -1977,7 +1977,7 @@ describe('LevelValidators.check() and the level that it builds', () => {
   let validators: LevelValidatorsTestApi;
 
   beforeEach(() => {
-    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortStrategies();
+    validators = new LevelValidatorsTestApi().givenTheFitAndTheSortLevelValidators();
   });
 
   it('should_deliver_the_level_of_the_format_document_when_the_service_builds_the_fit_example', async () => {
