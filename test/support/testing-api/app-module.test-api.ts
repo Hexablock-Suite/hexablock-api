@@ -69,15 +69,17 @@ export class AppModuleTestApi {
 
   // The account outside the list calls the port with its token.
   async whenTheAccountOutsideTheListUpdatesALevel(): Promise<this> {
+    const token = this.tokenFor(OUTSIDER);
     const port = await this.built();
-    await this.rejected.record(() => this.updateWith(port, OUTSIDER));
+    await this.rejected.record(() => this.updateWith(port, token));
     return this;
   }
 
   // The editor calls the port with its token.
   async whenTheEditorUpdatesALevel(): Promise<this> {
+    const token = this.tokenFor(EDITOR);
     const port = await this.built();
-    await this.accepted.record(() => this.updateWith(port, EDITOR));
+    await this.accepted.record(() => this.updateWith(port, token));
     return this;
   }
 
@@ -142,9 +144,19 @@ export class AppModuleTestApi {
     return this;
   }
 
-  private async updateWith(port: ProtectedUpdateLevels, n: number): Promise<UpdateOutcome> {
+  // The token of the account that a given step stored. A when step without
+  // its given step fails here, before the module is built.
+  private tokenFor(n: number): string {
+    const token = this.tokenOf.get(n);
+    if (token === undefined) {
+      throw new Error(`Give the account of user ${n} before the when step.`);
+    }
+    return token;
+  }
+
+  private async updateWith(port: ProtectedUpdateLevels, token: string): Promise<UpdateOutcome> {
     const answer = await port.execute({
-      token: this.tokenOf.get(n) ?? '',
+      token,
       input: ok({ levels: [incomingLevel(levelJson('hexa-fit'))] }),
     });
     return { answer, stored: await listedJson(this.levels) };
