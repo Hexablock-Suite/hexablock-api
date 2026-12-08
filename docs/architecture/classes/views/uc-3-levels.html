@@ -403,7 +403,7 @@
         >
           rules 1
         </text>
-        <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
+        <!-- Zone labels: the label of layer 2 sits on a mask of the zone fill; the label of layer 1 has two lines left of every line, so it needs no mask -->
         <rect x="36" y="35" width="248" height="12" rx="2" fill="#efe7f8" />
         <text
           x="40"
@@ -416,7 +416,6 @@
         >
           LAYER 2 · USE CASES · src/application/
         </text>
-        <rect x="36" y="655" width="208" height="12" rx="2" fill="#f9f4dc" />
         <text
           x="40"
           y="664"
@@ -426,7 +425,18 @@
           font-family="'IBM Plex Mono', monospace"
           letter-spacing="0.18em"
         >
-          LAYER 1 · ENTITIES · src/domain/
+          LAYER 1 · ENTITIES
+        </text>
+        <text
+          x="40"
+          y="675"
+          fill="#b45309"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.18em"
+        >
+          src/domain/
         </text>
         <!-- Class: GetLevelsUseCase («use case») -->
         <rect
