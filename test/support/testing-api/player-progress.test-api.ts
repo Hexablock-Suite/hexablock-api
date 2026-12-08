@@ -195,7 +195,8 @@ export class PlayerProgressTestApi {
     return this;
   }
 
-  // The progress delivers its parts to a receiver. A then step reads them.
+  // The progress delivers its parts to a receiver once. The step records only
+  // that the delivery does not throw. Each then step reads a new delivery.
   async whenTheProgressDelivers(): Promise<this> {
     const progress = this.progressOf();
     await this.outcome.record(() => {
@@ -210,6 +211,21 @@ export class PlayerProgressTestApi {
     const progress = this.progressOf();
     await this.outcome.record(() => {
       this.border = receiveProgressOf(progress);
+      return Promise.resolve();
+    });
+    return this;
+  }
+
+  // The border changes the list of results that it received: it empties the
+  // list. The progress keeps its own results, so a then step still reads them.
+  async whenTheBorderChangesTheListItReceived(): Promise<this> {
+    const progress = this.progressOf();
+    await this.outcome.record(() => {
+      progress.deliverTo({
+        receive(_key, _highScore, _updatedAt, results) {
+          (results as LevelResult[]).splice(0);
+        },
+      });
       return Promise.resolve();
     });
     return this;
@@ -262,8 +278,9 @@ export class PlayerProgressTestApi {
     expect(this.parts().results[index]).not.toBe(result);
   }
 
-  // The call throws this error, or an error of this class, and no then step
-  // before this one read the rejection.
+  // The last when step rejected with this error, or with an error of this
+  // class. The step reads that rejection, so the next when step does not
+  // throw it again.
   thenTheCallIsRefusedWith(error: Refusal): void {
     const rejection = this.outcome.rejection();
     expect(() => {

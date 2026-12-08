@@ -356,6 +356,18 @@ describe('PlayerProgress delivery', () => {
     progress.thenTheRestoredProgressHoldsTheSameParts();
   });
 
+  // The aggregate gives its own copy of the list, so a border that changes
+  // the list that it received does not change the results of the progress.
+  it('should_deliver_the_same_results_when_the_border_changes_the_list_it_received', async () => {
+    const first = level('fit-01', 2);
+    const second = level('fit-02', 3);
+    progress.givenAStartedProgress().givenTheLevelResults([first, second], LATER);
+
+    await progress.whenTheBorderChangesTheListItReceived();
+
+    progress.thenTheResultsAre([first, second]);
+  });
+
   // The border reads each value object inside the aggregate only through
   // this delivery: the key gives its user and its game, the score and the
   // instant give their numbers, and each level result gives its four values
