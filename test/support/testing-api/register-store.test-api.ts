@@ -75,8 +75,9 @@ export class RegisterStoreTestApi {
 
   // The lookup misses every stored name, as when two sign-ups run at the
   // same time. The add() of the store still refuses a taken name, as the
-  // unique index does. The step runs after the queued accounts, so the seed
-  // goes through the real lookup.
+  // unique index does. The queue runs in the order of the calls. A case calls
+  // this step after its account steps, so the seed goes through the real
+  // lookup.
   givenTheLookupMissesTheStoredNames(): this {
     this.arrangements.add(() => {
       vi.spyOn(this.repositoryOf(), 'isUsernameTaken').mockResolvedValue(false);
