@@ -63,7 +63,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 of 2</p>
       <h1>The application core and its extension axes</h1>
       <svg
-        viewBox="0 0 1040 1768"
+        viewBox="0 0 1040 1896"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext1overview-title ext1overview-desc"
@@ -71,31 +71,34 @@
         <title id="ext1overview-title">HexaBlock API extensibility overview</title>
         <desc id="ext1overview-desc">
           Extensibility diagram of the API showing the UseCase contract and the use cases in the
-          center, with five extension axes around them: drivers, HTTP controllers and Drizzle
-          repositories in layer 3, aspects in layer 2 (Q12), and level validators per variant in
-          layer 1. Each driver and each Drizzle adapter has its own line for each port that it
-          implements, and DrizzleLeaderboardReader implements GlobalBoardReader and LevelBoardReader
-          (#218). PerformanceStopwatch implements the Stopwatch port, which LoggingAspect reads for
-          the duration of each call (#181). The aspects frame holds SessionAspect, UseCaseAspect,
-          LoggingAspect and AuthorizationAspect (#180), each with the stereotype «aspect», and
-          UseCaseAspect carries «abstract» «aspect» (#182). SessionAspect implements UseCase and the
-          five protected ports of one box, ProtectedSyncProgress, ProtectedGetProgress,
-          ProtectedGetGlobalLeaderboard, ProtectedGetLevelLeaderboard and ProtectedUpdateLevels,
-          which the controllers hold (#331). The box of the HTTP controllers lists the input ports
-          of each one, two or three. No line starts or ends on a dashed frame. UseCase carries only
-          the interface stereotype. UpdateLevelsUseCase holds LevelUpdater, the role of
-          LevelRepository that it calls, through a use arrow levels 1, and LevelRepository extends
-          LevelUpdater (#193), and LevelValidators holds LevelValidator through a use arrow entries
-          0..*. A dashed frame labelled Aggregate encloses the LevelDefinition root alone. The
-          footnote says that every input port binds UseCase, that LevelDefinition keeps its fields
-          private, that FitSection and SortSection are value objects, that LeaderboardEntry is a
-          response type of layer 2 and that Standing is a value object of layer 1, that a new
-          variant with level files adds a section DTO and leaves the use cases, the aggregate and
-          the ports unchanged, that a section rule of its own adds a code to CLIENT_CODES in
-          level-problem.ts, and it names the DTO mappers and the four roles of LevelRepository with
-          their operations, which other views draw. Teal boxes mark the extension points: UseCase,
-          the five driver ports, the five output ports and LevelValidator. The footnote also says
-          that Fit and Sort have level files and that Lines and Merge have none.
+          center, with six extension axes around them: drivers, HTTP controllers and Drizzle
+          repositories in layer 3, aspects in layer 2 (Q12), and level validators per variant and
+          topologies in layer 1. Each driver and each Drizzle adapter has its own line for each port
+          that it implements, and DrizzleLeaderboardReader implements GlobalBoardReader and
+          LevelBoardReader (#218). PerformanceStopwatch implements the Stopwatch port, which
+          LoggingAspect reads for the duration of each call (#181). The aspects frame holds
+          SessionAspect, UseCaseAspect, LoggingAspect and AuthorizationAspect (#180), each with the
+          stereotype «aspect», and UseCaseAspect carries «abstract» «aspect» (#182). SessionAspect
+          implements UseCase and the five protected ports of one box, ProtectedSyncProgress,
+          ProtectedGetProgress, ProtectedGetGlobalLeaderboard, ProtectedGetLevelLeaderboard and
+          ProtectedUpdateLevels, which the controllers hold (#331). The box of the HTTP controllers
+          lists the input ports of each one, two or three. No line starts or ends on a dashed frame.
+          UseCase carries only the interface stereotype. UpdateLevelsUseCase holds LevelUpdater, the
+          role of LevelRepository that it calls, through a use arrow levels 1, and LevelRepository
+          extends LevelUpdater (#193), and LevelValidators holds LevelValidator through a use arrow
+          entries 0..*. A dashed frame labelled Aggregate encloses the LevelDefinition root alone.
+          The NEW TOPOLOGY frame holds Topologies, which holds Topology through a use arrow entries
+          0..*. The footnote says that every input port binds UseCase, that LevelDefinition keeps
+          its fields private, that FitSection and SortSection are value objects, that
+          LeaderboardEntry is a response type of layer 2 and that Standing is a value object of
+          layer 1, that a new variant with level files adds a section DTO and leaves the use cases,
+          the aggregate and the ports unchanged, that a section rule of its own adds a code to
+          CLIENT_CODES in level-problem.ts, and it names the DTO mappers and the four roles of
+          LevelRepository with their operations, which other views draw. Teal boxes mark the
+          extension points: UseCase, the five driver ports, the five output ports, LevelValidator
+          and Topology. The footnote also says that a new topology implements Topology and adds one
+          entry of Topologies, that Fit and Sort have level files and that Lines and Merge have
+          none.
         </desc>
         <defs>
           <marker
@@ -175,7 +178,7 @@
           x="24"
           y="1108"
           width="992"
-          height="184"
+          height="296"
           rx="8"
           fill="#f9f4dc"
           stroke="rgba(180,83,9,0.45)"
@@ -291,6 +294,29 @@
           letter-spacing="0.14em"
         >
           NEW VARIANT · FACTORY METHOD · DS-6 · API-FR-04
+        </text>
+        <!-- Extension axis: a new topology. Topologies holds one Topology per topologyId. -->
+        <rect
+          x="584"
+          y="1292"
+          width="416"
+          height="96"
+          rx="8"
+          fill="none"
+          stroke="rgba(91,104,115,0.55)"
+          stroke-width="1"
+          stroke-dasharray="4,4"
+        />
+        <text
+          x="596"
+          y="1308"
+          fill="#5b6873"
+          font-size="8"
+          font-weight="500"
+          font-family="'IBM Plex Mono', monospace"
+          letter-spacing="0.14em"
+        >
+          NEW TOPOLOGY · STRATEGY · §8 · D4 · decision 6
         </text>
         <!-- Aggregate frame of LevelDefinition. This view draws the root alone; views 1.2 and 1.5 of classes.md draw its members. -->
         <rect
@@ -467,6 +493,14 @@
           stroke="#5b6873"
           marker-end="url(#ext1overview-open)"
         />
+        <!-- Topologies holds entries: one Topology per topologyId: use with role and multiplicity, no diamond (decision 13) -->
+        <path
+          d="M736 1348 L824 1348"
+          fill="none"
+          stroke-width="1"
+          stroke="#5b6873"
+          marker-end="url(#ext1overview-open)"
+        />
         <!-- Arrow labels -->
         <rect x="566" y="494" width="68" height="12" rx="2" fill="#efe7f8" />
         <text
@@ -532,6 +566,18 @@
         <text
           x="780"
           y="1217"
+          fill="#7d8a94"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.06em"
+        >
+          entries 0..*
+        </text>
+        <rect x="742" y="1332" width="76" height="12" rx="2" fill="#f9f4dc" />
+        <text
+          x="780"
+          y="1341"
           fill="#7d8a94"
           font-size="8"
           font-family="'IBM Plex Mono', monospace"
@@ -1588,6 +1634,61 @@
         >
           LevelValidator
         </text>
+        <!-- Topologies: a plain class, decision 6 -->
+        <rect
+          x="600"
+          y="1324"
+          width="136"
+          height="48"
+          rx="6"
+          fill="#ffffff"
+          stroke="#17212a"
+          stroke-width="1"
+        />
+        <text
+          x="668"
+          y="1352"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Topologies
+        </text>
+        <!-- Topology: extension point, an interface that a new topology implements -->
+        <rect
+          x="824"
+          y="1324"
+          width="152"
+          height="48"
+          rx="6"
+          fill="rgba(15,111,116,0.10)"
+          stroke="#0f6f74"
+          stroke-width="1"
+        />
+        <text
+          x="900"
+          y="1342"
+          fill="#5b6873"
+          font-size="8"
+          font-family="'IBM Plex Mono', monospace"
+          text-anchor="middle"
+          letter-spacing="0.08em"
+        >
+          «interface»
+        </text>
+        <text
+          x="900"
+          y="1358"
+          fill="#17212a"
+          font-size="12"
+          font-weight="600"
+          font-family="'IBM Plex Sans', sans-serif"
+          text-anchor="middle"
+        >
+          Topology
+        </text>
         <!-- SessionAspect implements UseCase over a SessionRequest: realization, on the arrowhead of UseCaseAspect (#331) -->
         <path
           d="M520 1004 L520 960 L752 960 L752 600 L720 600"
@@ -1750,431 +1851,446 @@
         >
           TSection extends LevelSection
         </text>
-        <!-- Footnote -->
-        <text
-          x="24"
-          y="1320"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The application core sits in the center: UseCase, the nine use cases and the ports they
-          own (Q10). Each dashed frame is one extension axis, and a new
-        </text>
-        <text
-          x="24"
-          y="1336"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          member of an axis is one more class in its frame. No line starts or ends on a frame. Every
-          arrow from layer 3 points to the core, so a new class of layer 3 leaves the core
-          unchanged.
-        </text>
-        <text
-          x="24"
-          y="1352"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Each driver and each Drizzle adapter has one line for each port that it implements (#218).
-          A box with a plural name lists classes that all have its relation:
-        </text>
-        <text
-          x="24"
-          y="1368"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          every listed controller holds 2 or 3 input ports, and every listed use case implements its
-          input port, which binds UseCase. Views 2.2 to 2.4 draw the other ports.
-        </text>
-        <text
-          x="24"
-          y="1384"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          UseCase is the contract that every input port binds. UpdateLevelsUseCase holds
-          LevelUpdater as levels, the role of LevelRepository that it calls (#193).
-        </text>
-        <text
-          x="24"
-          y="1400"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The core points inward to layer 1 only through LevelValidators, which UpdateLevelsUseCase
-          holds. A new variant with level files adds its section, its validator,
-        </text>
-        <text
-          x="24"
-          y="1416"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          one levelValidators() entry and one section DTO in level.dto.ts. The use cases, the
-          aggregate and the ports do not change; a section rule of its own adds a code to
-        </text>
-        <text
-          x="24"
-          y="1432"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          CLIENT_CODES in level-problem.ts. Grey dashed box: the declared Fill validator (§3.1). The
-          scenario images add the declared MongoDB adapters and a second transport.
-        </text>
-        <text
-          x="24"
-          y="1448"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LeaderboardController calls GetGlobalLeaderboard and GetLevelLeaderboard, one for each
-          route, and LeaderboardDtoMapper builds each request and answer (decision 12, #83, #218).
-        </text>
-        <text
-          x="24"
-          y="1464"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LevelDtoMapper translates the level bodies of LevelsController (view 3.5).
-        </text>
-        <text
-          x="24"
-          y="1480"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LevelRepository extends LevelLister, LevelHolder, LevelFinder and LevelUpdater, one role
-          per use case, with list(), holds(), findFor() and update() (view 2.3, #193).
-        </text>
-        <text
-          x="24"
-          y="1496"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The dashed Aggregate frame marks the boundary of LevelDefinition. LevelDefinition keeps
-          its fields private, and views 1.2 and 1.5 draw its members.
-        </text>
-        <text
-          x="24"
-          y="1512"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          LevelDefinition holds a LevelOrder, a LevelVersion and a section. FitSection and
-          SortSection are value objects, and FitSection holds Coordinate values.
-        </text>
-        <text
-          x="24"
-          y="1528"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          GlobalBoardReader and LevelBoardReader give LeaderboardEntry rows. LeaderboardEntry is a
-          response type of layer 2, with no tactical stereotype (views 1.1 and 2.2).
-        </text>
-        <text
-          x="24"
-          y="1544"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          The global board of Fit and Sort ranks the Standing of each player. Standing is a value
-          object of layer 1.
-        </text>
-        <text
-          x="24"
-          y="1560"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Each protected port is UseCase over a SessionRequest, and SessionAspect implements all
-          five: it checks the session, then calls the use case that it
-        </text>
-        <text
-          x="24"
-          y="1576"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          wraps (#331, view 2.1). HealthController holds no input port, so the box of the
-          controllers leaves it out.
-        </text>
-        <text
-          x="24"
-          y="1592"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal boxes are the extension points: the interfaces that a new adapter, a new variant or a
-          new use case implements. They are UseCase,
-        </text>
-        <text
-          x="24"
-          y="1608"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          the five driver ports, the five output ports and LevelValidator. A new adapter implements
-          a port, and a new variant implements LevelValidator.
-        </text>
-        <text
-          x="24"
-          y="1624"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Fit and Sort have level files, so each has a section type and a validator (API-FR-04).
-          Lines and Merge have none: a game like them adds no class,
-        </text>
-        <text
-          x="24"
-          y="1640"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          because GameId is an open value object, and LevelValidators.check() gives
-          game-without-levels for a game with no entry.
-        </text>
-        <!-- Legend -->
-        <line
-          x1="24"
-          y1="1652"
-          x2="1016"
-          y2="1652"
-          stroke="rgba(23,33,42,0.10)"
-          stroke-width="0.8"
-        />
-        <text
-          x="24"
-          y="1670"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          letter-spacing="0.18em"
-        >
-          LEGEND
-        </text>
-        <line
-          x1="24"
-          y1="1688"
-          x2="52"
-          y2="1688"
-          stroke="#17212a"
-          stroke-width="1"
-          stroke-dasharray="5,4"
-          marker-end="url(#ext1overview-triangle)"
-        />
-        <text
-          x="60"
-          y="1692"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Realization
-        </text>
-        <line
-          x1="128"
-          y1="1688"
-          x2="156"
-          y2="1688"
-          stroke="#5b6873"
-          stroke-width="1"
-          marker-end="url(#ext1overview-open)"
-        />
-        <text
-          x="164"
-          y="1692"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Use · attribute, parameter, return, local or new
-        </text>
+        <g transform="translate(0 112)">
+          <!-- Footnote -->
+          <text
+            x="24"
+            y="1320"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The application core sits in the center: UseCase, the nine use cases and the ports they
+            own (Q10). Each dashed frame is one extension axis, and a new
+          </text>
+          <text
+            x="24"
+            y="1336"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            member of an axis is one more class in its frame. No line starts or ends on a frame.
+            Every arrow from layer 3 points to the core, so a new class of layer 3 leaves the core
+            unchanged.
+          </text>
+          <text
+            x="24"
+            y="1352"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Each driver and each Drizzle adapter has one line for each port that it implements
+            (#218). A box with a plural name lists classes that all have its relation:
+          </text>
+          <text
+            x="24"
+            y="1368"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            every listed controller holds 2 or 3 input ports, and every listed use case implements
+            its input port, which binds UseCase. Views 2.2 to 2.4 draw the other ports.
+          </text>
+          <text
+            x="24"
+            y="1384"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            UseCase is the contract that every input port binds. UpdateLevelsUseCase holds
+            LevelUpdater as levels, the role of LevelRepository that it calls (#193).
+          </text>
+          <text
+            x="24"
+            y="1400"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The core points inward to layer 1 only through LevelValidators, which
+            UpdateLevelsUseCase holds. A new variant with level files adds its section, its
+            validator,
+          </text>
+          <text
+            x="24"
+            y="1416"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            one levelValidators() entry and one section DTO in level.dto.ts. The use cases, the
+            aggregate and the ports do not change; a section rule of its own adds a code to
+          </text>
+          <text
+            x="24"
+            y="1432"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            CLIENT_CODES in level-problem.ts. Grey dashed box: the declared Fill validator (§3.1).
+            The scenario images add the declared MongoDB adapters and a second transport.
+          </text>
+          <text
+            x="24"
+            y="1448"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LeaderboardController calls GetGlobalLeaderboard and GetLevelLeaderboard, one for each
+            route, and LeaderboardDtoMapper builds each request and answer (decision 12, #83, #218).
+          </text>
+          <text
+            x="24"
+            y="1464"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelDtoMapper translates the level bodies of LevelsController (view 3.5).
+          </text>
+          <text
+            x="24"
+            y="1480"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelRepository extends LevelLister, LevelHolder, LevelFinder and LevelUpdater, one role
+            per use case, with list(), holds(), findFor() and update() (view 2.3, #193).
+          </text>
+          <text
+            x="24"
+            y="1496"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The dashed Aggregate frame marks the boundary of LevelDefinition. LevelDefinition keeps
+            its fields private, and views 1.2 and 1.5 draw its members.
+          </text>
+          <text
+            x="24"
+            y="1512"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            LevelDefinition holds a LevelOrder, a LevelVersion and a section. FitSection and
+            SortSection are value objects, and FitSection holds Coordinate values.
+          </text>
+          <text
+            x="24"
+            y="1528"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            GlobalBoardReader and LevelBoardReader give LeaderboardEntry rows. LeaderboardEntry is a
+            response type of layer 2, with no tactical stereotype (views 1.1 and 2.2).
+          </text>
+          <text
+            x="24"
+            y="1544"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            The global board of Fit and Sort ranks the Standing of each player. Standing is a value
+            object of layer 1.
+          </text>
+          <text
+            x="24"
+            y="1560"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Each protected port is UseCase over a SessionRequest, and SessionAspect implements all
+            five: it checks the session, then calls the use case that it
+          </text>
+          <text
+            x="24"
+            y="1576"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            wraps (#331, view 2.1). HealthController holds no input port, so the box of the
+            controllers leaves it out.
+          </text>
+          <text
+            x="24"
+            y="1592"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Teal boxes are the extension points: the interfaces that a new adapter, a new variant, a
+            new topology or a new use case implements. They are UseCase,
+          </text>
+          <text
+            x="24"
+            y="1608"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            the five driver ports, the five output ports, LevelValidator and Topology. A new adapter
+            implements a port, and a new variant implements LevelValidator.
+          </text>
+          <text
+            x="24"
+            y="1624"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            A new topology implements Topology and adds one entry of Topologies, which holds one
+            Topology for each topologyId (entries 0..*). FitLevelValidator finds it there (view 2).
+          </text>
+          <text
+            x="24"
+            y="1640"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Fit and Sort have level files, so each has a section type and a validator (API-FR-04).
+            Lines and Merge have none: a game like them adds no class,
+          </text>
+          <text
+            x="24"
+            y="1656"
+            fill="#5b6873"
+            font-size="11"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            because GameId is an open value object, and LevelValidators.check() gives
+            game-without-levels for a game with no entry.
+          </text>
+        </g>
+        <g transform="translate(0 128)">
+          <!-- Legend -->
+          <line
+            x1="24"
+            y1="1652"
+            x2="1016"
+            y2="1652"
+            stroke="rgba(23,33,42,0.10)"
+            stroke-width="0.8"
+          />
+          <text
+            x="24"
+            y="1670"
+            fill="#5b6873"
+            font-size="8"
+            font-family="'IBM Plex Mono', monospace"
+            letter-spacing="0.18em"
+          >
+            LEGEND
+          </text>
+          <line
+            x1="24"
+            y1="1688"
+            x2="52"
+            y2="1688"
+            stroke="#17212a"
+            stroke-width="1"
+            stroke-dasharray="5,4"
+            marker-end="url(#ext1overview-triangle)"
+          />
+          <text
+            x="60"
+            y="1692"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Realization
+          </text>
+          <line
+            x1="128"
+            y1="1688"
+            x2="156"
+            y2="1688"
+            stroke="#5b6873"
+            stroke-width="1"
+            marker-end="url(#ext1overview-open)"
+          />
+          <text
+            x="164"
+            y="1692"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Use · attribute, parameter, return, local or new
+          </text>
 
-        <rect
-          x="24"
-          y="1704"
-          width="12"
-          height="12"
-          rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
-          stroke-width="1"
-        />
-        <rect
-          x="40"
-          y="1704"
-          width="12"
-          height="12"
-          rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
-          stroke-width="1"
-        />
-        <rect
-          x="56"
-          y="1704"
-          width="12"
-          height="12"
-          rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
-          stroke-width="1"
-        />
-        <text
-          x="76"
-          y="1714"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Zones · Clean layers, outer on top
-        </text>
-        <rect
-          x="272"
-          y="1704"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(91,104,115,0.55)"
-          stroke-dasharray="4,4"
-          stroke-width="1"
-        />
-        <text
-          x="308"
-          y="1714"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Dashed frame · extension axis
-        </text>
-        <rect
-          x="520"
-          y="1704"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
-          stroke-width="1"
-        />
-        <text
-          x="556"
-          y="1714"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · extension point
-        </text>
-        <rect
-          x="768"
-          y="1704"
-          width="28"
-          height="12"
-          rx="2"
-          fill="#ffffff"
-          stroke="#5b6873"
-          stroke-width="0.8"
-          stroke-dasharray="4,3"
-        />
-        <text
-          x="804"
-          y="1714"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Corner box · type parameters
-        </text>
-        <rect
-          x="24"
-          y="1726"
-          width="28"
-          height="12"
-          rx="2"
-          fill="rgba(23,33,42,0.02)"
-          stroke="rgba(23,33,42,0.35)"
-          stroke-dasharray="4,3"
-          stroke-width="1"
-        />
-        <text
-          x="60"
-          y="1736"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Grey dashed box · declared, placeholder name
-        </text>
-        <rect
-          x="272"
-          y="1726"
-          width="28"
-          height="12"
-          rx="2"
-          fill="none"
-          stroke="rgba(23,33,42,0.65)"
-          stroke-width="1.25"
-          stroke-dasharray="9,4"
-        />
-        <text
-          x="308"
-          y="1736"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Aggregate frame · root and its members
-        </text>
-        <!-- Legend: generalization (#193) -->
-        <line
-          x1="400"
-          y1="1688"
-          x2="432"
-          y2="1688"
-          stroke="#17212a"
-          stroke-width="1"
-          marker-end="url(#ext1overview-triangle)"
-        />
-        <text
-          x="440"
-          y="1691"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Generalization · a port extends a role
-        </text>
+          <rect
+            x="24"
+            y="1704"
+            width="12"
+            height="12"
+            rx="2"
+            fill="#e2ebf8"
+            stroke="rgba(29,78,216,0.40)"
+            stroke-width="1"
+          />
+          <rect
+            x="40"
+            y="1704"
+            width="12"
+            height="12"
+            rx="2"
+            fill="#efe7f8"
+            stroke="rgba(126,34,206,0.40)"
+            stroke-width="1"
+          />
+          <rect
+            x="56"
+            y="1704"
+            width="12"
+            height="12"
+            rx="2"
+            fill="#f9f4dc"
+            stroke="rgba(180,83,9,0.45)"
+            stroke-width="1"
+          />
+          <text
+            x="76"
+            y="1714"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Zones · Clean layers, outer on top
+          </text>
+          <rect
+            x="272"
+            y="1704"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(91,104,115,0.55)"
+            stroke-dasharray="4,4"
+            stroke-width="1"
+          />
+          <text
+            x="308"
+            y="1714"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Dashed frame · extension axis
+          </text>
+          <rect
+            x="520"
+            y="1704"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(15,111,116,0.10)"
+            stroke="#0f6f74"
+            stroke-width="1"
+          />
+          <text
+            x="556"
+            y="1714"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Teal · extension point
+          </text>
+          <rect
+            x="768"
+            y="1704"
+            width="28"
+            height="12"
+            rx="2"
+            fill="#ffffff"
+            stroke="#5b6873"
+            stroke-width="0.8"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="804"
+            y="1714"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Corner box · type parameters
+          </text>
+          <rect
+            x="24"
+            y="1726"
+            width="28"
+            height="12"
+            rx="2"
+            fill="rgba(23,33,42,0.02)"
+            stroke="rgba(23,33,42,0.35)"
+            stroke-dasharray="4,3"
+            stroke-width="1"
+          />
+          <text
+            x="60"
+            y="1736"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Grey dashed box · declared, placeholder name
+          </text>
+          <rect
+            x="272"
+            y="1726"
+            width="28"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="rgba(23,33,42,0.65)"
+            stroke-width="1.25"
+            stroke-dasharray="9,4"
+          />
+          <text
+            x="308"
+            y="1736"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Aggregate frame · root and its members
+          </text>
+          <!-- Legend: generalization (#193) -->
+          <line
+            x1="400"
+            y1="1688"
+            x2="432"
+            y2="1688"
+            stroke="#17212a"
+            stroke-width="1"
+            marker-end="url(#ext1overview-triangle)"
+          />
+          <text
+            x="440"
+            y="1691"
+            fill="#5b6873"
+            font-size="8.5"
+            font-family="'IBM Plex Sans', sans-serif"
+          >
+            Generalization · a port extends a role
+          </text>
+        </g>
       </svg>
     </div>
   </body>
