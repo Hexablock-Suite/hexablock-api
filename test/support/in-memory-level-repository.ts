@@ -17,7 +17,7 @@ import type { Result } from '../../src/domain/shared/result.js';
 // Test double for the LevelRepository port. It keeps one row per gameId and
 // levelId, written and read through LevelRowMapper, as the Drizzle adapter
 // keeps rows. So each level that it gives is a new copy, restored through
-// the strategy of its gameId. It applies no level rule: the change does.
+// the LevelValidator of its gameId. It applies no level rule: the change does.
 export class InMemoryLevelRepository implements LevelRepository {
   private readonly rowsByKey = new Map<string, LevelRow>();
   // The last update of each key. A new update of the key waits for it, as
