@@ -121,6 +121,7 @@ export default defineConfig({
       'openapi/openapi.json',
       'drizzle/meta/**',
       'docs/architecture/classes/text/**',
+      'docs/architecture/classes/d2/**',
     ],
     singleQuote: true,
     trailingComma: 'all',

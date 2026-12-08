@@ -29,7 +29,9 @@ A hand edit of that order survives. Move the boxes in draw.io, run `pin.mjs` of 
 
 [`classes/text/`](classes/text/README.md) holds the whole class model as Mermaid class diagrams in Markdown files. People and agents read them as text, and GitHub draws each diagram. One file draws each class view. One file for each part draws every type of the part once, with its members.
 
-The files come from the same class model as `classes.drawio`. `pnpm diagrams:export` writes them with the tool [`drawio-clases`](https://github.com/Hexablock-Suite/.github/tree/main/tools/drawio-clases), and `pnpm diagrams:check` fails when a file does not match the code (rule R-class-text-drift in [`AGENTS.md`](../../AGENTS.md)). Do not edit a file of that folder.
+[`classes/d2/`](classes/d2/README.md) holds each class view as one D2 file. GitHub shows a D2 file as text and does not draw it. The program `d2` draws it. The workflow `class-diagram-site` of `Hexablock-Suite/.github` draws each file and publishes the drawings under [`d2/` of the class diagram site](https://hexablock-suite.github.io/.github/d2/).
+
+The files of both folders come from the same class model as `classes.drawio`. `pnpm diagrams:export` writes them with the tool [`drawio-clases`](https://github.com/Hexablock-Suite/.github/tree/main/tools/drawio-clases), and `pnpm diagrams:check` fails when a file does not match the code (rule R-class-text-drift in [`AGENTS.md`](../../AGENTS.md)). Do not edit a file of those folders.
 
 ## How to read it
 
