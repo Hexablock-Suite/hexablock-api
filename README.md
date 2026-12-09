@@ -730,8 +730,8 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-08, one run of `pnpm test` with Node v26.13.1 passed 634 tests in 41 files: 577 tests in
-30 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
+On 2026-12-09, one run of `pnpm test` with Node v26.13.1 passed 643 tests in 42 files: 586 tests in
+31 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
