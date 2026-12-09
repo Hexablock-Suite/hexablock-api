@@ -51,6 +51,7 @@ export class LoginTestApi {
   private readonly build = new WhenOutcome<Login>();
   private readonly signIn = new WhenOutcome<Result<SessionToken, LoginProblem>>();
   private unhandled: unknown[] = [];
+  private unhandledListener: ((reason: unknown) => void) | undefined;
   private typedName: string | undefined;
   private builtOnce: Login | undefined;
 
@@ -81,20 +82,17 @@ export class LoginTestApi {
     return this;
   }
 
-  // Builds the use case, then waits one turn of the event loop. It records
-  // each rejection that no code handled in that time.
+  // Builds the use case. The record of the unhandled rejections is armed by
+  // the build, so every when step that builds covers it, and it stays armed
+  // until thenNoRejectionWasUnhandled() reads it. The single flush tick after
+  // the build is setup only: it gives a rejection that Node reports right at
+  // the build a turn to land in the record. No assertion depends on it.
   async whenTheUseCaseIsBuilt(): Promise<this> {
-    const record = (reason: unknown) => this.unhandled.push(reason);
-    process.on('unhandledRejection', record);
-    try {
-      await this.build.record(async () => {
-        const built = await this.built();
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        return built;
-      });
-    } finally {
-      process.off('unhandledRejection', record);
-    }
+    await this.build.record(async () => {
+      const built = await this.built();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return built;
+    });
     return this;
   }
 
@@ -156,7 +154,12 @@ export class LoginTestApi {
     expect(this.hash).not.toHaveBeenCalled();
   }
 
+  // No rejection was unhandled from the build to this then step. It removes
+  // the listener before any throwing statement, so the removal happens even
+  // when the check of the when step or the assertion fails. The record is
+  // cumulative: it holds every rejection of the whole span.
   thenNoRejectionWasUnhandled(): void {
+    this.disarmUnhandledRejectionListener();
     this.build.ran();
     expect(this.unhandled).toEqual([]);
   }
@@ -206,8 +209,10 @@ export class LoginTestApi {
 
   // Runs the given steps and builds the use case once. The calls of the
   // ports start again after the build, so a then step sees only the calls
-  // of the when steps. The constructor starts the dummy hash.
+  // of the when steps. The constructor starts the dummy hash, so the record
+  // of the unhandled rejections arms itself first.
   private async built(): Promise<Login> {
+    this.armUnhandledRejectionListener();
     await this.arrangements.run();
     if (this.builtOnce === undefined) {
       this.clearCalls();
@@ -215,6 +220,40 @@ export class LoginTestApi {
       this.clearCalls();
     }
     return this.builtOnce;
+  }
+
+  // Arms the record of the unhandled rejections once, at the first build.
+  // It is idempotent: one listener per instance, never a second one on a
+  // later build. No test leaves the listener behind:
+  // - the then step that reads the record removes it first;
+  // - when the then step fails, it already removed it, because it removes
+  //   it before any throwing statement;
+  // - when the test ends before the then step (a test that only signs in),
+  //   the hook of the test end removes it, passed or failed. In the tests
+  //   that never read the record, the listener is inert: it records into an
+  //   array that nothing reads, and the handler of vitest still fails a
+  //   genuine unhandled rejection;
+  // - a test that never builds never arms it.
+  // A test that vitest cancels with a dynamic ctx.skip() runs no end hook;
+  // no test of the suites that use this Testing API does that.
+  private armUnhandledRejectionListener(): void {
+    if (this.unhandledListener !== undefined) {
+      return;
+    }
+    const record = (reason: unknown) => this.unhandled.push(reason);
+    process.on('unhandledRejection', record);
+    this.unhandledListener = record;
+    onTestFinished(() => this.disarmUnhandledRejectionListener());
+  }
+
+  // Removes the listener. It is safe to call it twice: the hook of the test
+  // end and the then step can both run it.
+  private disarmUnhandledRejectionListener(): void {
+    if (this.unhandledListener === undefined) {
+      return;
+    }
+    process.off('unhandledRejection', this.unhandledListener);
+    this.unhandledListener = undefined;
   }
 
   private async signInWith(login: Login, username: string, typed: string): Promise<this> {
