@@ -30,6 +30,32 @@ describe('AuthenticateTokenUseCase', () => {
   });
 });
 
+// SES-02: the token issuer of the app refuses a token that it did not sign:
+// one signed with another secret, and one with the algorithm "none". The
+// other cases of the rule use a double of the token issuer (#359).
+describe('AuthenticateTokenUseCase with the token issuer of the app (SES-02)', () => {
+  let authenticate: AuthenticateTokenTestApi;
+
+  // The store holds one user: user 1, ada.
+  beforeEach(() => {
+    authenticate = new AuthenticateTokenTestApi()
+      .givenAStoredUser(UserMother.ada())
+      .givenTheTokenIssuerOfTheApp();
+  });
+
+  it('should_fail_with_invalid_token_when_the_token_is_signed_with_another_secret', async () => {
+    await authenticate.whenAuthenticatingATokenOfTheStoredUserSignedWithAnotherSecret();
+
+    authenticate.thenTheTokenIsInvalid();
+  });
+
+  it('should_fail_with_invalid_token_when_the_token_has_the_algorithm_none', async () => {
+    await authenticate.whenAuthenticatingAnUnsignedTokenOfUser(1);
+
+    authenticate.thenTheTokenIsInvalid();
+  });
+});
+
 // SES-04: a session token lasts 24 hours, and no route refreshes it
 // (API-FR-01, #170). These cases run the token issuer of the app, so the
 // lifetime that its configuration sets is the one under test.

@@ -23,6 +23,10 @@ import { WhenOutcome } from './when-outcome.js';
 // on a whole second, because a JWT counts time in seconds.
 const ISSUE_TIME = new Date('2026-12-01T10:00:00Z');
 
+// A secret of 32 characters that the app does not hold. A token that it
+// signs is forged for the token issuer of the app (SES-02).
+const ANOTHER_JWT_SECRET = 'another-secret-that-the-app-does-not-hold';
+
 // Testing API of AuthenticateTokenUseCase (API-FR-01), alone or inside
 // LoggingAspect as AppModule wires it. It builds the use case and its test
 // doubles, and the doubles stay private: a test names no double. A then step
@@ -48,6 +52,22 @@ export class AuthenticateTokenTestApi {
   // Sends a valid token of user n, as the token issuer signs it.
   async whenAuthenticatingTheTokenOfUser(n: number): Promise<this> {
     return this.whenAuthenticating(`token-for:${testUserId(n)}`);
+  }
+
+  // The token issuer of the app, built over another secret, signs a token of
+  // the first stored user (SES-02).
+  async whenAuthenticatingATokenOfTheStoredUserSignedWithAnotherSecret(): Promise<this> {
+    const forger = new JwtTokenIssuer(createJwtService(ANOTHER_JWT_SECRET));
+    return this.whenAuthenticating(forger.issue(this.users.users[0]));
+  }
+
+  // Sends a token of user n with no signature: its header names the
+  // algorithm "none", and its signature part is empty (SES-02).
+  async whenAuthenticatingAnUnsignedTokenOfUser(n: number): Promise<this> {
+    const part = (value: object): string =>
+      Buffer.from(JSON.stringify(value)).toString('base64url');
+    const token = `${part({ alg: 'none', typ: 'JWT' })}.${part({ sub: testUserId(n) })}.`;
+    return this.whenAuthenticating(token);
   }
 
   async whenAuthenticating(token: string): Promise<this> {
