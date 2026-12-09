@@ -31,6 +31,22 @@ describe('SyncProgressUseCase on the real store (API-FR-02, decision 11)', () =>
     );
     sync.thenTheStoreStillHolds(rows);
   });
+
+  it('should_reject_the_sync_and_keep_the_row_when_a_stored_updated_at_breaks_its_rule', async () => {
+    sync.givenTheStoreHoldsARowWhoseUpdatedAtBreaksItsRule('hexa-lines', 100);
+
+    await sync.whenSyncingAScore('hexa-lines', 120);
+
+    sync.thenTheSyncRejectsWith(
+      `The progress rows of user ${testUserId(1)} and game hexa-lines break the rule invalid-sync-instant.`,
+    );
+    sync.thenTheStoreStillHolds({
+      gameId: 'hexa-lines',
+      highScore: 100,
+      updatedAt: new Date('infinity'),
+      results: [],
+    });
+  });
 });
 
 // PRG-24: a stored level row that breaks a rule does not count as a level for

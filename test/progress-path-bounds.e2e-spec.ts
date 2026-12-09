@@ -32,6 +32,17 @@ function badRequest(path: string, detail: string) {
   };
 }
 
+// The ErrorDto of a 404 with no detail.
+function notFound(path: string, message: string) {
+  return {
+    statusCode: 404,
+    error: 'Not Found',
+    message,
+    details: [],
+    path,
+  };
+}
+
 describe('id bounds at every border (#135 decision 3, API-FR-02, API-FR-06)', () => {
   let testApp: TestApp;
 
@@ -118,10 +129,9 @@ describe('id bounds at every border (#135 decision 3, API-FR-02, API-FR-06)', ()
     const response = await read(token, `/v1/progress/${LONGEST_GAME_ID}`);
 
     expect(response.status).toBe(404);
-    expect(response.body).toMatchObject({
-      statusCode: 404,
-      message: `No progress for gameId ${LONGEST_GAME_ID}`,
-    });
+    expect(response.body).toEqual(
+      notFound(`/v1/progress/${LONGEST_GAME_ID}`, `No progress for gameId ${LONGEST_GAME_ID}`),
+    );
   });
 
   it('should_answer_ok_with_empty_boards_when_the_leaderboard_path_holds_a_game_id_of_64_characters', async () => {
@@ -139,10 +149,12 @@ describe('id bounds at every border (#135 decision 3, API-FR-02, API-FR-06)', ()
     const response = await read(token, `/v1/leaderboard/${LONGEST_GAME_ID}/levels/fit-01`);
 
     expect(response.status).toBe(404);
-    expect(response.body).toMatchObject({
-      statusCode: 404,
-      message: `No level fit-01 for gameId ${LONGEST_GAME_ID}`,
-    });
+    expect(response.body).toEqual(
+      notFound(
+        `/v1/leaderboard/${LONGEST_GAME_ID}/levels/fit-01`,
+        `No level fit-01 for gameId ${LONGEST_GAME_ID}`,
+      ),
+    );
   });
 
   it('should_store_the_level_and_answer_its_board_when_the_level_id_has_64_characters', async () => {
