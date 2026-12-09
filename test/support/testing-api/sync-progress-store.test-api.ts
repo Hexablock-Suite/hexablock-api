@@ -20,6 +20,7 @@ import { valueOf } from '../result.js';
 import {
   openStoreOfUser1,
   type StoredProgressRows,
+  storeARowWithAFaultyUpdatedAt,
   storedRowsOf,
   storeRows,
 } from '../stored-progress-rows.js';
@@ -39,6 +40,7 @@ export class SyncProgressStoreTestApi {
   private database: TestDatabase | undefined;
   private readonly rows: StoredProgressRows[] = [];
   private readonly levelRows: (typeof levels.$inferInsert)[] = [];
+  private readonly faultyRows: { gameId: string; highScore: number | null }[] = [];
   private readonly outcome = new WhenOutcome<Result<ProgressView, ProgressProblem>>();
   private stored: StoredProgressRows | null = null;
 
@@ -63,6 +65,17 @@ export class SyncProgressStoreTestApi {
   // breaks a section rule (#147).
   givenAStoredLevelRowWithABrokenSection(levelId: string): this {
     this.levelRows.push({ ...levelJson('hexa-fit', levelId), section: {} });
+    return this;
+  }
+
+  // Writes a progress row whose updated_at the store keeps as 'infinity',
+  // as a manual change of the database can leave it. The row breaks the
+  // rule of the sync instant (#447), so it never comes from the API.
+  givenTheStoreHoldsARowWhoseUpdatedAtBreaksItsRule(
+    gameId: string,
+    highScore: number | null,
+  ): this {
+    this.faultyRows.push({ gameId, highScore });
     return this;
   }
 
@@ -138,6 +151,9 @@ export class SyncProgressStoreTestApi {
   private async when(finder: LevelFinder, requests: readonly SyncProgressRequest[]): Promise<this> {
     const database = this.store();
     await storeRows(database, this.rows);
+    for (const { gameId, highScore } of this.faultyRows) {
+      await storeARowWithAFaultyUpdatedAt(database, gameId, highScore);
+    }
     if (this.levelRows.length > 0) {
       await database.db.insert(levels).values(this.levelRows);
     }

@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type { LevelResultValues } from '../../src/adapters/received.js';
 import { levelResults, progress, users } from '../../src/adapters/persistence/schema.js';
 import { createTestDatabase, type TestDatabase } from './test-database.js';
@@ -43,6 +43,20 @@ export async function storeRows(
         .values(results.map((result) => ({ userId, gameId, ...result })));
     }
   }
+}
+
+// Writes one row of user 1 whose updated_at the store keeps as 'infinity',
+// as a manual change of the database can leave it. The row breaks the rule
+// of the sync instant (#447), so it never comes from the API.
+export async function storeARowWithAFaultyUpdatedAt(
+  database: TestDatabase,
+  gameId: string,
+  highScore: number | null,
+): Promise<void> {
+  await database.db.execute(
+    sql`insert into progress (user_id, game_id, high_score, updated_at)
+        values (${testUserId(1)}::uuid, ${gameId}, ${highScore}, 'infinity'::timestamptz)`,
+  );
 }
 
 // Reads the rows that the store holds for user 1 in one game, or null.

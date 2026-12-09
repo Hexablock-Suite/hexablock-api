@@ -74,6 +74,27 @@ const REFUSED: InvalidInput = {
 
 type Answer = Result<unknown, { readonly kind: string }>;
 
+// A pass-through around a use case that keeps the Result the wrapped use
+// case produced, when the Result is ok, so a then step can compare the
+// value that the border delivered with the one the use case gave.
+class RecordingInner<TRequest, TValue, TError> implements UseCase<
+  TRequest,
+  Result<TValue, TError>
+> {
+  constructor(
+    private readonly inner: UseCase<TRequest, Result<TValue, TError>>,
+    private readonly capture: (result: Result<TValue, TError>) => void,
+  ) {}
+
+  async execute(request: TRequest): Promise<Result<TValue, TError>> {
+    const result = await this.inner.execute(request);
+    if (result.ok) {
+      this.capture(result);
+    }
+    return result;
+  }
+}
+
 // Testing API of SessionAspect (SES-06, PRG-04) around each protected use
 // case, with the production functions that build the request, as AppModule
 // wires it. AuthenticateToken and the wrapped use case are the real ones.
@@ -97,6 +118,8 @@ export class SessionAspectTestApi {
   private readonly arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<Answer>();
   private portCalls: () => number = () => 0;
+  // The ok Result that the recording pass-through kept from the last call.
+  private captured: unknown;
   private stored = new Map<number, PlayerProgress | null>();
   private readonly storedUsers: number[] = [];
 
@@ -180,7 +203,7 @@ export class SessionAspectTestApi {
   }
 
   thenTheCallSucceeds(): void {
-    expect(this.outcome.value()).toMatchObject({ ok: true });
+    expect(this.outcome.value()).toEqual(this.captured);
   }
 
   thenTheCallFailsWithMissingToken(): void {
@@ -237,6 +260,8 @@ export class SessionAspectTestApi {
   // after the given steps. It keeps the progress that the store holds for
   // each stored account after the call.
   private async when(call: () => Promise<Answer>): Promise<this> {
+    // A stale capture of an earlier when step never satisfies a later then.
+    this.captured = undefined;
     await this.arrangements.run();
     const ports = [
       vi.spyOn(this.progress, 'find'),
@@ -327,7 +352,13 @@ export class SessionAspectTestApi {
     requestOf: RequestBuilder<TInput, TRequest>,
     authenticate: AuthenticateToken = this.authenticate(),
   ): SessionUseCase<TInput, TValue, TError> {
-    return new SessionAspect(useCase, authenticate, requestOf);
+    return new SessionAspect(
+      new RecordingInner(useCase, (result) => {
+        this.captured = result;
+      }),
+      authenticate,
+      requestOf,
+    );
   }
 
   private logged<TRequest, TValue, TError extends { readonly kind: string }>(
