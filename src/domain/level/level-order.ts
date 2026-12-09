@@ -7,6 +7,7 @@ import type { LevelProblem } from './level-problem.js';
 export class LevelOrder {
   private constructor(private readonly value: number) {}
 
+  // A typed number arrives from the caller, so the factory checks only the rule.
   static of(value: number): Result<LevelOrder, LevelProblem> {
     return Number.isSafeInteger(value) && value >= 1
       ? ok(new LevelOrder(value))
