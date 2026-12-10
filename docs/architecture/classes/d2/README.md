@@ -33,7 +33,7 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 | [view-domain-2-levels.d2](view-domain-2-levels.d2) | 18 | 20 |
 | [view-domain-3-user.d2](view-domain-3-user.d2) | 11 | 12 |
 | [view-domain-4-level-result.d2](view-domain-4-level-result.d2) | 7 | 7 |
-| [view-domain-5-level-values.d2](view-domain-5-level-values.d2) | 9 | 5 |
+| [view-domain-5-level-values.d2](view-domain-5-level-values.d2) | 8 | 5 |
 | [view-flow-1-sync-progress.d2](view-flow-1-sync-progress.d2) | 18 | 19 |
 | [view-flow-2-login.d2](view-flow-2-login.d2) | 15 | 18 |
 | [view-flow-3-update-levels.d2](view-flow-3-update-levels.d2) | 16 | 14 |

@@ -80,9 +80,8 @@
           every value object of the view. View 2 draws how the root holds its section: a use arrow
           to the LevelSection interface, which FitSection implements (#224). A band under the
           Aggregate frame draws LevelProblem, the enumeration of the codes that the factories
-          return, with the 18 codes that a client sees and the 8 part codes, and
-          ClientLevelProblemCodes, the value object that delivers the client codes to the border
-          (#305, #364).
+          return, with the 18 codes that a client sees and the 8 part codes (#305, #364). The list
+          of the client codes lives in LevelsController of layer 3 (#470).
         </desc>
         <defs>
           <marker
@@ -906,57 +905,6 @@
         >
           invalid-color
         </text>
-        <!-- Class: ClientLevelProblemCodes («value object», #364) -->
-        <rect
-          x="560"
-          y="836"
-          width="320"
-          height="100"
-          rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <text
-          x="720"
-          y="854"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="720"
-          y="872"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          ClientLevelProblemCodes
-        </text>
-        <text
-          x="720"
-          y="886"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-04 · #364
-        </text>
-        <line x1="560" y1="896" x2="880" y2="896" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="576" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + deliverTo(receiver:
-        </text>
-        <text x="598" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          ValueReceiver&lt;readonly ClientCode[]&gt;): void
-        </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
           x="500"
@@ -1089,7 +1037,7 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             holds one level twice (#305). The last column lists the part codes, which the section
-            turns into the code of its field. ClientLevelProblemCodes delivers the 18 codes (#364).
+            turns into the code of its field. LevelsController lists the 18 client codes (#470).
           </text>
         </g>
         <g transform="translate(0,316)">

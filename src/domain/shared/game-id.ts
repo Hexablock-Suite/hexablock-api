@@ -13,8 +13,8 @@ const GAME_ID_CHARACTERS_TEXT = '[a-z][a-z0-9-]*';
 const ONLY_GAME_ID_CHARACTERS = new RegExp(`^${GAME_ID_CHARACTERS_TEXT}$`);
 
 // The allowed characters of a game id. The object delivers them as a
-// character class, and no operation returns them. The pattern of the HTTP
-// adapter receives them, as it receives the characters of
+// character class, and no operation returns them. The pattern of a game id
+// at the border receives them, as it receives the characters of
 // USERNAME_CHARACTERS. A GameId delivers a name, so the characters have
 // their own object: a typo cannot store the characters as a name
 // (decision 17).
@@ -33,8 +33,8 @@ export class GameId {
 
   // Builds a gameId that the API already holds: a stored gameId or a name of
   // the composition root. A stored value keeps what it holds, so this factory
-  // has no length bound. The bound of a gameId that a client sends lives at
-  // the border (#135, #179).
+  // has no length bound. The bound of an incoming gameId lives at the
+  // border (#135, #179).
   static of(value: string): Result<GameId, GameIdProblem> {
     return typeof value === 'string' && ONLY_GAME_ID_CHARACTERS.test(value)
       ? ok(new GameId(value))

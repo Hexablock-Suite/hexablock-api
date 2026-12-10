@@ -50,8 +50,8 @@ export class CharacterCount implements Ordered<CharacterCount> {
     return this.value === other.value;
   }
 
-  // Delivers the count to a receiver of the border, for the OpenAPI limits
-  // and the HTTP messages. No operation returns it.
+  // Delivers the count to a receiver of the border, for the limits and the
+  // messages that the border writes. No operation returns it.
   deliverTo(receiver: ValueReceiver<number>): void {
     receiver.receive(this.value);
   }

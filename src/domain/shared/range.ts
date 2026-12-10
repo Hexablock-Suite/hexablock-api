@@ -31,8 +31,8 @@ export class Range<T extends Ordered<T>> {
     return value.isAfter(this.max);
   }
 
-  // Delivers both bounds to a receiver of the border, for the OpenAPI limits
-  // and the messages of the HTTP adapter. No operation returns a bound.
+  // Delivers both bounds to a receiver of the border, for the limits and the
+  // messages that the border writes. No operation returns a bound.
   deliverBoundsTo(receiver: BoundsReceiver<T>): void {
     receiver.receive(this.min, this.max);
   }

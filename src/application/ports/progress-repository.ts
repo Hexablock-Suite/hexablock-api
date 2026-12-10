@@ -15,8 +15,8 @@ export interface ProgressRepository {
   // levelId values as text, not as numbers: fit-10 comes before fit-9.
   find(key: ProgressKey): Promise<PlayerProgress | null>;
 
-  // Runs the change while it holds a lock for the key, and saves the
-  // aggregate that the change returns. The change gets the stored aggregate
+  // Runs the change for the key, and saves the aggregate that the change
+  // returns. The change gets the stored aggregate
   // with its level results in the order of find(), or null when none is
   // stored. Two updates of one key run one after the other, so each change
   // reads what the previous one saved. The promise resolves to the aggregate
