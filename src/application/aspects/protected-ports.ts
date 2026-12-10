@@ -1,4 +1,6 @@
 import type { GameId } from '../../domain/shared/game-id.js';
+import type { UserId } from '../../domain/shared/user-id.js';
+import type { GetCurrentUserRequest } from '../auth/get-current-user.use-case.js';
 import type { GlobalLeaderboard } from '../leaderboard/get-global-leaderboard.use-case.js';
 import type {
   LevelBoardQuery,
@@ -16,10 +18,12 @@ import type { SessionUseCase } from './session-aspect.js';
 // AppModule binds each one to the token of its use case: SessionAspect checks
 // the active session and then calls the use case (SES-06). An input is the
 // request of the use case without the user, because the user comes from the
-// session (PRG-04). The two leaderboard requests name no user.
+// session (PRG-04). The two leaderboard requests name no user. The input of
+// GetCurrentUser is empty, because its request holds only the user (#471).
 export type SyncProgressInput = Omit<SyncProgressRequest, 'userId'>;
 export type GetProgressInput = Omit<GetProgressRequest, 'userId'>;
 export type UpdateLevelsInput = Omit<UpdateLevelsRequest, 'userId'>;
+export type GetCurrentUserInput = Omit<GetCurrentUserRequest, 'userId'>;
 
 export type ProtectedSyncProgress = SessionUseCase<
   SyncProgressInput,
@@ -34,3 +38,4 @@ export type ProtectedGetLevelLeaderboard = SessionUseCase<
   UnknownLevel
 >;
 export type ProtectedUpdateLevels = SessionUseCase<UpdateLevelsInput, void, UpdateLevelsError>;
+export type ProtectedGetCurrentUser = SessionUseCase<GetCurrentUserInput, UserId, never>;

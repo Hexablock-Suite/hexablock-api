@@ -11,9 +11,9 @@ interface RequestHeaders {
 
 // Gives a controller the session token of the Authorization header, or
 // undefined when the request has none (API-FR-01). It only reads the token:
-// SessionAspect checks it through the port of a protected operation, and
-// AuthController checks it for GET /auth/me (decision 14). It is a custom
-// decorator, so the OpenAPI document gets no header parameter.
+// SessionAspect checks it through the port of each protected operation, GET
+// /auth/me too (decision 14, #471). It is a custom decorator, so the OpenAPI
+// document gets no header parameter.
 export const BearerToken = createParamDecorator(
   (_data: unknown, context: ExecutionContext): SessionToken | undefined =>
     bearerTokenOf(context.switchToHttp().getRequest<RequestHeaders>().headers.authorization),

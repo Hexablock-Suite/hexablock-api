@@ -25,24 +25,58 @@ import {
   UPDATE_LEVELS,
   type UpdateLevelsError,
 } from '../../application/levels/update-levels.use-case.js';
-import { CLIENT_LEVEL_PROBLEM_CODES } from '../../domain/level/level-problem.js';
+import type { LevelProblem } from '../../domain/level/level-problem.js';
 import { valueOrThrow } from '../../domain/shared/result.js';
 import { BearerToken } from './bearer-token.js';
 import { ErrorDto } from './error.dto.js';
 import { LevelDtoMapper } from './level-dto.mapper.js';
 import { LevelsDto } from './level.dto.js';
-import { receiveValueOf } from '../received.js';
 import { httpErrorOfSessionFailure, isSessionFailure } from './session-failure.js';
 import { UNAUTHORIZED } from './unauthorized.response.js';
 
-// The client codes of a level problem, as the domain declares them. The
-// module receives them once, so the 400 description below publishes the same
-// codes in the same order that the domain and docs/level-format.md name.
-const CLIENT_CODES = receiveValueOf(CLIENT_LEVEL_PROBLEM_CODES);
+// Each code of LevelProblem, and whether the 400 answer of PUT /v1/levels
+// names it. The 18 client codes come first, in the order of that answer and
+// of docs/level-format.md (#223). A part code never reaches a client: the
+// section gives the code of its field in its place. The record type makes the
+// compiler reject a new code of LevelProblem until it has its entry here, so
+// the 400 description cannot miss it (#470).
+const PUBLISHED_CODES: Readonly<Record<LevelProblem, boolean>> = {
+  'invalid-order': true,
+  'invalid-version': true,
+  'invalid-topology': true,
+  'game-without-levels': true,
+  'unknown-topology': true,
+  'invalid-section': true,
+  'invalid-figure': true,
+  'invalid-pieces': true,
+  'invalid-witness': true,
+  'invalid-stars': true,
+  'unequal-area': true,
+  'inexact-witness': true,
+  'invalid-radius': true,
+  'invalid-goals': true,
+  'invalid-source': true,
+  'older-version': true,
+  'changed-content': true,
+  'repeated-level': true,
+  'invalid-coordinate': false,
+  'invalid-rotation': false,
+  'invalid-piece': false,
+  'invalid-piece-id': false,
+  'invalid-placement': false,
+  'invalid-star-threshold': false,
+  'invalid-seed': false,
+  'invalid-color': false,
+};
+
+// The client codes, in the order of the record.
+const CLIENT_CODES = Object.entries(PUBLISHED_CODES)
+  .filter(([, published]) => published)
+  .map(([code]) => code);
 
 // The codes as one fragment of the 400 description: each code in backticks,
 // all the codes but the last separated by commas and the last two joined
-// by `or`, however many codes the domain declares.
+// by `or`, however many client codes the record holds.
 const QUOTED_CODES = CLIENT_CODES.map((code) => `\`${code}\``);
 const LEVEL_PROBLEM_FRAGMENT =
   QUOTED_CODES.slice(0, -1).join(', ') + ' or ' + QUOTED_CODES[QUOTED_CODES.length - 1];

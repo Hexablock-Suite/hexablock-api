@@ -17,6 +17,7 @@ import {
   type AuthenticateToken,
   AuthenticateTokenUseCase,
 } from '../../../src/application/auth/authenticate-token.use-case.js';
+import { GetCurrentUserUseCase } from '../../../src/application/auth/get-current-user.use-case.js';
 import { GetGlobalLeaderboardUseCase } from '../../../src/application/leaderboard/get-global-leaderboard.use-case.js';
 import { GetLevelLeaderboardUseCase } from '../../../src/application/leaderboard/get-level-leaderboard.use-case.js';
 import { UpdateLevelsUseCase } from '../../../src/application/levels/update-levels.use-case.js';
@@ -54,7 +55,8 @@ export type ProtectedOperation =
   | 'GetProgress'
   | 'GetGlobalLeaderboard'
   | 'GetLevelLeaderboard'
-  | 'UpdateLevels';
+  | 'UpdateLevels'
+  | 'GetCurrentUser';
 
 // The session token of a call as a test names it: no token, a token that
 // no issuer signed, or the token of the account of user n.
@@ -219,10 +221,13 @@ export class SessionAspectTestApi {
     expect(this.outcome.value()).toEqual({ ok: false, error: REFUSED });
   }
 
-  // No port of the wrapped use case got a call.
+  // No port of the wrapped use case got a call, and the wrapped use case
+  // gave no ok Result. GetCurrentUser has no port, so the second check
+  // covers it.
   thenTheUseCaseDidNotRun(): void {
     this.outcome.ran();
     expect(this.portCalls()).toBe(0);
+    expect(this.captured).toBeUndefined();
   }
 
   // The progress of user n in hexa-lines holds this high score.
@@ -244,6 +249,11 @@ export class SessionAspectTestApi {
     const parts = answer.ok ? progressPartsOf(answer.value as ProgressView) : undefined;
     expect(parts === undefined ? answer : parts.key).toEqual(ProgressMother.key(user, gameId));
     expect(parts?.highScore).toEqual(valueOf(Score.of(score)));
+  }
+
+  // The answer is the UserId of the account of user n.
+  thenTheAnswerIsTheUserIdOf(user: number): void {
+    expect(this.outcome.value()).toEqual(ok(UserMother.id(user)));
   }
 
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {
@@ -289,7 +299,8 @@ export class SessionAspectTestApi {
   }
 
   // The good input of each operation as the mapper of the border reads it.
-  // Each one reaches a port of its use case.
+  // Each one reaches a port of its use case. GetCurrentUser has no port and
+  // no input of its own.
   private call(
     operation: ProtectedOperation,
     token: CallToken,
@@ -344,6 +355,8 @@ export class SessionAspectTestApi {
           requestOfSessionUser,
           { levels: [incomingLevel(levelJson('hexa-fit', 'fit-02'))] },
         );
+      case 'GetCurrentUser':
+        return run(new GetCurrentUserUseCase(), requestOfSessionUser, {});
     }
   }
 

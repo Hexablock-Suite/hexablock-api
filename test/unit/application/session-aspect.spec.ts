@@ -10,6 +10,7 @@ const PROTECTED_OPERATIONS: ProtectedOperation[] = [
   'GetGlobalLeaderboard',
   'GetLevelLeaderboard',
   'UpdateLevels',
+  'GetCurrentUser',
 ];
 
 // #331: SessionAspect checks the active session of every protected operation
@@ -141,6 +142,15 @@ describe('SessionAspect', () => {
     session.thenTheCallSucceeds();
     session.thenTheStoredHighScoreOfUserIs(1, 120);
     session.thenNoProgressIsStoredForUser(2);
+  });
+
+  // #471: GET /v1/auth/me passes through SessionAspect too (SES-06).
+  it('should_give_the_session_user_when_the_current_user_is_asked_with_a_valid_token', async () => {
+    session.givenTheStoredAccounts(1, 2);
+
+    await session.whenCalling('GetCurrentUser', { user: 2 });
+
+    session.thenTheAnswerIsTheUserIdOf(2);
   });
 
   it('should_give_the_progress_of_the_session_user_when_two_users_have_progress', async () => {

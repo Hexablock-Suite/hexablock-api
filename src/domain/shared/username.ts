@@ -4,11 +4,11 @@ import type { ValueReceiver } from './value-receiver.js';
 import { CharacterCount } from './character-count.js';
 
 // 3 to 32 letters, digits, dots, hyphens or underscores (API-FR-01). The
-// range delivers its bounds to the OpenAPI limits and the messages of the
-// border.
-// USERNAME_CHARACTERS delivers the allowed characters to the OpenAPI pattern.
-// The HTTP adapter builds the pattern from both, so this module exports no
-// string (#99, #149).
+// range delivers its bounds to the border, for the limits and the messages
+// that the border writes.
+// USERNAME_CHARACTERS delivers the allowed characters to the border. The
+// border builds the pattern of a username from both, so this module exports
+// no string (#99, #149).
 export const USERNAME_LENGTH = Range.of(
   CharacterCount.ofLimit(3, 'username'),
   CharacterCount.ofLimit(32, 'username'),
@@ -22,8 +22,8 @@ const ALLOWED_CHARACTERS = '[A-Za-z0-9._-]';
 const ONLY_ALLOWED_CHARACTERS = new RegExp(`^${ALLOWED_CHARACTERS}*$`);
 
 // The allowed characters of a username. The object delivers them as a
-// character class, and no operation returns them. The OpenAPI pattern of the
-// HTTP adapter receives them, as it receives the bounds of USERNAME_LENGTH.
+// character class, and no operation returns them. The pattern of a username
+// at the border receives them, as it receives the bounds of USERNAME_LENGTH.
 // A Username delivers a name, so the characters have their own object: a
 // typo cannot store the characters as a name (decision 17).
 export class UsernameCharacters {

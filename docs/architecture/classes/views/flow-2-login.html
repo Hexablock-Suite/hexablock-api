@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HexaBlock API login use case · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -93,7 +95,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
           </marker>
           <marker
             id="flow2login-open"
@@ -104,10 +106,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6a5d57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#f6f2ee" />
         <!-- Layer zones: outer to inner, top to bottom -->
         <!-- Layer 4 has no class in this view -->
         <rect
@@ -116,8 +118,8 @@
           width="1192"
           height="424"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -126,8 +128,8 @@
           width="1192"
           height="532"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <rect
@@ -136,8 +138,8 @@
           width="1192"
           height="356"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#ffd9bc"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <!-- Group frame: the Aggregate frame of User. This view draws the root alone; Part 1, view 3 draws its members. -->
@@ -148,17 +150,17 @@
           height="304"
           rx="8"
           fill="none"
-          stroke="rgba(23,33,42,0.65)"
+          stroke="rgba(43,37,34,0.65)"
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
         <text
           x="612"
           y="1056"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           Aggregate · User · decision 16
@@ -168,7 +170,7 @@
         <path
           d="M760 272 L820 272"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -176,7 +178,7 @@
         <path
           d="M1052 408 L1052 652"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -184,7 +186,7 @@
         <path
           d="M640 700 L900 700"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -192,7 +194,7 @@
         <path
           d="M470 412 L470 500"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -202,7 +204,7 @@
           y1="636"
           x2="560"
           y2="588"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow2login-triangle)"
@@ -211,7 +213,7 @@
         <path
           d="M640 664 L670 664 L670 544 L700 544"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -219,7 +221,7 @@
         <path
           d="M640 784 L700 784 L700 864 L900 864"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -227,7 +229,7 @@
         <path
           d="M340 808 L340 832"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -235,7 +237,7 @@
         <path
           d="M600 808 L600 1072"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -243,7 +245,7 @@
         <path
           d="M420 808 L420 1072"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -253,7 +255,7 @@
           y1="428"
           x2="80"
           y2="832"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow2login-triangle)"
@@ -264,7 +266,7 @@
           y1="172"
           x2="800"
           y2="500"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow2login-triangle)"
@@ -275,7 +277,7 @@
           y1="180"
           x2="1160"
           y2="820"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow2login-triangle)"
@@ -284,7 +286,7 @@
         <path
           d="M880 572 L880 1072"
           fill="none"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#flow2login-triangle)"
         />
@@ -292,7 +294,7 @@
         <path
           d="M800 1108 L864 1108"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -301,14 +303,14 @@
           d="M920 744 L920 796 L660 796 L660 1012 L500 1012 L500 1072"
           fill="none"
           stroke-width="1"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           marker-end="url(#flow2login-open)"
         />
         <!-- LoginRequest holds username: UsernameAttempt: use with role and multiplicity (decision 13) -->
         <path
           d="M1068 720 L1210 720 L1210 1260 L1160 1260"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
@@ -316,201 +318,201 @@
         <path
           d="M636 808 L636 1024 L856 1024 L856 1260 L920 1260"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
         <!-- Arrow labels and multiplicities -->
-        <rect x="1148" y="934" width="58" height="12" rx="2" fill="#efe7f8" />
+        <rect x="1148" y="934" width="58" height="12" rx="2" fill="#c9eedd" />
         <text
           x="1177"
           y="943"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           username 1
         </text>
-        <rect x="820" y="1214" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="820" y="1214" width="32" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="836"
           y="1223"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           asks
         </text>
-        <rect x="764" y="282" width="32" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="764" y="282" width="32" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="780"
           y="291"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           uses
         </text>
-        <rect x="1058" y="621" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="1058" y="621" width="44" height="12" rx="2" fill="#c9eedd" />
         <text
           x="1080"
           y="630"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           returns
         </text>
-        <rect x="704" y="683" width="32" height="12" rx="2" fill="#efe7f8" />
+        <rect x="704" y="683" width="32" height="12" rx="2" fill="#c9eedd" />
         <text
           x="720"
           y="692"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           takes
         </text>
-        <rect x="476" y="434" width="48" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="476" y="434" width="48" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="500"
           y="443"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           login 1
         </text>
-        <rect x="676" y="620" width="54" height="12" rx="2" fill="#efe7f8" />
+        <rect x="676" y="620" width="54" height="12" rx="2" fill="#c9eedd" />
         <text
           x="703"
           y="629"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           hasher 1
         </text>
-        <rect x="712" y="847" width="54" height="12" rx="2" fill="#efe7f8" />
+        <rect x="712" y="847" width="54" height="12" rx="2" fill="#c9eedd" />
         <text
           x="739"
           y="856"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           tokens 1
         </text>
-        <rect x="346" y="816" width="48" height="12" rx="2" fill="#efe7f8" />
+        <rect x="346" y="816" width="48" height="12" rx="2" fill="#c9eedd" />
         <text
           x="370"
           y="825"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           users 1
         </text>
-        <rect x="604" y="1022" width="28" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="604" y="1022" width="28" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="618"
           y="1031"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           asks
         </text>
-        <rect x="824" y="1090" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="824" y="1090" width="32" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="840"
           y="1099"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           asks
         </text>
-        <rect x="426" y="1022" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="426" y="1022" width="32" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="442"
           y="1031"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           asks
         </text>
-        <rect x="666" y="956" width="58" height="12" rx="2" fill="#efe7f8" />
+        <rect x="666" y="956" width="58" height="12" rx="2" fill="#c9eedd" />
         <text
           x="695"
           y="965"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           attempt 1
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
-        <rect x="36" y="35" width="268" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="36" y="35" width="275" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="40"
           y="44"
-          fill="#1d4ed8"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/
         </text>
 
-        <rect x="36" y="471" width="232" height="12" rx="2" fill="#efe7f8" />
+        <rect x="36" y="471" width="232" height="12" rx="2" fill="#c9eedd" />
         <text
           x="40"
           y="480"
-          fill="#7e22ce"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
         </text>
-        <rect x="36" y="1015" width="197" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="36" y="1015" width="197" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="40"
           y="1024"
-          fill="#b45309"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/
@@ -523,16 +525,16 @@
           height="116"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="710"
           y="83"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ScryptPasswordHasher
@@ -540,22 +542,22 @@
         <text
           x="710"
           y="97"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           node:crypto · src/adapters/crypto/
         </text>
-        <line x1="540" y1="116" x2="880" y2="116" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="556" y="132" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="540" y1="116" x2="880" y2="116" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="556" y="132" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + hash(password: Password): Promise&lt;PasswordHash&gt;
         </text>
-        <text x="556" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="556" y="148" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + verify(attempt: PasswordAttempt,
         </text>
-        <text x="578" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="578" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           hash: PasswordHash): Promise&lt;boolean&gt;
         </text>
         <!-- Class: JwtTokenIssuer (no role label) -->
@@ -566,16 +568,16 @@
           height="124"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1046"
           y="83"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           JwtTokenIssuer
@@ -583,23 +585,23 @@
         <text
           x="1046"
           y="97"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01 · src/adapters/jwt/
         </text>
-        <line x1="900" y1="116" x2="1192" y2="116" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="916" y="132" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="900" y1="116" x2="1192" y2="116" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="916" y="132" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - jwt: JwtService
         </text>
-        <line x1="900" y1="140" x2="1192" y2="140" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="916" y="156" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="900" y1="140" x2="1192" y2="140" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="916" y="156" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + issue(user: User): SessionToken
         </text>
-        <text x="916" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="916" y="172" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + verify(token: SessionToken): UserId | null
         </text>
         <!-- Class: DrizzleUserRepository (no role label) -->
@@ -610,15 +612,15 @@
           height="188"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="218"
           y="258"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -627,10 +629,10 @@
         <text
           x="218"
           y="276"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DrizzleUserRepository
@@ -638,36 +640,36 @@
         <text
           x="218"
           y="290"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01 · src/adapters/persistence/
         </text>
-        <line x1="48" y1="300" x2="388" y2="300" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="316" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="300" x2="388" y2="300" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - db: PersistenceDatabase
         </text>
-        <line x1="48" y1="324" x2="388" y2="324" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="340" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="324" x2="388" y2="324" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="340" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + findByUsername(username: Username):
         </text>
-        <text x="86" y="356" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="86" y="356" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;User | null&gt;
         </text>
 
-        <text x="64" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="372" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isUsernameTaken(username: Username): Promise&lt;boolean&gt;
         </text>
-        <text x="64" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="388" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + add(user: User):
         </text>
-        <text x="86" y="404" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="86" y="404" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;void, 'username-taken'&gt;&gt;
         </text>
-        <text x="64" y="420" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="420" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + exists(id: UserId): Promise&lt;boolean&gt;
         </text>
 
@@ -679,15 +681,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="590"
           y="258"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -696,10 +698,10 @@
         <text
           x="590"
           y="276"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AuthController
@@ -707,32 +709,32 @@
         <text
           x="590"
           y="290"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01
         </text>
-        <line x1="420" y1="300" x2="760" y2="300" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="436" y="316" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="420" y1="300" x2="760" y2="300" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="436" y="316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - register: RegisterUser
         </text>
-        <text x="436" y="332" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="332" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - login: Login
         </text>
-        <text x="436" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - authenticate: AuthenticateToken
+        <text x="436" y="348" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
+          - currentUser: ProtectedGetCurrentUser
         </text>
-        <line x1="420" y1="356" x2="760" y2="356" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="436" y="372" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="420" y1="356" x2="760" y2="356" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="436" y="372" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="436" y="388" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="388" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
         </text>
-        <text x="436" y="404" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="436" y="404" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + me(token?: SessionToken): CurrentUserDto
         </text>
 
@@ -744,15 +746,15 @@
           height="168"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="980"
           y="258"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -761,10 +763,10 @@
         <text
           x="980"
           y="276"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AuthDtoMapper
@@ -772,31 +774,31 @@
         <text
           x="980"
           y="290"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01
         </text>
-        <line x1="820" y1="300" x2="1140" y2="300" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="836" y="316" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="820" y1="300" x2="1140" y2="300" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="836" y="316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRegisterRequest(body: unknown):
         </text>
-        <text x="858" y="332" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="858" y="332" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Result&lt;RegisterUserRequest, string[]&gt;
         </text>
-        <text x="836" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="836" y="348" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toLoginRequest(body: unknown):
         </text>
-        <text x="858" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="858" y="364" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Result&lt;LoginRequest, string[]&gt;
         </text>
-        <text x="836" y="380" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="836" y="380" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toTokenDto(token: SessionToken): TokenDto
         </text>
-        <text x="836" y="396" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="836" y="396" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toCurrentUserDto(userId: UserId): CurrentUserDto
         </text>
 
@@ -808,15 +810,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="470"
           y="518"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -825,19 +827,19 @@
         <text
           x="470"
           y="536"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Login
         </text>
-        <line x1="300" y1="548" x2="640" y2="548" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="316" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="300" y1="548" x2="640" y2="548" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="316" y="564" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: LoginRequest):
         </text>
-        <text x="338" y="580" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="338" y="580" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;SessionToken, LoginProblem&gt;&gt;
         </text>
 
@@ -849,15 +851,15 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="870"
           y="518"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -866,16 +868,16 @@
         <text
           x="870"
           y="536"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PasswordHasher
         </text>
-        <line x1="700" y1="548" x2="1040" y2="548" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="716" y="564" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="700" y1="548" x2="1040" y2="548" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="716" y="564" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + hash(password: Password): Promise&lt;PasswordHash&gt;
         </text>
         <!-- Class: LoginUseCase (focal, «use case») -->
@@ -885,18 +887,18 @@
           width="340"
           height="172"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <rect x="300" y="636" width="340" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="300" y="688" width="340" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="300" y="636" width="340" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="300" y="688" width="340" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="470"
           y="654"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -905,10 +907,10 @@
         <text
           x="470"
           y="672"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LoginUseCase
@@ -916,33 +918,33 @@
         <text
           x="470"
           y="686"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01
         </text>
-        <line x1="300" y1="696" x2="640" y2="696" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="316" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="300" y1="696" x2="640" y2="696" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="316" y="712" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - users: UserRepository
         </text>
-        <text x="316" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="316" y="728" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - hasher: PasswordHasher
         </text>
-        <text x="316" y="744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="316" y="744" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - tokens: TokenIssuer
         </text>
-        <text x="316" y="760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="316" y="760" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - dummyHash: Promise&lt;PasswordHash&gt;
         </text>
 
-        <line x1="300" y1="768" x2="640" y2="768" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="316" y="784" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="300" y1="768" x2="640" y2="768" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="316" y="784" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: LoginRequest):
         </text>
-        <text x="338" y="800" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="338" y="800" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;SessionToken, LoginProblem&gt;&gt;
         </text>
 
@@ -954,15 +956,15 @@
           height="92"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="984"
           y="670"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -971,19 +973,19 @@
         <text
           x="984"
           y="688"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LoginRequest
         </text>
-        <line x1="900" y1="700" x2="1068" y2="700" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="916" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="900" y1="700" x2="1068" y2="700" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="916" y="716" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + username: UsernameAttempt
         </text>
-        <text x="916" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="916" y="732" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + attempt: PasswordAttempt
         </text>
         <!-- Class: TokenIssuer («interface» «port») -->
@@ -994,15 +996,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1046"
           y="838"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1011,19 +1013,19 @@
         <text
           x="1046"
           y="856"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TokenIssuer
         </text>
-        <line x1="900" y1="868" x2="1192" y2="868" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="916" y="884" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="900" y1="868" x2="1192" y2="868" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="916" y="884" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + issue(user: User): SessionToken
         </text>
-        <text x="916" y="900" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="916" y="900" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + verify(token: SessionToken): UserId | null
         </text>
         <!-- Class: UserRepository («interface» «port») -->
@@ -1034,15 +1036,15 @@
           height="152"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="218"
           y="850"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1051,32 +1053,32 @@
         <text
           x="218"
           y="868"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UserRepository
         </text>
-        <line x1="48" y1="880" x2="388" y2="880" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="896" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="880" x2="388" y2="880" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="896" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + findByUsername(username: Username):
         </text>
-        <text x="86" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="86" y="912" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;User | null&gt;
         </text>
 
-        <text x="64" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="928" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isUsernameTaken(username: Username): Promise&lt;boolean&gt;
         </text>
-        <text x="64" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="944" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + add(user: User):
         </text>
-        <text x="86" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="86" y="960" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;void, 'username-taken'&gt;&gt;
         </text>
-        <text x="64" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="976" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + exists(id: UserId): Promise&lt;boolean&gt;
         </text>
 
@@ -1088,15 +1090,15 @@
           height="256"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="680"
           y="1090"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1105,52 +1107,32 @@
         <text
           x="680"
           y="1108"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           User
         </text>
-        <line x1="560" y1="1120" x2="800" y2="1120" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="576"
-          y="1136"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="560" y1="1120" x2="800" y2="1120" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="576" y="1136" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - id: UserId
         </text>
-        <text
-          x="576"
-          y="1152"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="576" y="1152" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - username: Username
         </text>
-        <text
-          x="576"
-          y="1168"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="576" y="1168" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - passwordHash: PasswordHash
         </text>
-        <line x1="560" y1="1176" x2="800" y2="1176" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="560" y1="1176" x2="800" y2="1176" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
-          textLength="218"
-          lengthAdjust="spacingAndGlyphs"
           text-decoration="underline"
           x="576"
           y="1192"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + register(id: UserId, username: Username,
         </text>
@@ -1158,21 +1140,19 @@
           text-decoration="underline"
           x="598"
           y="1208"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           passwordHash: PasswordHash): User
         </text>
         <text
-          textLength="218"
-          lengthAdjust="spacingAndGlyphs"
           text-decoration="underline"
           x="576"
           y="1224"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + restore(id: UserId, username: Username,
         </text>
@@ -1180,59 +1160,25 @@
           text-decoration="underline"
           x="598"
           y="1240"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           passwordHash: PasswordHash): User
         </text>
-        <text
-          x="576"
-          y="1256"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="576" y="1256" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: User): boolean
         </text>
-        <text
-          textLength="218"
-          lengthAdjust="spacingAndGlyphs"
-          x="576"
-          y="1272"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="576" y="1272" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: UserReceiver): void
         </text>
-        <text
-          textLength="218"
-          lengthAdjust="spacingAndGlyphs"
-          x="576"
-          y="1288"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="576" y="1288" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + passwordMatches(attempt: PasswordAttempt,
         </text>
-        <text
-          x="598"
-          y="1304"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="598" y="1304" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           verifier: PasswordVerifier):
         </text>
-        <text
-          x="598"
-          y="1320"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="598" y="1320" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;boolean&gt;
         </text>
         <!-- Class: PasswordVerifier («interface») -->
@@ -1243,15 +1189,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1034"
           y="1090"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1260,38 +1206,19 @@
         <text
           x="1034"
           y="1108"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PasswordVerifier
         </text>
-        <line
-          x1="864"
-          y1="1120"
-          x2="1204"
-          y2="1120"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="880"
-          y="1136"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="864" y1="1120" x2="1204" y2="1120" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="880" y="1136" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + verify(attempt: PasswordAttempt,
         </text>
-        <text
-          x="902"
-          y="1152"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="902" y="1152" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           hash: PasswordHash): Promise&lt;boolean&gt;
         </text>
         <!-- Class: PasswordAttempt («value object», #98) -->
@@ -1302,15 +1229,15 @@
           height="144"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="404"
           y="1090"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1319,60 +1246,36 @@
         <text
           x="404"
           y="1108"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PasswordAttempt
         </text>
-        <line x1="284" y1="1120" x2="524" y2="1120" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="300"
-          y="1136"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="284" y1="1120" x2="524" y2="1120" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="300" y="1136" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - typed: string
         </text>
-        <line x1="284" y1="1144" x2="524" y2="1144" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="284" y1="1144" x2="524" y2="1144" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="300"
           y="1160"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(typed: string): PasswordAttempt
         </text>
-        <text
-          x="300"
-          y="1176"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="300" y="1176" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isLongerThanAnyPassword(): boolean
         </text>
-        <text
-          x="300"
-          y="1192"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="300" y="1192" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="322"
-          y="1208"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="322" y="1208" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;string&gt;): void
         </text>
         <!-- Class: UsernameAttempt («value object», #332) -->
@@ -1383,15 +1286,15 @@
           height="160"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1040"
           y="1198"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1400,214 +1303,92 @@
         <text
           x="1040"
           y="1216"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UsernameAttempt
         </text>
-        <line
-          x1="920"
-          y1="1228"
-          x2="1160"
-          y2="1228"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="936"
-          y="1244"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="920" y1="1228" x2="1160" y2="1228" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="936" y="1244" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - typed: string
         </text>
-        <line
-          x1="920"
-          y1="1252"
-          x2="1160"
-          y2="1252"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
+        <line x1="920" y1="1252" x2="1160" y2="1252" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="936"
           y="1268"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(typed: string): UsernameAttempt
         </text>
-        <text
-          x="936"
-          y="1284"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="936" y="1284" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toUsername():
         </text>
-        <text
-          x="958"
-          y="1300"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="958" y="1300" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Result&lt;Username, UsernameProblem&gt;
         </text>
-        <text
-          x="936"
-          y="1316"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="936" y="1316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="958"
-          y="1332"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="958" y="1332" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;string&gt;): void
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="1384"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1384" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           One sign-in request crosses the layers from the top down. The sign-in route needs no
           session, because the player has no token yet (API-FR-01).
         </text>
-        <text
-          x="24"
-          y="1400"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1400" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           AuthController asks AuthDtoMapper for a LoginRequest: a UsernameAttempt and a
           PasswordAttempt that the mapper builds from the body (#105).
         </text>
-        <text
-          x="24"
-          y="1416"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1416" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           AuthController calls the Login input port. LoginUseCase asks the username attempt for the
           Username with toUsername().
         </text>
-        <text
-          x="24"
-          y="1432"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1432" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           A name that breaks its rule, or a password attempt that isLongerThanAnyPassword(), gets
           the 401 of a wrong password before any port call (#332).
         </text>
-        <text
-          x="24"
-          y="1448"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1448" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           Then it finds the User by username through UserRepository and asks it passwordMatches()
           with the attempt and the PasswordHasher port.
         </text>
-        <text
-          x="24"
-          y="1464"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1464" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           The User passes the attempt and its own hash to verify(), so the use case reads no field
           of the User. PasswordVerifier is an interface of the domain;
         </text>
-        <text
-          x="24"
-          y="1480"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1480" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           PasswordHasher extends it, so verify() shows only there (decision 16). Then the use case
           gives the User to TokenIssuer.issue(), and JwtTokenIssuer receives
         </text>
-        <text
-          x="24"
-          y="1496"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1496" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           the id that the User delivers. The use case holds only the three ports; AppModule binds
           them to the three adapters (Part 3, views 2 and 4). The register
         </text>
-        <text
-          x="24"
-          y="1512"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          attribute serves RegisterUseCase, and authenticate serves GET /v1/auth/me («Other use
+        <text x="24" y="1512" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          attribute serves RegisterUseCase, and currentUser serves GET /v1/auth/me («Other use
           cases» in flows.md). A wrong password gives a failed Result.
         </text>
-        <text
-          x="24"
-          y="1528"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1528" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           findByUsername() also returns a User, issue() takes one, and passwordMatches() and
           verify() take the PasswordAttempt; the view draws no extra line for them.
         </text>
-        <text
-          x="24"
-          y="1544"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1544" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           View 3 of Part 1 draws the UserReceiver of the delivery and the lines of the
           PasswordAttempt. The sequence diagram of this use case is in flows.md.
         </text>
-        <text
-          x="24"
-          y="1560"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1560" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           Login binds UseCase&lt;LoginRequest, Result&lt;SessionToken, LoginProblem&gt;&gt;
           (decision 7), and LoginProblem is { kind: 'invalid-credentials' } for a broken or unknown
           username and a wrong password (#104, #332).
         </text>
-        <text
-          x="24"
-          y="1576"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1576" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           The dashed Aggregate frame marks the boundary of User. View 3 of Part 1 draws its members.
         </text>
         <!-- Legend -->
@@ -1616,15 +1397,15 @@
           y1="1604"
           x2="1216"
           y2="1604"
-          stroke="rgba(23,33,42,0.10)"
+          stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
           y="1622"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -1634,18 +1415,12 @@
           y1="1640"
           x2="52"
           y2="1640"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow2login-triangle)"
         />
-        <text
-          x="60"
-          y="1644"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="1644" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
@@ -1653,17 +1428,11 @@
           y1="1640"
           x2="156"
           y2="1640"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
-        <text
-          x="164"
-          y="1644"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="164" y="1644" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <line
@@ -1671,17 +1440,11 @@
           y1="1640"
           x2="428"
           y2="1640"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#flow2login-triangle)"
         />
-        <text
-          x="436"
-          y="1644"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="436" y="1644" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Inheritance
         </text>
 
@@ -1691,8 +1454,8 @@
           width="20"
           height="12"
           rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -1701,8 +1464,8 @@
           width="20"
           height="12"
           rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <rect
@@ -1711,17 +1474,11 @@
           width="20"
           height="12"
           rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#ffd9bc"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
-        <text
-          x="104"
-          y="1669"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="104" y="1669" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · Clean layers 3, 2 and 1, outer on top
         </text>
         <rect
@@ -1730,18 +1487,12 @@
           width="28"
           height="12"
           rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.10)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <text
-          x="388"
-          y="1669"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
+        <text x="388" y="1669" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          Red · focal class
         </text>
         <rect
           x="520"
@@ -1750,17 +1501,11 @@
           height="12"
           rx="2"
           fill="none"
-          stroke="rgba(23,33,42,0.65)"
+          stroke="rgba(43,37,34,0.65)"
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
-        <text
-          x="556"
-          y="1669"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="556" y="1669" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Aggregate frame · root and its members
         </text>
       </svg>

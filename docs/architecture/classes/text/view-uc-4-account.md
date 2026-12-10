@@ -2,7 +2,7 @@
 
 # View `uc-4-account` of hexablock-api
 
-This file draws the class view `uc-4-account`: 11 types and 12 lines that the view draws.
+This file draws the class view `uc-4-account`: 13 types and 13 lines that the view draws.
 
 ```mermaid
 classDiagram
@@ -17,6 +17,13 @@ namespace Layer_2_Use_cases {
     -users: UserRepository
     +constructor(tokens: TokenIssuer, users: UserRepository)
     +execute(token: SessionToken) Promise#lt;Result#lt;UserId, TokenProblem#gt;#gt;
+  }
+  class GetCurrentUser {
+    = UseCase#lt;GetCurrentUserRequest, Result#lt;UserId, never#gt;#gt;
+  }
+  class GetCurrentUserUseCase {
+    <<use case>>
+    +execute(request: GetCurrentUserRequest) Promise#lt;Result#lt;UserId, never#gt;#gt;
   }
   class Login {
     <<interface, input port>>
@@ -73,6 +80,7 @@ namespace Layer_1_Entities {
 AuthenticateTokenUseCase ..|> AuthenticateToken
 AuthenticateTokenUseCase --> TokenIssuer : tokens 1
 AuthenticateTokenUseCase --> UserRepository : users 1
+GetCurrentUserUseCase ..|> GetCurrentUser
 LoginUseCase ..|> Login
 LoginUseCase --> PasswordHasher : hasher 1
 LoginUseCase --> TokenIssuer : tokens 1
@@ -90,6 +98,8 @@ RegisterUseCase --> UserRepository : users 1
 |---|---|---|---|---|---|---|
 | `AuthenticateToken` | type | interface, input port | 2 | Use cases | `src/application/auth/authenticate-token.use-case.ts` | |
 | `AuthenticateTokenUseCase` | class | use case | 2 | Use cases | `src/application/auth/authenticate-token.use-case.ts` | API-FR-01 · decision 14 |
+| `GetCurrentUser` | type |  | 2 | Use cases | `src/application/auth/get-current-user.use-case.ts` | |
+| `GetCurrentUserUseCase` | class | use case | 2 | Use cases | `src/application/auth/get-current-user.use-case.ts` | |
 | `Login` | type | interface, input port | 2 | Use cases | `src/application/auth/login.use-case.ts` | |
 | `LoginUseCase` | class | use case | 2 | Use cases | `src/application/auth/login.use-case.ts` | API-FR-01 |
 | `RegisterUseCase` | class | use case | 2 | Use cases | `src/application/auth/register.use-case.ts` | API-FR-01 |

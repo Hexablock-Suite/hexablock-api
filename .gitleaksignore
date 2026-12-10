@@ -1,0 +1,5 @@
+# Each line is the fingerprint of one gitleaks finding that the team checked: commit:file:rule:line.
+# The comment line above each fingerprint gives the reason.
+
+# The README of the NestJS scaffold (#468): its CircleCI badge ends in the placeholder token abc123def456 of the template. It is no key of any service, and README.md no longer holds it.
+1f20c9a10e713144ee112d19e0bff59c0508094d:README.md:generic-api-key:5
