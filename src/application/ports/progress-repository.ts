@@ -16,9 +16,8 @@ export interface ProgressRepository {
   find(key: ProgressKey): Promise<PlayerProgress | null>;
 
   // Runs the change for the key, and saves the aggregate that the change
-  // returns. The change gets the stored aggregate
-  // with its level results in the order of find(), or null when none is
-  // stored. Two updates of one key run one after the other, so each change
+  // returns. The change gets the stored aggregate with its level results in
+  // the order of find(), or null when none is stored. Two updates of one key run one after the other, so each change
   // reads what the previous one saved. The promise resolves to the aggregate
   // that the change returned, as the key holds it after the save. When the
   // change throws, the repository saves nothing and rejects with that

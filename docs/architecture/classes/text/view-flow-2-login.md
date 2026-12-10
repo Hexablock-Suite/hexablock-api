@@ -15,6 +15,7 @@ namespace Layer_3_Interface_adapters {
     <<mapper>>
     +toRegisterRequest(body: unknown) Result#lt;RegisterUserRequest, string[]#gt;
     +toLoginRequest(body: unknown) Result#lt;LoginRequest, string[]#gt;
+    +toCurrentUserInput() Result#lt;GetCurrentUserInput, InvalidInput#gt;
     +toTokenDto(token: SessionToken) TokenDto
     +toCurrentUserDto(userId: UserId) CurrentUserDto
   }
@@ -22,8 +23,8 @@ namespace Layer_3_Interface_adapters {
     <<controller>>
     -register: RegisterUser
     -login: Login
-    -authenticate: AuthenticateToken
-    +constructor(register: RegisterUser, login: Login, authenticate: AuthenticateToken)
+    -currentUser: ProtectedGetCurrentUser
+    +constructor(register: RegisterUser, login: Login, currentUser: ProtectedGetCurrentUser)
     +signUp(body: CredentialsDto) Promise#lt;void#gt;
     +signIn(body: LoginDto) Promise#lt;TokenDto#gt;
     +me(token: SessionToken | undefined) Promise#lt;CurrentUserDto#gt;

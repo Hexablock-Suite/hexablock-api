@@ -2,7 +2,7 @@
 
 # Class diagrams of hexablock-api as text
 
-Each file of this folder holds Mermaid class diagrams of the class model: 240 types and 817 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
+Each file of this folder holds Mermaid class diagrams of the class model: 245 types and 836 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
 
 ## How to read a diagram
 
@@ -35,7 +35,7 @@ A view file draws what one class view draws.
 | [view-uc-1-contract.md](view-uc-1-contract.md) | 9 | 10 |
 | [view-uc-2-progress.md](view-uc-2-progress.md) | 14 | 12 |
 | [view-uc-3-levels.md](view-uc-3-levels.md) | 15 | 14 |
-| [view-uc-4-account.md](view-uc-4-account.md) | 11 | 12 |
+| [view-uc-4-account.md](view-uc-4-account.md) | 13 | 13 |
 
 ## Parts
 
@@ -44,6 +44,6 @@ A part file draws each type of the part once, with its members.
 | File | Types | Diagrams |
 |---|---|---|
 | [part-domain.md](part-domain.md) | 94 | 9 |
-| [part-usecases.md](part-usecases.md) | 83 | 7 |
+| [part-usecases.md](part-usecases.md) | 88 | 7 |
 | [part-adapters.md](part-adapters.md) | 60 | 8 |
 | [part-infrastructure.md](part-infrastructure.md) | 3 | 2 |
