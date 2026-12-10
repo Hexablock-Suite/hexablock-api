@@ -1,6 +1,6 @@
 # Render Blueprint of the published API (#312).
 # Field reference: https://render.com/docs/blueprint-spec
-# The README section «Deploy» gives the steps that a person runs.
+# docs/DEPLOY.md gives the steps that a person runs.
 # This file holds no secret. Render asks for each `sync: false` value when it creates the Blueprint.
 services:
   - type: web
