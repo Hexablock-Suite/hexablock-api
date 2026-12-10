@@ -22,11 +22,16 @@ import {
   type AuthenticateToken,
   AuthenticateTokenUseCase,
 } from '../application/auth/authenticate-token.use-case.js';
+import {
+  GET_CURRENT_USER,
+  GetCurrentUserUseCase,
+} from '../application/auth/get-current-user.use-case.js';
 import { LOGIN, LoginUseCase } from '../application/auth/login.use-case.js';
 import { REGISTER_USER, RegisterUseCase } from '../application/auth/register.use-case.js';
 import { AuthorizationAspect } from '../application/aspects/authorization-aspect.js';
 import { LoggingAspect } from '../application/aspects/logging-aspect.js';
 import type {
+  ProtectedGetCurrentUser,
   ProtectedGetGlobalLeaderboard,
   ProtectedGetLevelLeaderboard,
   ProtectedGetProgress,
@@ -208,6 +213,23 @@ function levelValidators(): LevelValidators {
         new LoggingAspect(
           new AuthenticateTokenUseCase(tokens, users),
           'AuthenticateToken',
+          logger,
+          stopwatch,
+        ),
+    },
+    // GET /auth/me: SessionAspect checks the session, and the use case gives
+    // its user (#471).
+    {
+      provide: GET_CURRENT_USER,
+      inject: [AUTHENTICATE_TOKEN, LOGGER, STOPWATCH],
+      useFactory: (
+        authenticate: AuthenticateToken,
+        logger: Logger,
+        stopwatch: Stopwatch,
+      ): ProtectedGetCurrentUser =>
+        new LoggingAspect(
+          new SessionAspect(new GetCurrentUserUseCase(), authenticate, requestOfSessionUser),
+          'GetCurrentUser',
           logger,
           stopwatch,
         ),

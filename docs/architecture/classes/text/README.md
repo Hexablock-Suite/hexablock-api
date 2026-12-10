@@ -2,7 +2,7 @@
 
 # Class diagrams of hexablock-api as text
 
-Each file of this folder holds Mermaid class diagrams of the class model: 241 types and 818 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
+Each file of this folder holds Mermaid class diagrams of the class model: 245 types and 836 lines. The script `mermaid.mjs` of the tool `drawio-clases` writes them from the same model that gives `classes.drawio`. Do not edit a file here. Change the code or the class views, then run the export again.
 
 ## How to read a diagram
 
@@ -28,14 +28,14 @@ A view file draws what one class view draws.
 | [view-domain-2-levels.md](view-domain-2-levels.md) | 18 | 20 |
 | [view-domain-3-user.md](view-domain-3-user.md) | 11 | 12 |
 | [view-domain-4-level-result.md](view-domain-4-level-result.md) | 7 | 7 |
-| [view-domain-5-level-values.md](view-domain-5-level-values.md) | 9 | 5 |
+| [view-domain-5-level-values.md](view-domain-5-level-values.md) | 8 | 5 |
 | [view-flow-1-sync-progress.md](view-flow-1-sync-progress.md) | 18 | 19 |
 | [view-flow-2-login.md](view-flow-2-login.md) | 15 | 18 |
 | [view-flow-3-update-levels.md](view-flow-3-update-levels.md) | 16 | 14 |
 | [view-uc-1-contract.md](view-uc-1-contract.md) | 9 | 10 |
 | [view-uc-2-progress.md](view-uc-2-progress.md) | 14 | 12 |
 | [view-uc-3-levels.md](view-uc-3-levels.md) | 15 | 14 |
-| [view-uc-4-account.md](view-uc-4-account.md) | 11 | 12 |
+| [view-uc-4-account.md](view-uc-4-account.md) | 13 | 13 |
 
 ## Parts
 
@@ -43,7 +43,7 @@ A part file draws each type of the part once, with its members.
 
 | File | Types | Diagrams |
 |---|---|---|
-| [part-domain.md](part-domain.md) | 95 | 9 |
-| [part-usecases.md](part-usecases.md) | 83 | 7 |
+| [part-domain.md](part-domain.md) | 94 | 9 |
+| [part-usecases.md](part-usecases.md) | 88 | 7 |
 | [part-adapters.md](part-adapters.md) | 60 | 8 |
 | [part-infrastructure.md](part-infrastructure.md) | 3 | 2 |

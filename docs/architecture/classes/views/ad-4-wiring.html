@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HexaBlock API wiring · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -76,14 +78,15 @@
           of app.module.ts: the drivers and the adapters on the left, among them the Drizzle
           adapters over DATABASE and LevelValidators, with the two board reader tokens that alias
           one DrizzleLeaderboardReader (#218), and the input ports and the filter on the right.
-          LoggingAspect wraps RegisterUser, Login, AuthenticateToken, SyncProgress, GetProgress,
-          GetLevels, UpdateLevels, GetGlobalLeaderboard and GetLevelLeaderboard (#170); for
-          GetLevels it also logs each broken level row (#219). SessionAspect sits inside
-          LoggingAspect on SyncProgress, GetProgress, GetGlobalLeaderboard, GetLevelLeaderboard and
-          UpdateLevels (#331). On UpdateLevels, AuthorizationAspect sits inside SessionAspect and
-          holds the LevelEditors of LEVEL_EDITOR_IDS, so the log sees each rejected attempt (#145,
-          #180); the Nest container creates each adapter once. STOPWATCH binds to
-          PerformanceStopwatch, which each LoggingAspect reads for the duration of a call (#181).
+          LoggingAspect wraps RegisterUser, Login, AuthenticateToken, GetCurrentUser, SyncProgress,
+          GetProgress, GetLevels, UpdateLevels, GetGlobalLeaderboard and GetLevelLeaderboard (#170);
+          for GetLevels it also logs each broken level row (#219). SessionAspect sits inside
+          LoggingAspect on GetCurrentUser (#471), SyncProgress, GetProgress, GetGlobalLeaderboard,
+          GetLevelLeaderboard and UpdateLevels (#331). On UpdateLevels, AuthorizationAspect sits
+          inside SessionAspect and holds the LevelEditors of LEVEL_EDITOR_IDS, so the log sees each
+          rejected attempt (#145, #180); the Nest container creates each adapter once. STOPWATCH
+          binds to PerformanceStopwatch, which each LoggingAspect reads for the duration of a call
+          (#181).
         </desc>
         <defs>
           <marker
@@ -95,7 +98,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
           </marker>
           <marker
             id="ad4wiring-diamond-filled"
@@ -106,7 +109,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2b2522" />
           </marker>
           <marker
             id="ad4wiring-diamond-hollow"
@@ -120,7 +123,7 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2b2522"
               stroke-width="1"
             />
           </marker>
@@ -133,10 +136,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6a5d57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#f6f2ee" />
         <!-- Layer zones: outer to inner, top to bottom -->
         <rect
           x="24"
@@ -144,8 +147,8 @@
           width="992"
           height="328"
           rx="8"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#cbe4f8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
         <rect
@@ -154,8 +157,8 @@
           width="992"
           height="208"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -164,8 +167,8 @@
           width="992"
           height="120"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <!-- Pattern and group frames -->
@@ -176,17 +179,17 @@
           height="156"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="60"
           y="420"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           ADAPTER · §3.3
@@ -198,7 +201,7 @@
           y1="508"
           x2="164"
           y2="640"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ad4wiring-triangle)"
@@ -209,7 +212,7 @@
           y1="536"
           x2="520"
           y2="640"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ad4wiring-triangle)"
@@ -220,44 +223,44 @@
           y1="552"
           x2="864"
           y2="640"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ad4wiring-triangle)"
         />
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
-        <rect x="36" y="35" width="344" height="12" rx="2" fill="#cfdcf3" />
+        <rect x="36" y="35" width="344" height="12" rx="2" fill="#cbe4f8" />
         <text
           x="40"
           y="44"
-          fill="#1e3a8a"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 4 · FRAMEWORKS AND DRIVERS · src/infrastructure/
         </text>
-        <rect x="36" y="379" width="268" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="36" y="379" width="276" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="40"
           y="388"
-          fill="#1d4ed8"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/
         </text>
-        <rect x="36" y="603" width="248" height="12" rx="2" fill="#efe7f8" />
+        <rect x="36" y="603" width="248" height="12" rx="2" fill="#c9eedd" />
         <text
           x="40"
           y="612"
-          fill="#7e22ce"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
@@ -269,18 +272,18 @@
           width="912"
           height="264"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <rect x="64" y="72" width="912" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="64" y="124" width="912" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="64" y="72" width="912" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="64" y="124" width="912" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="520"
           y="90"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -289,10 +292,10 @@
         <text
           x="520"
           y="108"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AppModule
@@ -300,78 +303,81 @@
         <text
           x="520"
           y="122"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           single scope
         </text>
-        <line x1="64" y1="132" x2="976" y2="132" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <line x1="520" y1="132" x2="520" y2="336" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="80" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="132" x2="976" y2="132" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <line x1="520" y1="132" x2="520" y2="336" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="80" y="148" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           CLOCK → SystemClock
         </text>
-        <text x="80" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           LOGGER → NestLogger
         </text>
-        <text x="80" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           STOPWATCH → PerformanceStopwatch
         </text>
-        <text x="80" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="196" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           PASSWORD_HASHER → ScryptPasswordHasher
         </text>
-        <text x="80" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="212" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           USER_ID_GENERATOR → RandomUserIdGenerator
         </text>
-        <text x="80" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="228" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           TOKEN_ISSUER → JwtTokenIssuer
         </text>
-        <text x="80" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="244" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           USER_REPOSITORY → DrizzleUserRepository
         </text>
-        <text x="80" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="260" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           PROGRESS_REPOSITORY → DrizzleProgressRepository
         </text>
-        <text x="80" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="276" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           LEVEL_VALIDATORS → LevelValidators
         </text>
-        <text x="80" y="292" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="292" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           LEVEL_REPOSITORY → DrizzleLevelRepository
         </text>
-        <text x="80" y="308" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="308" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           GLOBAL_BOARD_READER → DrizzleLeaderboardReader
         </text>
-        <text x="80" y="324" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="324" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           LEVEL_BOARD_READER → DrizzleLeaderboardReader
         </text>
-        <text x="536" y="148" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="148" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           REGISTER_USER → LoggingAspect(RegisterUseCase)
         </text>
-        <text x="536" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           LOGIN → LoggingAspect(LoginUseCase)
         </text>
-        <text x="536" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           AUTHENTICATE_TOKEN → LoggingAspect(AuthenticateTokenUseCase)
         </text>
-        <text x="536" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="196" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
+          GET_CURRENT_USER → LoggingAspect(SessionAspect(GetCurrentUserUseCase))
+        </text>
+        <text x="536" y="212" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           SYNC_PROGRESS → LoggingAspect(SessionAspect(SyncProgressUseCase))
         </text>
-        <text x="536" y="212" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="228" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           GET_PROGRESS → LoggingAspect(SessionAspect(GetProgressUseCase))
         </text>
-        <text x="536" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="244" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           GET_LEVELS → LoggingAspect(GetLevelsUseCase)
         </text>
         <text
           textLength="430"
           lengthAdjust="spacingAndGlyphs"
           x="536"
-          y="244"
-          fill="#17212a"
+          y="260"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           UPDATE_LEVELS → LoggingAspect(SessionAspect(AuthorizationAspect(UpdateLevelsUseCase)))
         </text>
@@ -379,25 +385,17 @@
           textLength="430"
           lengthAdjust="spacingAndGlyphs"
           x="536"
-          y="260"
-          fill="#17212a"
+          y="276"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           GET_GLOBAL_LEADERBOARD → LoggingAspect(SessionAspect(GetGlobalLeaderboardUseCase))
         </text>
-        <text
-          textLength="430"
-          lengthAdjust="spacingAndGlyphs"
-          x="536"
-          y="276"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="536" y="292" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           GET_LEVEL_LEADERBOARD → LoggingAspect(SessionAspect(GetLevelLeaderboardUseCase))
         </text>
-        <text x="536" y="292" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="536" y="308" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           APP_FILTER → HttpErrorFilter
         </text>
 
@@ -409,16 +407,16 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="164"
           y="461"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SystemClock
@@ -426,16 +424,16 @@
         <text
           x="164"
           y="475"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           clock/
         </text>
-        <line x1="64" y1="484" x2="264" y2="484" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="500" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="484" x2="264" y2="484" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="80" y="500" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + now(): SyncInstant
         </text>
         <!-- Class: ScryptPasswordHasher (no role label) -->
@@ -446,16 +444,16 @@
           height="100"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="520"
           y="463"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ScryptPasswordHasher
@@ -463,16 +461,16 @@
         <text
           x="520"
           y="477"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           crypto/ · node:crypto
         </text>
-        <line x1="352" y1="496" x2="688" y2="496" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="368" y="512" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="352" y1="496" x2="688" y2="496" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="368" y="512" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + hash(password: Password): Promise&lt;PasswordHash&gt;
         </text>
         <text
@@ -480,9 +478,9 @@
           lengthAdjust="spacingAndGlyphs"
           x="368"
           y="528"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + verify(attempt: PasswordAttempt, hash: PasswordHash): Promise&lt;boolean&gt;
         </text>
@@ -494,16 +492,16 @@
           height="124"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="852"
           y="455"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           JwtTokenIssuer
@@ -511,31 +509,23 @@
         <text
           x="852"
           y="469"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           jwt/ · API-FR-01
         </text>
-        <line x1="712" y1="488" x2="992" y2="488" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="728" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="712" y1="488" x2="992" y2="488" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="728" y="504" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - jwt: JwtService
         </text>
-        <line x1="712" y1="512" x2="992" y2="512" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="728" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="712" y1="512" x2="992" y2="512" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="728" y="528" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + issue(user: User): SessionToken
         </text>
-        <text
-          textLength="258"
-          lengthAdjust="spacingAndGlyphs"
-          x="728"
-          y="544"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="728" y="544" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + verify(token: SessionToken): UserId | null
         </text>
         <!-- Class: Clock (PART 2 · VIEW 2) -->
@@ -546,16 +536,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="164"
           y="658"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -564,10 +554,10 @@
         <text
           x="164"
           y="676"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Clock
@@ -580,16 +570,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="520"
           y="658"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -598,10 +588,10 @@
         <text
           x="520"
           y="676"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PasswordHasher
@@ -614,16 +604,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="864"
           y="658"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -632,113 +622,59 @@
         <text
           x="864"
           y="676"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TokenIssuer
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="736"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="736" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           AppModule is the composition root. Its compartment lists each binding, and the Nest
           container creates each adapter once from it
         </text>
-        <text
-          x="24"
-          y="752"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="752" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           and injects it into the use cases. This single-scope injection is the Singleton of §3.3.
           AppModule only names the adapter classes
         </text>
-        <text
-          x="24"
-          y="768"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="768" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           and never calls them, so the view draws no use line to them. AppModule binds the four
           Drizzle adapters with the DATABASE token of DatabaseModule.
         </text>
-        <text
-          x="24"
-          y="784"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="784" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           The view details three adapters; the compartment names the other bindings. node:crypto
           gives scrypt, so the hasher needs no new package.
         </text>
-        <text
-          x="24"
-          y="800"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="800" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           LoggingAspect wraps every use case (#170, #218, #219). Each chain reads from the outside
           in. Both board reader tokens alias one DrizzleLeaderboardReader.
         </text>
-        <text
-          x="24"
-          y="816"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="816" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           src/main.ts is only the bootstrap: it creates the Nest app from AppModule and starts the
           HTTP server. Every adapter of a port lives in layer 3 (#212).
         </text>
-        <text
-          x="24"
-          y="832"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="832" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           readLevelEditors() reads LEVEL_EDITOR_IDS next to readJwtSecret(), and AppModule gives
           that LevelEditors to AuthorizationAspect; an empty list lets no one update (#145).
         </text>
-        <text
-          x="24"
-          y="848"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="848" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           AuthorizationAspect sits inside SessionAspect on UPDATE_LEVELS, so the log sees each
           rejected attempt to update the levels (#180).
         </text>
-        <text
-          x="24"
-          y="864"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="864" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           SessionAspect gets AUTHENTICATE_TOKEN and a request builder, requestOfSessionUser() or
-          requestAsRead(), on each protected chain (#331).
+          requestAsRead(), on each protected chain (#331), GET_CURRENT_USER too (#471).
         </text>
         <!-- Legend -->
-        <line x1="24" y1="888" x2="1016" y2="888" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="888" x2="1016" y2="888" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
           y="906"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -748,18 +684,12 @@
           y1="924"
           x2="52"
           y2="924"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ad4wiring-triangle)"
         />
-        <text
-          x="60"
-          y="928"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="928" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <rect
@@ -768,8 +698,8 @@
           width="20"
           height="12"
           rx="2"
-          fill="#cfdcf3"
-          stroke="rgba(30,58,138,0.50)"
+          fill="#cbe4f8"
+          stroke="rgba(76,155,224,0.50)"
           stroke-width="1"
         />
         <rect
@@ -778,8 +708,8 @@
           width="20"
           height="12"
           rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -788,17 +718,11 @@
           width="20"
           height="12"
           rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
-        <text
-          x="104"
-          y="953"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="104" y="953" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · Clean layers, outer on top
         </text>
         <rect
@@ -808,17 +732,11 @@
           height="12"
           rx="2"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
-        <text
-          x="300"
-          y="953"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="300" y="953" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Dashed frame · pattern or group
         </text>
         <rect
@@ -827,18 +745,12 @@
           width="28"
           height="12"
           rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.10)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <text
-          x="506"
-          y="953"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
+        <text x="506" y="953" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          Red · focal class
         </text>
         <rect
           x="616"
@@ -847,17 +759,11 @@
           height="12"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
-        <text
-          x="652"
-          y="953"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="652" y="953" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Dashed class · detailed in another view
         </text>
       </svg>

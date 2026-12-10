@@ -67,7 +67,7 @@ A coordinate is a JSON list of whole numbers, such as `[2, 1]`. The `topology` o
 
 ## Level problems
 
-`PUT /v1/levels` answers a level that breaks a rule with a 400 and the error body of API-FR-06. Each detail names one level and gives the code of the first rule that it breaks, for example `gameId "hexa-fit", levelId "fit-01": invalid-figure`. The code is the whole message: the API adds no text to it (decision 11 of [`architecture/classes.md`](architecture/classes.md)). A client sees these 18 codes of the type `LevelProblem` in `src/domain/level/level-problem.ts`, in the order of the 400 answer:
+`PUT /v1/levels` answers a level that breaks a rule with a 400 and the error body of API-FR-06. Each detail names one level and gives the code of the first rule that it breaks, for example `gameId "hexa-fit", levelId "fit-01": invalid-figure`. The code is the whole message: the API adds no text to it (decision 11 of [`architecture/classes.md`](architecture/classes.md)). A client sees these 18 codes of the type `LevelProblem` in `src/domain/level/level-problem.ts`, in the order of the 400 answer. The `PUBLISHED_CODES` record of `src/adapters/http/levels.controller.ts` lists them in that order (#470):
 
 | Code                  | Field or rule       | The level breaks the rule when                                                                                                                                                                                            |
 | --------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
