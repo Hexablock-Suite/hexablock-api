@@ -5,7 +5,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 ## Commands
 
 - `pnpm verify`: lint, format:check, typecheck, test, arch, openapi:check, db:check, diagrams:check, in that order.
-- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-09 it passed 643 tests in 42 files: 586 tests in 31 files, then 57 e2e tests in 11 files.
+- `pnpm test`: unit, integration and gate tests, then e2e tests. On 2026-12-09 it passed 644 tests in 43 files: 587 tests in 32 files, then 57 e2e tests in 11 files.
 - `pnpm test:fast`: the tests of `test/unit/` and `test/domain/`. They start no database.
 - `pnpm arch`: dependency-cruiser layer rules.
 - `pnpm contract:verify`: verify the client pact against the API at `BACKEND_URL`. `PACT_FILE` picks a local pact. The API must be the provider composition: `node --env-file=.env.example scripts/contract/start-provider.js` starts it with the state-change endpoint of the pact provider states (#151).
@@ -52,7 +52,7 @@ Rules for every contributor, human or agent, in this repository. Each rule names
 - Never bypass a git hook; CI repeats every hook check. Gate: `.github/workflows/ci.yml`. <!-- rule: R-no-hook-bypass -->
 - Keep the README and AI_USAGE.md sections of the project statement. Gate: `test/gates/docs-skeleton.spec.ts`. <!-- rule: R-docs-skeleton -->
 - Document every entry of `dependencies` and `devDependencies` of `package.json` in `docs/DEPENDENCIES.md` with a truthful reason. Gate: no gate. <!-- rule: R-dependencies-doc -->
-- Log AI help for each task in AI_USAGE.md: one row per task, with the prompt (the literal instruction or a faithful paraphrase of a kept one; with no kept instruction, the cell says so and links the task) and the lessons and limits (the findings of the review and of later issues, or «No lesson recorded» with a link to the review). Never invent a prompt or a lesson, and put no credential, token, email, user data or key in a cell. Only a person who reviewed the work fills «What the team changed». Gate: no gate. <!-- rule: R-ai-usage-log -->
+- Log AI help in two files. `docs/ai-usage-log.md` holds one detail row per task, newest first: a task adds its row at the top of the table, with the prompt (the literal instruction or a faithful paraphrase of a kept one; with no kept instruction, the cell says so and links the task) and the lessons and limits (the findings of the review and of later issues, or «No lesson recorded» with a link to the review). `AI_USAGE.md` holds one entry per significant use of AI, a theme or a feature: the task adds its pull request to the entry of its theme, or starts an entry for a new theme, and the entry points to `docs/ai-usage-log.md` for the detail. Never invent a prompt or a lesson, and put no credential, token, email, user data or key in a cell. Only a person who reviewed the work fills «What the team changed»; an agent leaves the cell empty. Gate: `test/gates/ai-usage-log.gate.spec.ts` for the date order of `docs/ai-usage-log.md`, no gate for the rest. <!-- rule: R-ai-usage-log -->
 - Merge to `main` only through a pull request with the green checks that the ruleset `main-delivery-gate` requires: `verify` and `contract`. Gate: the ruleset `main-delivery-gate`. <!-- rule: R-protected-main -->
 - At the end of each sprint of the plan in [hexablock-app `docs/ROADMAP.md`](https://github.com/Hexablock-Suite/hexablock-app/blob/main/docs/ROADMAP.md), tag `v0.N.0`, the same tag as the app; the final delivery is `v1.0.0`. First move the `## [Unreleased]` entries of `CHANGELOG.md` into a `## [x.y.z] - YYYY-MM-DD` section for that version. Then create the GitHub Release by hand, with that section as its notes. Gate: no gate. <!-- rule: R-sprint-release -->
 
@@ -69,7 +69,7 @@ A rule with «Gate: no gate» and a check that no CI job runs hold through revie
 - **R-domain-words:** the rule judges natural language whose words have no other meaning in the domain, so a word-list gate cannot tell a forbidden use from an allowed one; the review reads the comments (#177).
 - **R-database-harness:** the harness `test/support/test-database.ts` is the only path from a test to a database, and PGlite runs one session, so no test reaches a shared Postgres by accident.
 - **R-dependencies-doc:** a gate would check that a reason exists, not that it is truthful; truthfulness is a review act.
-- **R-ai-usage-log:** a gate would check that a row exists, not that the prompt and the lessons are true; truthfulness cannot be machine-checked.
+- **R-ai-usage-log (the part that no gate checks):** the gate checks the date order of the detail rows; a gate would check that a row or an entry exists, not that the prompt and the lessons are true, and truthfulness cannot be machine-checked.
 - **R-sprint-release:** the tag and the GitHub Release are manual, once-per-sprint acts of a person; no scheduled job creates them.
 - **R-domain-design (the part that no gate checks):** rule R-domain-surface holds the private fields, the getters, the methods that return a stored part and the primitives in public signatures; the rest of the «Domain design rules» of `docs/architecture/classes.md` — the aggregates, the value objects, the time values, the ranking orders and the names — is judged in review, because automating it needs shape analysis beyond the scope of the domain-surface gate.
 

@@ -730,8 +730,8 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-09, one run of `pnpm test` with Node v26.13.1 passed 643 tests in 42 files: 586 tests in
-31 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
+On 2026-12-09, one run of `pnpm test` with Node v26.13.1 passed 644 tests in 43 files: 587 tests in
+32 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
@@ -880,7 +880,7 @@ reason.
 
 ## AI Usage Documentation
 
-The team used two AI tools. Claude Code, with the models Claude Opus 5.5 and Claude Fable 5.2, wrote most logged tasks: the tests first and then the code, the architecture documents, the class views and the flows, and the requirement and decision records. OpenCode, with the model GLM-5.3-Flash, wrote eight issues between 2026-11-21 and 2026-11-26, tests first. Each row of the log gives what the AI produced and what the team changed. The full log lives in [AI_USAGE.md](AI_USAGE.md).
+The team used two AI tools. Claude Code, with the models Claude Opus 5.5, Claude Sonnet 5.5 and Claude Fable 5.2, wrote most logged tasks: the tests first and then the code, the architecture documents, the class views and the flows, and the requirement and decision records. OpenCode, with the model GLM-5.3-Flash, wrote 35 logged tasks between 2026-11-21 and 2026-12-09, tests first. [AI_USAGE.md](AI_USAGE.md) describes how the work was done and gives one entry per significant use of AI, a theme or a feature, with its pull requests, its prompt, its lessons and what the team changed. The detail rows, one per task, live in [docs/ai-usage-log.md](docs/ai-usage-log.md), newest first.
 
 ## Contributing
 
@@ -891,7 +891,8 @@ Read [AGENTS.md](AGENTS.md) first: it lists every rule and the gate that enforce
    commitlint.
 3. Never bypass a git hook. CI repeats every hook check.
 4. Run `pnpm verify` before you push. CI runs the same command in the `verify` job.
-5. Add your entry to [AI_USAGE.md](AI_USAGE.md) and update the docs that your change touches.
+5. Add your row at the top of [docs/ai-usage-log.md](docs/ai-usage-log.md), add your pull request to
+   its entry in [AI_USAGE.md](AI_USAGE.md), and update the docs that your change touches.
 6. Open a pull request against `main` with the template. Merge it with a merge commit, only when
    the `verify` and `contract` jobs are green.
 
