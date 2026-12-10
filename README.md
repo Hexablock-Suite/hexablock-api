@@ -16,29 +16,22 @@ REST backend: users, progress, leaderboards and level definitions, with Drizzle 
 
 ## Description
 
-HexaBlock API is the REST backend of the four HexaBlock games. It serves the client app
-(`hexablock-app`) with the functional requirements of statement §5.2, listed in
-[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md):
+HexaBlock API is the REST backend of the four HexaBlock puzzle games: Hexa Lines, Hexa Fit, Hexa Sort
+and Hexa Merge. The client app, [hexablock-app](https://github.com/Hexablock-Suite/hexablock-app),
+plays the games and works offline. The API keeps what players share across devices and with other
+players: the accounts, the progress of each player in each game, the global and per-level
+leaderboards, and the level definitions of Fit and Sort, so new levels reach players without an app
+update. Every HTTP error has one body shape, `ErrorDto`.
 
-- **Accounts (API-FR-01):** sign-up and sign-in with JWT. A username is stored as typed. Sign-up
-  rejects a username that differs from a stored one only in letter case (`Ada` after `ada`) with
-  the same 409 as an exact duplicate, and sign-in ignores letter case the same way, so `ADA` signs in the stored `ada`.
-- **Progress (API-FR-02):** progress sync, one entry per user and per `gameId`.
-- **Leaderboard (API-FR-03):** a global leaderboard per `gameId`, and a per-level leaderboard for
-  Fit and Sort. The per-level leaderboard ranks more stars first, then fewer moves, then less
-  time (DS-4).
-- **Levels (API-FR-04):** read and update the level definitions of Fit and Sort, so new levels
-  reach players without an app update.
-- **API docs (API-FR-05):** Swagger at `/docs` and the committed `openapi/openapi.json`.
-- **Errors (API-FR-06):** one error body shape for every HTTP error.
+The stack is TypeScript on Node 26 with pnpm. NestJS serves HTTP, with `@nestjs/jwt` for the session
+tokens and `@nestjs/swagger` for the OpenAPI document at `/docs`. Drizzle ORM talks to PostgreSQL.
+Vitest runs the tests, on in-memory PGlite for the database, and Pact checks the contract with the
+app. Render hosts the API with a Neon database ([docs/DEPLOY.md](docs/DEPLOY.md)).
 
-`src/` builds each feature above. A client reaches the health endpoint `GET /v1/health`, sign-up,
-sign-in and the level read `GET /v1/levels` with no token. These routes need a session:
-`GET /v1/auth/me`, the progress sync `POST /v1/progress` with its read `GET /v1/progress/{gameId}`,
-the level update `PUT /v1/levels` and the leaderboard reads `GET /v1/leaderboard/{gameId}` and
-`GET /v1/leaderboard/{gameId}/levels/{levelId}`. `SessionAspect` checks the bearer token of their use
-cases, and `GET /v1/auth/me` calls `AuthenticateToken` (#331). `HttpErrorFilter` gives every HTTP
-error the `ErrorDto` body. [docs/architecture/](docs/architecture/) draws the design of this code.
+[docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) lists the functional requirements of statement §5.2
+(API-FR-01 to API-FR-06) and the decisions behind them. Swagger at `/docs` and the committed
+[openapi/openapi.json](openapi/openapi.json) list every route. [docs/architecture/](docs/architecture/)
+draws the design of this code.
 
 ## Architecture
 
@@ -124,27 +117,14 @@ request, so it is not a plain Decorator (decision 14 of `classes.md`).
 `ScryptPasswordHasher` and `JwtTokenIssuer` are Adapters of the ports of layer 2. The note names the
 single-scope injection of `AppModule` as the Singleton.
 
-## Generic Engine
+### Generic input port and values
 
-The API has no game engine; the generic engine lives in the app. The API stores the level
-definitions that the engine plays, with generic types (decision D6):
+Three generic types of the API are not part of a game engine, and no variant binds them. The input
+port is one of them, and it lives in layer 2:
 
-- **`LevelDefinition<TSection extends LevelSection = LevelSection>`** holds the common part
-  (`gameId`, `levelId`, `order`, `version`, `topology`) and one typed section per `gameId` (DS-6).
-  `TSection` is `FitSection` or `SortSection`. Lines and Merge have no level files. The bound is
-  on the class because the class holds the section in a field of type `TSection` and asks it
-  `mostStars()`, the count of its star thresholds; `LevelSection` is the interface of every
-  section. The default `LevelSection` names a level of any game, so a list of levels of several
-  games is a `LevelDefinition[]`: only the validator of each game knows its section type (#222).
-- **`LevelValidator<TSection extends LevelSection>`** creates the section of one game, a Factory
-  Method, and the section checks its shape and its rules, for example the A5 check of a Fit level.
-  `LevelValidators` registers one validator per `gameId`. The bound says that each validator creates
-  a section that a `LevelDefinition` can hold, so `LevelValidators` keeps every one as a
-  `LevelValidator<LevelSection>` and builds the level
-  from it.
-- **`UseCase<TRequest, TResponse>`** is the one generic input port. Every use case binds it, and
+- **[`UseCase<TRequest, TResponse>`](src/application/use-case.ts)** is the one generic input port. Every use case binds it, and
   every failure type has a `kind`, so one aspect class wraps any use case.
-- **`Result<T, E>`** carries an expected failure as a value, never as an exception.
+- **[`Result<T, E>`](src/domain/shared/result.ts)** carries an expected failure as a value, never as an exception.
 - **[`Range<T>`](src/domain/shared/range.ts)** is a closed interval over a value that orders itself
   (`T extends Ordered<T>`), with `contains(value: T): boolean`. The username (3 to 32) and password
   (8 to 128) length limits are the `Range<CharacterCount>` values `USERNAME_LENGTH` in
@@ -152,23 +132,52 @@ definitions that the engine plays, with generic types (decision D6):
   character. The value objects ask the ranges, and the ranges deliver their bounds to the HTTP error messages and `CredentialsDto`. The professor modeled the limits
   of the statement as a generic range with a contains method in the session of 2026-11-06.
 
-Each of these types is code: [LevelDefinition](src/domain/level/level-definition.ts),
-[LevelValidator](src/domain/level/level-validator.ts),
-[LevelValidators](src/domain/level/level-validators.ts), [UseCase](src/application/use-case.ts)
-and [Result](src/domain/shared/result.ts).
+### Extension axes
+
+![The extension axes of the API, not an engine: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are teal: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
+
+[View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes)
+shows the extension axes of the API. It does not show an engine: the API has no game engine, so the
+application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame
+around it is one extension axis. [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) gives, per axis, the
+class to add and the file that registers it.
+
+## Generic Engine
+
+The API has no game engine; the generic engine lives in the app, as the section
+[Generic Engine](https://github.com/Hexablock-Suite/hexablock-app#generic-engine) of the README of
+hexablock-app explains. The API stores the level definitions that the engine plays, with two
+generic types (decision D6). They are the only types of the API that change with the variant:
+
+- **[`LevelDefinition<TSection extends LevelSection = LevelSection>`](src/domain/level/level-definition.ts)** holds the common part
+  (`gameId`, `levelId`, `order`, `version`, `topology`) and one typed section per `gameId` (DS-6).
+  The table below gives `TSection` for each variant. The bound is
+  on the class because the class holds the section in a field of type `TSection` and asks it
+  `mostStars()`, the count of its star thresholds; `LevelSection` is the interface of every
+  section. The default `LevelSection` names a level of any game, so a list of levels of several
+  games is a `LevelDefinition[]`: only the validator of each game knows its section type (#222).
+- **[`LevelValidator<TSection extends LevelSection>`](src/domain/level/level-validator.ts)** creates the section of one game, a Factory
+  Method, and the section checks its shape and its rules, for example the A5 check of a Fit level.
+  [`LevelValidators`](src/domain/level/level-validators.ts) registers one validator per `gameId`. The bound says that each validator creates
+  a section that a `LevelDefinition` can hold, so `LevelValidators` keeps every one as a
+  `LevelValidator<LevelSection>` and builds the level
+  from it.
+
+[`levelValidators()`](src/infrastructure/app.module.ts) of the composition root binds the two types
+for each variant:
+
+| Variant    | `gameId`     | Section type: `TSection`                               | Validator                                                                                                                                                                                                   |
+| ---------- | ------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hexa Fit   | `hexa-fit`   | [`FitSection`](src/domain/level/fit/fit-section.ts)    | [`FitLevelValidator`](src/domain/level/fit/fit-level-validator.ts) implements `LevelValidator<FitSection>`. It finds the `Topology` of the level in `Topologies`, because A5 turns the pieces by its steps. |
+| Hexa Sort  | `hexa-sort`  | [`SortSection`](src/domain/level/sort/sort-section.ts) | [`SortLevelValidator`](src/domain/level/sort/sort-level-validator.ts) implements `LevelValidator<SortSection>`. No rule of the Sort section needs the topology.                                             |
+| Hexa Lines | `hexa-lines` | None: no level files                                   | None: `LevelValidators.check()` gives `game-without-levels` (API-FR-04).                                                                                                                                    |
+| Hexa Merge | `hexa-merge` | None: no level files                                   | None: `LevelValidators.check()` gives `game-without-levels` (API-FR-04).                                                                                                                                    |
 
 A new variant with level files adds a section type, a validator, one entry in the composition root
 and one section DTO. The use cases, the aggregate and the ports do not change, and a section rule of
 its own adds a `LevelProblem` code ([docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) lists the files).
 See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
 and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classes.md).
-
-![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are teal: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
-
-[View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes).
-The application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame
-around it is one extension axis. [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) gives, per axis, the
-class to add and the file that registers it.
 
 ## Design Patterns
 
@@ -475,9 +484,14 @@ pnpm start:dev
 
 The pool connects on the first query, so `/v1/health` answers without a running database.
 Sign-up and sign-in (`POST /v1/auth/register`, `POST /v1/auth/login`) need the database and its migrations.
-`GET /v1/auth/me`, `POST /v1/progress` and `GET /v1/progress/{gameId}` need the header
-`Authorization: Bearer <accessToken>` from `POST /v1/auth/login`.
-Without a valid token it answers 401 with the `ErrorDto` body.
+The health endpoint `GET /v1/health`, sign-up, sign-in and the level read `GET /v1/levels` need no
+token. These routes need the header `Authorization: Bearer <accessToken>` from
+`POST /v1/auth/login`: `GET /v1/auth/me`, the progress sync `POST /v1/progress` with its read
+`GET /v1/progress/{gameId}`, the level update `PUT /v1/levels` and the leaderboard reads
+`GET /v1/leaderboard/{gameId}` and `GET /v1/leaderboard/{gameId}/levels/{levelId}`. Without a valid
+token they answer 401 with the `ErrorDto` body. `SessionAspect` checks the bearer token of their
+use cases, and `GET /v1/auth/me` calls `AuthenticateToken` (#331). `HttpErrorFilter` gives every
+HTTP error the `ErrorDto` body.
 
 `PUT /v1/levels` also needs an account in the list of level editors
 ([#145](https://github.com/Hexablock-Suite/hexablock-api/issues/145)). `LEVEL_EDITOR_IDS` holds
@@ -493,7 +507,7 @@ pnpm start:dev
 
 An unset or empty `LEVEL_EDITOR_IDS` lets no account update the levels: every `PUT /v1/levels` whose
 body passes the shape check gets 403 with the `ErrorDto` body; a malformed body gets 400 first (#180). An entry that is not a UUID stops the start, as a missing `JWT_SECRET`
-does. The account that a deploy uses to send the levels must be in the list (see [Deploy](#deploy)).
+does. The account that a deploy uses to send the levels must be in the list (see [docs/DEPLOY.md](docs/DEPLOY.md)).
 
 Sign-up and sign-in have a rate limit for each client
 ([#170](https://github.com/Hexablock-Suite/hexablock-api/issues/170)). `AUTH_RATE_LIMIT` is the
@@ -571,142 +585,9 @@ repository has no procedure for a deployed database with users. Before such a da
 
 ### Deploy
 
-[`render.yaml`](render.yaml) declares how the team publishes the API: one web service on the free plan of
-[Render](https://render.com/docs/blueprint-spec), native Node runtime, one instance, region
-`virginia`. The database is a free [Neon](https://neon.com/docs/introduction/regions) Postgres in
-AWS US East (N. Virginia), `aws-us-east-1`. Neon replaces a free Render Postgres, which expires 30
-days after its creation ([#312](https://github.com/Hexablock-Suite/hexablock-api/issues/312)).
-[#313](https://github.com/Hexablock-Suite/hexablock-api/issues/313) prepares the accounts and the
-repository access. The service runs at <https://hexablock-api-qb26.onrender.com>: its
-[`/v1/health`](https://hexablock-api-qb26.onrender.com/v1/health) and [`/docs`](https://hexablock-api-qb26.onrender.com/docs) answered 200 on 2026-12-07. Give this
-address to a client only after step 8 of [First publication](#first-publication).
-
-| Field of `render.yaml`             | What it does                                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `buildCommand`                     | Installs from the lockfile and builds. `--prod=false` keeps `nest` and `drizzle-kit`, which are development dependencies. |
-| `startCommand`                     | Applies the pending `drizzle/` migrations with `drizzle-kit migrate`, then starts `node dist/main.js`.                    |
-| `healthCheckPath: /v1/health`      | Render asks this path. It answers without the database.                                                                   |
-| `autoDeployTrigger: checksPass`    | Render deploys a commit of `main` only after its CI checks pass.                                                          |
-| `NODE_ENV`, `VP_GIT_HOOKS`         | `production`, and `0` so that the install adds no Git hook.                                                               |
-| `JWT_SECRET`                       | Render generates the value (`generateValue: true`).                                                                       |
-| `DATABASE_URL`, `LEVEL_EDITOR_IDS` | A person enters the values in the Render dashboard (`sync: false`).                                                       |
-
-`AUTH_RATE_LIMIT` stays unset, so the limit is 10. `render.yaml` sets no `TRUST_PROXY` yet: the
-number of proxy hops comes from a measurement on the published service (see
-[Limits of the free service](#limits-of-the-free-service)). No secret goes into `render.yaml`, an
-issue or a pull request. The API sets no CORS header: the delivered client is the Android app.
-
-#### First publication
-
-The person who publishes runs these steps once, in this order
-([#158](https://github.com/Hexablock-Suite/hexablock-api/issues/158),
-[#312](https://github.com/Hexablock-Suite/hexablock-api/issues/312)):
-
-1. Create the Neon project in `aws-us-east-1` and copy its connection string, with TLS required.
-2. When `render.yaml` is on `main`, create a Render Blueprint from it. This creates the service.
-   Enter the connection string as `DATABASE_URL`, and leave `LEVEL_EDITOR_IDS` empty: the deploy
-   account does not exist yet. Render asks for a `sync: false` value only when it creates the
-   Blueprint; set a later value on the environment page of the service.
-3. Read the log of the first deploy. It must show the Node and pnpm versions of this repository and
-   the success line of `drizzle-kit migrate`. That line names no migration, and it is the same when
-   no migration is pending: the table `drizzle.__drizzle_migrations` of the database holds one row
-   per applied migration. Then check that `/v1/health` of the service answers 200 and that `/docs`
-   opens.
-4. Sign up the deploy account on the service, sign it in, and read its `userId` from
-   `GET /v1/auth/me`. Keep its credentials in the private store of the team. Its token lasts 24
-   hours.
-5. Enter that id as `LEVEL_EDITOR_IDS` in the Render dashboard and redeploy.
-6. In a checkout of hexablock-app at the release that players get, set `BACKEND_URL` to the address
-   of the service and `LEVEL_EDITOR_TOKEN` to a token of the deploy account. Run
-   `pnpm levels:load`. The command sends the bundled level files of `src/adapters/levels/` to
-   `PUT /v1/levels` as they are (S3-02).
-7. In the same checkout, run `pnpm levels:check`. It fails when a bundled file differs from the
-   stored copy. A stored copy with a higher `version` than its bundled file is not a drift: the
-   version rule of S3-10 keeps the higher copy.
-8. Give the address of the service to a client, such as the release build of the app, only after
-   both commands pass.
-
-Render sends traffic to the service when its health check passes. It does not wait for the levels.
-Until the load runs, the board of a bundled level answers 404 (API-FR-03), and a sync that carries
-a result of a bundled level answers 400 with `unknown-level` and stores nothing of that sync
-(DS-6). The load is safe to repeat: an equal `version` replaces the stored copy with the same level,
-because the copy repeats the stored content; an equal `version` with other content gets
-`changed-content`, and a lower `version` keeps the stored copy and gets `older-version`. The README
-of hexablock-app gives the options of both commands.
-
-#### Later updates
-
-- A merge into `main` publishes the API. Render waits for the CI checks of the commit, and it does
-  not deploy when a check fails or when the commit has no check
-  ([Render, deploys](https://render.com/docs/deploys)). No person runs `pnpm db:migrate`.
-- The start command applies the pending migrations. When a command of a deploy fails, the deploy
-  fails and the previous version keeps running. The previous version also serves while the new one
-  starts, so a migration must not break it.
-- The repository has no down migrations. A rollback, or a deploy that fails after its migrations
-  ran, leaves an older version of the API on the newer schema. Correct a wrong migration with a new
-  one.
-- When a release of the app changes a bundled level file, run `pnpm levels:load` and
-  `pnpm levels:check` as above before players get that release.
-- During a defense, nothing merges into `main`.
-
-**Level versions.** A new version of a level keeps at least as many star thresholds, and a level
-with results is not removed from the store by hand. The rule binds whoever edits a bundled level
-file of hexablock-app, and whoever works on the database. No gate holds it: `PUT /v1/levels`
-accepts an equal `version` only when the copy repeats the stored content, and a higher `version`
-whatever its content (S3-10). A change that breaks it can make each sync of that game answer
-400 for a player with an old result. Decision 22 of
-[classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team) gives the reason and
-the limit.
-
-#### Limits of the free service
-
-- **One instance.** The sign-in throttle counts in the memory of that instance. It assumes that one
-  instance runs: a second instance would count alone.
-- **Proxy.** Render puts a proxy in front of the service. `render.yaml` sets no `TRUST_PROXY` yet,
-  so the API counts by the address of the connection. The players that arrive through one address of
-  the proxy share one count: one client can use up the limit, and the others get 429.
-  [#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264) stays open
-  until a person measures the number of proxy hops on the published service.
-- **Measure `TRUST_PROXY`.** Start with `1` in the Render dashboard and redeploy. Then, from one
-  network and within one minute, send `POST /v1/auth/login` three times with no `X-Forwarded-For`
-  header, and three more times with a different invented address in that header each time. Read
-  `X-RateLimit-Remaining`. The number is too high when the plain requests fall by one each time
-  (`9`, `8`, `7`) and each invented request gets a new count (`9`, `9`, `9`). On any other reading,
-  raise the number by one and repeat. At the first number that is too high, take one less: if `1` is
-  too high, set no value. One reading at a lower number proves nothing, because a number that is too
-  low counts the address of a proxy, and an invented header gets no new count there either. If `5` is
-  not too high yet, set no value and record the readings on the issue.
-- **Check the chosen number.** Redeploy with it. The plain requests of one network fall by one each
-  time, an invented `X-Forwarded-For` header gets no new count, and from two different networks the
-  remaining count falls independently. Then write the number into `render.yaml`, and record it with
-  these checks on the issue.
-- **Sleep.** A free web service sleeps after 15 minutes with no inbound traffic, and its wake takes
-  about one minute ([Render, free services](https://render.com/docs/free)). No scheduled ping keeps
-  it awake. **Warm-up before a demo:** a few minutes before it, open `/v1/health` of the service and
-  sign in, and keep some traffic until the demo ends. A paid instance has no sleep. `render.yaml`
-  declares `plan: free`, and the next Blueprint sync overwrites a dashboard change that conflicts
-  with the file ([Render, Blueprints](https://render.com/docs/infrastructure-as-code)).
-- **The health check does not test the database.** A database outage does not restart the API, and a
-  200 from `/v1/health` does not show that sign-in works. The migration at start does need the
-  database.
-
-#### Not verified yet
-
-The first deploy must confirm these points:
-
-- The Node version of the build. Render documents that `.node-version` selects it, unless the
-  dashboard sets `NODE_VERSION`, which comes first
-  ([Render, Node.js version](https://render.com/docs/node-version)). Set no `NODE_VERSION`.
-- The pnpm version of the build. Render lists pnpm in its native runtimes, but the Blueprint,
-  Node.js version and native runtime pages do not say that it reads `packageManager` of
-  `package.json` (pnpm 11.23.0).
-- That `pg` connects to Neon with its TLS connection string.
-- The number of proxy hops in front of the service, for `TRUST_PROXY`.
-- That the Blueprint form accepts an empty `LEVEL_EDITOR_IDS`. Enter no placeholder: a value that is
-  not a user id stops the start.
-
-If Render cannot use the Node or the pnpm version, record the build log and open an issue for a
-Dockerfile.
+[docs/DEPLOY.md](docs/DEPLOY.md) holds the deploy steps: how [`render.yaml`](render.yaml) publishes
+the API on Render with a Neon database, the first publication, the later updates with the rule for
+level versions, and the limits of the free service.
 
 ## Running Tests
 
