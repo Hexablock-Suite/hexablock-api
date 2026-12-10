@@ -1,8 +1,5 @@
 <!-- The banner comes from brand/tools/profile-assets/gen.py --repo hexablock-api in Hexablock-Suite/.github. Regenerate it there; do not edit the SVG files by hand. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img src="docs/assets/banner-light.svg" alt="HexaBlock API. REST backend: users, progress, leaderboards and level definitions, with Drizzle and OpenAPI docs." width="100%">
-</picture>
+<img src="docs/assets/banner-light.svg" alt="HexaBlock API. REST backend: users, progress, leaderboards and level definitions, with Drizzle and OpenAPI docs." width="100%">
 
 # HexaBlock API
 
@@ -163,7 +160,7 @@ its own adds a `LevelProblem` code ([docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.m
 See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
 and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classes.md).
 
-![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are teal: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
+![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are red: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
 
 [View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes).
 The application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame
