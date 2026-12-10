@@ -24,7 +24,9 @@ export class DrizzleProgressRepository implements ProgressRepository {
     return readAggregate(this.db, key);
   }
 
-  // One transaction holds an advisory lock for the key: the userId and the
+  // The port promises that two updates of one key run one after the other.
+  // The lock keeps that promise. One transaction holds an advisory lock for
+  // the key: the userId and the
   // gameId. A row lock is not enough: the first sync of a game has no row to
   // lock. A second update of the key waits for the lock, so it reads what
   // the first one saved. Postgres releases the lock at commit or rollback.

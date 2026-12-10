@@ -11,7 +11,7 @@ export class LevelId {
 
   // Builds a levelId that the API already holds: a stored levelId. A stored
   // value keeps what it holds, so this factory has no length or character
-  // bound. The bounds of a levelId that a client sends live at the border
+  // bound. The bounds of an incoming levelId live at the border
   // (#135, #179).
   static of(value: string): Result<LevelId, LevelIdProblem> {
     return typeof value === 'string' && value.trim() !== ''

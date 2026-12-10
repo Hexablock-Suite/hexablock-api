@@ -11,8 +11,8 @@ const TOPOLOGY_ID_CHARACTERS_TEXT = '[a-z][a-z0-9-]*';
 const ONLY_TOPOLOGY_CHARACTERS = new RegExp(`^${TOPOLOGY_ID_CHARACTERS_TEXT}$`);
 
 // The allowed characters of a topology id. The object delivers them as a
-// character class, and no operation returns them. The pattern of the HTTP
-// adapter receives them, as it receives the characters of
+// character class, and no operation returns them. The pattern of a topology
+// id at the border receives them, as it receives the characters of
 // GAME_ID_CHARACTERS. A TopologyId delivers a name, so the characters have
 // their own object: a typo cannot store the characters as a name
 // (decision 17).

@@ -49,6 +49,7 @@ layer_3: "Layer 3: Interface adapters" {
     shape: class
     "+toRegisterRequest(body: unknown)": "Result<RegisterUserRequest, string[]>"
     "+toLoginRequest(body: unknown)": "Result<LoginRequest, string[]>"
+    "+toCurrentUserInput()": "Result<GetCurrentUserInput, InvalidInput>"
     "+toTokenDto(token: SessionToken)": "TokenDto"
     "+toCurrentUserDto(userId: UserId)": "CurrentUserDto"
   }
@@ -56,8 +57,8 @@ layer_3: "Layer 3: Interface adapters" {
     shape: class
     "-register": "RegisterUser"
     "-login": "Login"
-    "-authenticate": "AuthenticateToken"
-    "+constructor(register: RegisterUser, login: Login, authenticate: AuthenticateToken)": ""
+    "-currentUser": "ProtectedGetCurrentUser"
+    "+constructor(register: RegisterUser, login: Login, currentUser: ProtectedGetCurrentUser)": ""
     "+signUp(body: CredentialsDto)": "Promise<void>"
     "+signIn(body: LoginDto)": "Promise<TokenDto>"
     "+me(token: SessionToken | undefined)": "Promise<CurrentUserDto>"

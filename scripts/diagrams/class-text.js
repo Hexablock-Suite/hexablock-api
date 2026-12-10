@@ -18,7 +18,7 @@ const OUTPUTS = [
   { script: 'd2.mjs', folder: 'docs/architecture/classes/d2' },
 ];
 const TOOL_REPOSITORY = 'https://github.com/Hexablock-Suite/.github.git';
-const TOOL_COMMIT = 'dc6bca09ba3a08a45478ecc2681687fd3893f2d2';
+const TOOL_COMMIT = '0c9660fadf0c087ed09cd91c03ba6ab0f14a1b0a';
 
 // A git hook sets GIT_DIR and its siblings for the repository that it serves.
 // The clone of the tool is another repository, so its git commands run without them.

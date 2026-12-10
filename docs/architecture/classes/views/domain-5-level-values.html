@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HexaBlock API level values · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -80,9 +82,8 @@
           every value object of the view. View 2 draws how the root holds its section: a use arrow
           to the LevelSection interface, which FitSection implements (#224). A band under the
           Aggregate frame draws LevelProblem, the enumeration of the codes that the factories
-          return, with the 18 codes that a client sees and the 8 part codes, and
-          ClientLevelProblemCodes, the value object that delivers the client codes to the border
-          (#305, #364).
+          return, with the 18 codes that a client sees and the 8 part codes (#305, #364). The list
+          of the client codes lives in LevelsController of layer 3 (#470).
         </desc>
         <defs>
           <marker
@@ -94,10 +95,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6a5d57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#f6f2ee" />
         <!-- Layer zones: outer to inner, top to bottom -->
         <rect
           x="24"
@@ -105,8 +106,8 @@
           width="992"
           height="1048"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#ffd9bc"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <!-- Group frame: the Aggregate frame of LevelDefinition encloses the root and every value object of this view. -->
@@ -117,17 +118,17 @@
           height="722"
           rx="8"
           fill="none"
-          stroke="rgba(23,33,42,0.65)"
+          stroke="rgba(43,37,34,0.65)"
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
         <text
           x="52"
           y="82"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           Aggregate · LevelDefinition · decision 4
@@ -137,7 +138,7 @@
         <path
           d="M364 152 L312 152"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain5levelvalues-open)"
         />
@@ -145,7 +146,7 @@
         <path
           d="M660 152 L712 152"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain5levelvalues-open)"
         />
@@ -153,7 +154,7 @@
         <path
           d="M384 284 L384 418 L312 418"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain5levelvalues-open)"
         />
@@ -161,7 +162,7 @@
         <path
           d="M600 404 L712 404"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain5levelvalues-open)"
         />
@@ -169,80 +170,80 @@
         <path
           d="M852 552 L852 504"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain5levelvalues-open)"
         />
         <!-- Arrow labels and multiplicities -->
-        <rect x="315.5" y="134" width="45" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="315.5" y="134" width="45" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="338"
           y="143"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           order 1
         </text>
-        <rect x="658" y="134" width="56" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="658" y="134" width="56" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="686"
           y="143"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           version 1
         </text>
-        <rect x="317.5" y="400" width="61" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="317.5" y="400" width="61" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="348"
           y="409"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           topology 1
         </text>
-        <rect x="623" y="386" width="66" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="623" y="386" width="66" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="656"
           y="395"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           figure 1..*
         </text>
-        <rect x="856" y="522" width="34" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="856" y="522" width="43" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="860"
           y="531"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="start"
           letter-spacing="0.06em"
         >
           TURNS
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
-        <rect x="36" y="35" width="208" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="36" y="35" width="208" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="40"
           y="44"
-          fill="#b45309"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/
@@ -254,18 +255,18 @@
           width="296"
           height="188"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <rect x="364" y="96" width="296" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="364" y="148" width="296" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="364" y="96" width="296" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="364" y="148" width="296" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="512"
           y="114"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -274,10 +275,10 @@
         <text
           x="512"
           y="132"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelDefinition
@@ -285,35 +286,35 @@
         <text
           x="512"
           y="146"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-04 · DS-6
         </text>
-        <line x1="364" y1="156" x2="660" y2="156" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="380" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="364" y1="156" x2="660" y2="156" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="380" y="172" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - gameId: GameId
         </text>
-        <text x="380" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="380" y="188" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levelId: LevelId
         </text>
-        <text x="380" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="380" y="204" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - order: LevelOrder
         </text>
-        <text x="380" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="380" y="220" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - version: LevelVersion
         </text>
-        <text x="380" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="380" y="236" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - topology: TopologyId
         </text>
-        <text x="380" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="380" y="252" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - section: TSection
         </text>
-        <line x1="364" y1="260" x2="660" y2="260" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="380" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="364" y1="260" x2="660" y2="260" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="380" y="276" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: LevelDefinition): boolean
         </text>
         <!-- Class: LevelOrder («value object») -->
@@ -324,15 +325,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="184"
           y="114"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -341,10 +342,10 @@
         <text
           x="184"
           y="132"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelOrder
@@ -352,26 +353,26 @@
         <text
           x="184"
           y="146"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-6
         </text>
-        <line x1="56" y1="156" x2="312" y2="156" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="72" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="56" y1="156" x2="312" y2="156" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="72" y="172" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="56" y1="180" x2="312" y2="180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="56" y1="180" x2="312" y2="180" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           text-decoration="underline"
           x="72"
           y="196"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + of(value: number):
         </text>
@@ -379,19 +380,19 @@
           text-decoration="underline"
           x="94"
           y="212"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           Result&lt;LevelOrder, LevelProblem&gt;
         </text>
-        <text x="72" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="228" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: LevelOrder): boolean
         </text>
-        <text x="72" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="244" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text x="94" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="94" y="260" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
         <!-- Class: LevelVersion («value object») -->
@@ -402,15 +403,15 @@
           height="188"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="852"
           y="114"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -419,10 +420,10 @@
         <text
           x="852"
           y="132"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelVersion
@@ -430,26 +431,26 @@
         <text
           x="852"
           y="146"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-6 · DS-11 · S3-10
         </text>
-        <line x1="712" y1="156" x2="992" y2="156" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="728" y="172" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="712" y1="156" x2="992" y2="156" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="728" y="172" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
         </text>
-        <line x1="712" y1="180" x2="992" y2="180" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="180" x2="992" y2="180" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           text-decoration="underline"
           x="728"
           y="196"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + of(value: number):
         </text>
@@ -457,22 +458,22 @@
           text-decoration="underline"
           x="750"
           y="212"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           Result&lt;LevelVersion, LevelProblem&gt;
         </text>
-        <text x="728" y="228" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="228" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: LevelVersion): boolean
         </text>
-        <text x="728" y="244" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="244" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isOlderThan(other: LevelVersion): boolean
         </text>
-        <text x="728" y="260" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="260" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text x="750" y="276" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="750" y="276" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
         <!-- Class: TopologyId («value object») -->
@@ -483,15 +484,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="184"
           y="350"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -500,10 +501,10 @@
         <text
           x="184"
           y="368"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TopologyId
@@ -511,26 +512,26 @@
         <text
           x="184"
           y="382"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-6 · decision 6
         </text>
-        <line x1="56" y1="392" x2="312" y2="392" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="72" y="408" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="56" y1="392" x2="312" y2="392" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="72" y="408" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - value: string
         </text>
-        <line x1="56" y1="416" x2="312" y2="416" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="56" y1="416" x2="312" y2="416" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           text-decoration="underline"
           x="72"
           y="432"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + of(value: string):
         </text>
@@ -538,19 +539,19 @@
           text-decoration="underline"
           x="94"
           y="448"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           Result&lt;TopologyId, LevelProblem&gt;
         </text>
-        <text x="72" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="464" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: TopologyId): boolean
         </text>
-        <text x="72" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="72" y="480" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text x="94" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="94" y="496" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;string&gt;): void
         </text>
         <!-- Class: Coordinate («value object») -->
@@ -561,15 +562,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="852"
           y="350"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -578,10 +579,10 @@
         <text
           x="852"
           y="368"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Coordinate
@@ -589,26 +590,26 @@
         <text
           x="852"
           y="382"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           decision 6
         </text>
-        <line x1="712" y1="392" x2="992" y2="392" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="728" y="408" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="712" y1="392" x2="992" y2="392" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="728" y="408" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - values: readonly number[]
         </text>
-        <line x1="712" y1="416" x2="992" y2="416" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="416" x2="992" y2="416" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           text-decoration="underline"
           x="728"
           y="432"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + of(raw: unknown):
         </text>
@@ -616,19 +617,19 @@
           text-decoration="underline"
           x="750"
           y="448"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           Result&lt;Coordinate, LevelProblem&gt;
         </text>
-        <text x="728" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="464" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: Coordinate): boolean
         </text>
-        <text x="728" y="480" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="480" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text x="750" y="496" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="750" y="496" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;readonly number[]&gt;): void
         </text>
         <!-- Class: Rotation («value object»), next to Coordinate in src/domain/level/ (#221) -->
@@ -639,15 +640,15 @@
           height="220"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="852"
           y="570"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -656,10 +657,10 @@
         <text
           x="852"
           y="588"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Rotation
@@ -667,26 +668,26 @@
         <text
           x="852"
           y="602"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           A5 · decision 6 · #221
         </text>
-        <line x1="712" y1="612" x2="992" y2="612" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="728" y="628" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="712" y1="612" x2="992" y2="612" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="728" y="628" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - steps: number
         </text>
-        <line x1="712" y1="636" x2="992" y2="636" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="712" y1="636" x2="992" y2="636" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           text-decoration="underline"
           x="728"
           y="652"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + of(raw: unknown):
         </text>
@@ -694,28 +695,28 @@
           text-decoration="underline"
           x="750"
           y="668"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           Result&lt;Rotation, LevelProblem&gt;
         </text>
-        <text x="728" y="684" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="684" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: Rotation): boolean
         </text>
-        <text x="728" y="700" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="700" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + turn(cell: Coordinate,
         </text>
-        <text x="750" y="716" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="750" y="716" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           step: (cell: Coordinate) =&gt; Coordinate,
         </text>
-        <text x="750" y="732" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="750" y="732" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           fullTurn: Rotation): Coordinate
         </text>
-        <text x="728" y="748" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="728" y="748" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text x="750" y="764" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="750" y="764" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
         <!-- Class: FitSection (PART 1 · VIEW 2) -->
@@ -726,16 +727,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="512"
           y="398"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -744,10 +745,10 @@
         <text
           x="512"
           y="416"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           FitSection
@@ -760,15 +761,15 @@
           height="212"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="280"
           y="854"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -777,10 +778,10 @@
         <text
           x="280"
           y="872"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelProblem
@@ -788,174 +789,93 @@
         <text
           x="280"
           y="886"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           18 client codes, then 8 part codes · #305 · #364
         </text>
-        <line x1="48" y1="896" x2="512" y2="896" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <line x1="358" y1="896" x2="358" y2="1048" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="896" x2="512" y2="896" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <line x1="358" y1="896" x2="358" y2="1048" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="912" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-order
         </text>
-        <text x="64" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="928" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-version
         </text>
-        <text x="64" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="944" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-topology
         </text>
-        <text x="64" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="960" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           game-without-levels
         </text>
-        <text x="64" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="976" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           unknown-topology
         </text>
-        <text x="64" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="992" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-section
         </text>
-        <text x="64" y="1008" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1008" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-figure
         </text>
-        <text x="64" y="1024" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1024" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-pieces
         </text>
-        <text x="64" y="1040" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="64" y="1040" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-witness
         </text>
-        <text x="216" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="216" y="912" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-stars
         </text>
-        <text x="216" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="216" y="928" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           unequal-area
         </text>
-        <text x="216" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="216" y="944" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           inexact-witness
         </text>
-        <text x="216" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="216" y="960" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-radius
         </text>
-        <text x="216" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="216" y="976" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-goals
         </text>
-        <text x="216" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="216" y="992" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-source
         </text>
-        <text
-          x="216"
-          y="1008"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="216" y="1008" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           older-version
         </text>
-        <text
-          x="216"
-          y="1024"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="216" y="1024" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           changed-content
         </text>
-        <text
-          x="216"
-          y="1040"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="216" y="1040" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           repeated-level
         </text>
-        <text x="368" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="912" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-coordinate
         </text>
-        <text x="368" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="928" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-rotation
         </text>
-        <text x="368" y="944" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="944" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-piece
         </text>
-        <text x="368" y="960" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="960" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-piece-id
         </text>
-        <text x="368" y="976" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="976" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-placement
         </text>
-        <text x="368" y="992" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="992" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-star-threshold
         </text>
-        <text
-          x="368"
-          y="1008"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="368" y="1008" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-seed
         </text>
-        <text
-          x="368"
-          y="1024"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="368" y="1024" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           invalid-color
-        </text>
-        <!-- Class: ClientLevelProblemCodes («value object», #364) -->
-        <rect
-          x="560"
-          y="836"
-          width="320"
-          height="100"
-          rx="6"
-          fill="#ffffff"
-          stroke="#17212a"
-          stroke-width="1"
-        />
-        <text
-          x="720"
-          y="854"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          «value object»
-        </text>
-        <text
-          x="720"
-          y="872"
-          fill="#17212a"
-          font-size="12"
-          font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
-          text-anchor="middle"
-        >
-          ClientLevelProblemCodes
-        </text>
-        <text
-          x="720"
-          y="886"
-          fill="#5b6873"
-          font-size="8"
-          font-family="'IBM Plex Mono', monospace"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-04 · #364
-        </text>
-        <line x1="560" y1="896" x2="880" y2="896" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="576" y="912" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          + deliverTo(receiver:
-        </text>
-        <text x="598" y="928" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          ValueReceiver&lt;readonly ClientCode[]&gt;): void
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
         <rect
@@ -965,131 +885,65 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="584"
           y="98"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TSection extends LevelSection
         </text>
         <g transform="translate(0,268)">
           <!-- Footnote -->
-          <text
-            x="24"
-            y="836"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="836" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             LevelDefinition is the aggregate root of one level. Its common part holds value objects.
             Each one checks its own rule in a factory method that returns
           </text>
-          <text
-            x="24"
-            y="852"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="852" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             a Result, never an exception, and each one is equal by value. LevelOrder and
             LevelVersion are whole numbers of 1 or more, and TopologyId is an open
           </text>
-          <text
-            x="24"
-            y="868"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="868" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             lowercase slug (decision 6). LevelVersion.isOlderThan() serves DS-11 and the version
             rule of S3-10. A Coordinate is a list of whole numbers that the
           </text>
-          <text
-            x="24"
-            y="884"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="884" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             topology reads: [q, r] on hex. GameId and LevelId are the identity of the level (views
             1.1 and 1.4), and view 1.2 details of(). Each value is private:
           </text>
-          <text
-            x="24"
-            y="900"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="900" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             deliverTo() delivers it to a receiver of layer 3, and no operation returns it. The level
             JSON keeps numbers and text (docs/level-format.md).
           </text>
-          <text
-            x="24"
-            y="916"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="916" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             A Rotation counts the steps of a topology, never degrees (A5). The Topology of view 1.2
             turns a cell by it, and each Placement
           </text>
-          <text
-            x="24"
-            y="932"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="932" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             of the FitSection witness holds one. So Rotation lives next to Coordinate in
             src/domain/level/, not in level/fit/ (#221).
           </text>
-          <text
-            x="24"
-            y="948"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="948" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             View 1.2 draws how the root holds its section: a use arrow to LevelSection, the bound of
             TSection, which FitSection implements (#224).
           </text>
-          <text
-            x="24"
-            y="964"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="964" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             Each factory of this view returns a Result of LevelProblem, the code of the rule that
             its datum breaks. A client sees 18 of its codes through PUT /v1/levels:
           </text>
-          <text
-            x="24"
-            y="980"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="980" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             the first two columns, in the order of the 400 answer. older-version and changed-content
             come from the version rule of S3-10, and repeated-level from a batch that
           </text>
-          <text
-            x="24"
-            y="996"
-            fill="#5b6873"
-            font-size="11"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="24" y="996" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
             holds one level twice (#305). The last column lists the part codes, which the section
-            turns into the code of its field. ClientLevelProblemCodes delivers the 18 codes (#364).
+            turns into the code of its field. LevelsController lists the 18 client codes (#470).
           </text>
         </g>
         <g transform="translate(0,316)">
@@ -1099,15 +953,15 @@
             y1="980"
             x2="1016"
             y2="980"
-            stroke="rgba(23,33,42,0.10)"
+            stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
             y="998"
-            fill="#5b6873"
+            fill="#6a5d57"
             font-size="8"
-            font-family="'IBM Plex Mono', monospace"
+            font-family="'Young Serif', serif"
             letter-spacing="0.18em"
           >
             LEGEND
@@ -1117,26 +971,14 @@
             y1="1016"
             x2="52"
             y2="1016"
-            stroke="#5b6873"
+            stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#domain5levelvalues-open)"
           />
-          <text
-            x="60"
-            y="1020"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="60" y="1020" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
-          <text
-            x="300"
-            y="1020"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="300" y="1020" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Underlined member · static
           </text>
           <rect
@@ -1145,17 +987,11 @@
             width="20"
             height="12"
             rx="2"
-            fill="#f9f4dc"
-            stroke="rgba(180,83,9,0.45)"
+            fill="#ffd9bc"
+            stroke="rgba(245,122,42,0.45)"
             stroke-width="1"
           />
-          <text
-            x="56"
-            y="1045"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="56" y="1045" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · Clean layer
           </text>
           <rect
@@ -1164,18 +1000,12 @@
             width="28"
             height="12"
             rx="2"
-            fill="rgba(15,111,116,0.10)"
-            stroke="#0f6f74"
+            fill="rgba(176,58,36,0.10)"
+            stroke="#b03a24"
             stroke-width="1"
           />
-          <text
-            x="202"
-            y="1045"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Teal · focal class
+          <text x="202" y="1045" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+            Red · focal class
           </text>
           <rect
             x="312"
@@ -1184,17 +1014,11 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#5b6873"
+            stroke="#6a5d57"
             stroke-width="1"
             stroke-dasharray="4,3"
           />
-          <text
-            x="348"
-            y="1045"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="348" y="1045" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Dashed class · detailed in another view
           </text>
           <rect
@@ -1204,17 +1028,11 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#5b6873"
+            stroke="#6a5d57"
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text
-            x="554"
-            y="1045"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="554" y="1045" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
@@ -1224,17 +1042,11 @@
             height="12"
             rx="2"
             fill="none"
-            stroke="rgba(23,33,42,0.65)"
+            stroke="rgba(43,37,34,0.65)"
             stroke-width="1.25"
             stroke-dasharray="9,4"
           />
-          <text
-            x="736"
-            y="1045"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="736" y="1045" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Aggregate frame · root and its members
           </text>
         </g>

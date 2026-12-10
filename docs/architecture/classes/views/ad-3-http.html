@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HexaBlock API HTTP adapters · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -74,8 +76,8 @@
           each holding the input ports it calls, the Leaderboard controller with one input port per
           board (#218), the AuthDtoMapper that AuthController uses to build each request and each
           answer, among them the RegisterUserRequest and the LoginRequest, the LeaderboardDtoMapper
-          that LeaderboardController uses to build each board request and each answer, the
-          AuthenticateToken input port that AuthController holds for GET /v1/auth/me, the protected
+          that LeaderboardController uses to build each board request and each answer, the protected
+          GetCurrentUser port that AuthController calls for GET /v1/auth/me (#471), the protected
           ports that the progress, leaderboard and level update routes call with the session token
           and the input, which SessionAspect of layer 2 checks (#331), the LevelsDto that list()
           returns and update() takes, whose LevelDto rows each carry the section for the validator
@@ -91,7 +93,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
           </marker>
           <marker
             id="ad3http-diamond-filled"
@@ -102,7 +104,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2b2522" />
           </marker>
           <marker
             id="ad3http-diamond-hollow"
@@ -116,7 +118,7 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2b2522"
               stroke-width="1"
             />
           </marker>
@@ -129,10 +131,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6a5d57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#f6f2ee" />
         <!-- Layer zones: outer to inner, top to bottom -->
         <rect
           x="24"
@@ -140,8 +142,8 @@
           width="992"
           height="716"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <!-- Relationships (drawn before boxes) -->
@@ -151,7 +153,7 @@
           y1="260"
           x2="120"
           y2="292"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad3http-open)"
         />
@@ -161,7 +163,7 @@
           y1="560"
           x2="120"
           y2="592"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad3http-open)"
         />
@@ -171,7 +173,7 @@
           y1="260"
           x2="868"
           y2="284"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad3http-open)"
         />
@@ -181,68 +183,68 @@
           y1="372"
           x2="868"
           y2="432"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad3http-open)"
         />
         <!-- Arrow labels and multiplicities -->
-        <rect x="126" y="270" width="32" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="126" y="270" width="32" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="142"
           y="279"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           USES
         </text>
-        <rect x="126" y="570" width="32" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="126" y="570" width="32" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="142"
           y="579"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           USES
         </text>
-        <rect x="874" y="266" width="40" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="874" y="266" width="40" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="894"
           y="275"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           TAKES
         </text>
-        <rect x="874" y="396" width="64" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="874" y="396" width="64" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="906"
           y="405"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           levels 0..*
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
-        <rect x="36" y="35" width="316" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="36" y="35" width="316" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="40"
           y="44"
-          fill="#1d4ed8"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/http/
@@ -255,15 +257,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="210"
           y="106"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -272,10 +274,10 @@
         <text
           x="210"
           y="124"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AuthController
@@ -283,32 +285,32 @@
         <text
           x="210"
           y="138"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01
         </text>
-        <line x1="40" y1="148" x2="380" y2="148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="148" x2="380" y2="148" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="56" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - register: RegisterUser
         </text>
-        <text x="56" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - login: Login
         </text>
-        <text x="56" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - authenticate: AuthenticateToken
+        <text x="56" y="196" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
+          - currentUser: ProtectedGetCurrentUser
         </text>
-        <line x1="40" y1="204" x2="380" y2="204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="204" x2="380" y2="204" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="56" y="220" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + signUp(body: CredentialsDto): Promise&lt;void&gt;
         </text>
-        <text x="56" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="236" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + signIn(body: LoginDto): Promise&lt;TokenDto&gt;
         </text>
-        <text x="56" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="252" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + me(token?: SessionToken): CurrentUserDto
         </text>
 
@@ -320,16 +322,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="210"
           y="310"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -338,10 +340,10 @@
         <text
           x="210"
           y="328"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AuthDtoMapper
@@ -354,18 +356,18 @@
           width="316"
           height="204"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <rect x="400" y="88" width="316" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="400" y="140" width="316" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="400" y="88" width="316" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="400" y="140" width="316" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="558"
           y="106"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -374,10 +376,10 @@
         <text
           x="558"
           y="124"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressController
@@ -385,39 +387,39 @@
         <text
           x="558"
           y="138"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-02 · needs a session
         </text>
-        <line x1="400" y1="148" x2="716" y2="148" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="416" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="148" x2="716" y2="148" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="416" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - syncProgress: ProtectedSyncProgress
         </text>
-        <text x="416" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - getProgress: ProtectedGetProgress
         </text>
 
-        <line x1="400" y1="188" x2="716" y2="188" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="416" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="188" x2="716" y2="188" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="416" y="204" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + sync(body: SyncProgressDto,
         </text>
-        <text x="438" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="438" y="220" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           token?: SessionToken):
         </text>
-        <text x="438" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="438" y="236" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;ProgressDto&gt;
         </text>
-        <text x="416" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="252" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + read(gameId: string,
         </text>
-        <text x="438" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="438" y="268" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           token?: SessionToken):
         </text>
-        <text x="438" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="438" y="284" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;ProgressDto&gt;
         </text>
 
@@ -429,15 +431,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="868"
           y="106"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -446,10 +448,10 @@
         <text
           x="868"
           y="124"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelsController
@@ -457,32 +459,32 @@
         <text
           x="868"
           y="138"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-04 · update needs a session
         </text>
-        <line x1="736" y1="148" x2="1000" y2="148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="752" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="736" y1="148" x2="1000" y2="148" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="752" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - getLevels: GetLevels
         </text>
-        <text x="752" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - updateLevels: ProtectedUpdateLevels
         </text>
-        <line x1="736" y1="188" x2="1000" y2="188" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="752" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="736" y1="188" x2="1000" y2="188" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="752" y="204" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + list(): Promise&lt;LevelsDto&gt;
         </text>
-        <text x="752" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="220" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + update(body: LevelsDto,
         </text>
-        <text x="774" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="774" y="236" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           token?: SessionToken):
         </text>
-        <text x="774" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="774" y="252" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;void&gt;
         </text>
         <!-- Class: LeaderboardController («controller») -->
@@ -493,15 +495,15 @@
           height="188"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="210"
           y="390"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -510,10 +512,10 @@
         <text
           x="210"
           y="408"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LeaderboardController
@@ -521,35 +523,35 @@
         <text
           x="210"
           y="422"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-03 · needs a session
         </text>
-        <line x1="40" y1="432" x2="380" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="432" x2="380" y2="432" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="56" y="448" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - getGlobalLeaderboard: ProtectedGetGlobalLeaderboard
         </text>
-        <text x="56" y="464" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="464" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - getLevelLeaderboard: ProtectedGetLevelLeaderboard
         </text>
-        <line x1="40" y1="472" x2="380" y2="472" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="56" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="40" y1="472" x2="380" y2="472" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="56" y="488" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + top(gameId: string, token?: SessionToken):
         </text>
-        <text x="78" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="78" y="504" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;GlobalLeaderboardDto&gt;
         </text>
-        <text x="56" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="56" y="520" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + topOfLevel(gameId: string, levelId: string,
         </text>
-        <text x="78" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="78" y="536" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           token?: SessionToken):
         </text>
-        <text x="78" y="552" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="78" y="552" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;LevelLeaderboardDto&gt;
         </text>
         <!-- Class: LeaderboardDtoMapper (PART 3 · VIEW 5) -->
@@ -560,16 +562,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="210"
           y="610"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -578,10 +580,10 @@
         <text
           x="210"
           y="628"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LeaderboardDtoMapper
@@ -594,15 +596,15 @@
           height="140"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="558"
           y="390"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -611,10 +613,10 @@
         <text
           x="558"
           y="408"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           HttpErrorFilter
@@ -622,34 +624,26 @@
         <text
           x="558"
           y="422"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-06
         </text>
-        <line x1="400" y1="432" x2="716" y2="432" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="416" y="448" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="400" y1="432" x2="716" y2="432" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="416" y="448" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - logger: Logger
         </text>
-        <line x1="400" y1="456" x2="716" y2="456" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          textLength="294"
-          lengthAdjust="spacingAndGlyphs"
-          x="416"
-          y="472"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="400" y1="456" x2="716" y2="456" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="416" y="472" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + catch(error: unknown, host: ArgumentsHost): void
         </text>
-        <text x="416" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="416" y="488" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - unexpected(error: unknown, path: string):
         </text>
-        <text x="438" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="438" y="504" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ErrorDto
         </text>
 
@@ -661,15 +655,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="868"
           y="302"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -678,19 +672,19 @@
         <text
           x="868"
           y="320"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelsDto
         </text>
-        <line x1="736" y1="332" x2="1000" y2="332" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="752" y="348" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="736" y1="332" x2="1000" y2="332" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="752" y="348" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + levels: LevelDto[]
         </text>
-        <text x="752" y="364" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="364" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + unavailable?: UnavailableLevelDto[]
         </text>
         <!-- Class: LevelDto («DTO») -->
@@ -701,15 +695,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="868"
           y="450"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -718,10 +712,10 @@
         <text
           x="868"
           y="468"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelDto
@@ -729,131 +723,75 @@
         <text
           x="868"
           y="482"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-6
         </text>
-        <line x1="736" y1="492" x2="1000" y2="492" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="752" y="508" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="736" y1="492" x2="1000" y2="492" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="752" y="508" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + gameId: string
         </text>
-        <text x="752" y="524" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="524" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + levelId: string
         </text>
-        <text x="752" y="540" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="540" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + order: number
         </text>
-        <text x="752" y="556" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="556" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + version: number
         </text>
-        <text x="752" y="572" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="752" y="572" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + topology: string
         </text>
-        <line x1="736" y1="580" x2="1000" y2="580" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          textLength="230"
-          lengthAdjust="spacingAndGlyphs"
-          x="752"
-          y="596"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="736" y1="580" x2="1000" y2="580" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="752" y="596" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + section: FitSectionDto | SortSectionDto
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="764"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="764" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           Each controller holds the input ports of Part 2 as attributes. The Nest and Swagger
           decorators sit on these classes (API-FR-05).
         </text>
-        <text
-          x="24"
-          y="780"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="780" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           A protected route reads the token with the @BearerToken() decorator of bearer-token.ts and
           calls a port of protected-ports.ts with the token
         </text>
-        <text
-          x="24"
-          y="796"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="796" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           and the input that its mapper read. SessionAspect of layer 2 checks the token (decision
-          14, #331). AuthController calls AuthenticateToken itself
+          14, #331), on GET /v1/auth/me too:
         </text>
-        <text
-          x="24"
-          y="812"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          for GET /v1/auth/me. LevelDtoMapper builds the common part; the validator of its gameId
-          checks the section (Part 1, view 2).
+        <text x="24" y="812" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          AuthController calls ProtectedGetCurrentUser (#471). LevelDtoMapper builds the common
+          part; the validator of its gameId checks the section (Part 1, view 2).
         </text>
-        <text
-          x="24"
-          y="828"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="828" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           AuthDtoMapper (view 5) and the other DTO mappers translate between DTOs and entities. A
           controller turns a failed Result into an exception with its status.
         </text>
-        <text
-          x="24"
-          y="844"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="844" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           HttpErrorFilter builds the error body of API-FR-06 for every exception, each HttpException
           too.
         </text>
-        <text
-          x="24"
-          y="860"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="860" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           AuthDtoMapper builds the RegisterUserRequest and the LoginRequest that RegisterUser and
           Login take (Part 2, view 4, and the login slice).
         </text>
-        <text
-          x="24"
-          y="876"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="876" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           SessionAspect puts the user of the session in the UpdateLevelsRequest. AuthorizationAspect
           checks it inside UpdateLevels, and not-a-level-editor becomes a 403 (#180).
         </text>
         <!-- Legend -->
-        <line x1="24" y1="900" x2="1016" y2="900" stroke="rgba(23,33,42,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="900" x2="1016" y2="900" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
           y="918"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -863,17 +801,11 @@
           y1="936"
           x2="52"
           y2="936"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad3http-open)"
         />
-        <text
-          x="60"
-          y="940"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="940" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute across layers, parameter, return, local or new
         </text>
         <rect
@@ -882,17 +814,11 @@
           width="20"
           height="12"
           rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
-        <text
-          x="56"
-          y="965"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="56" y="965" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
@@ -901,18 +827,12 @@
           width="28"
           height="12"
           rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.10)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <text
-          x="202"
-          y="965"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
+        <text x="202" y="965" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          Red · focal class
         </text>
         <rect
           x="312"
@@ -921,17 +841,11 @@
           height="12"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
-        <text
-          x="348"
-          y="965"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="348" y="965" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Dashed class · detailed in another view
         </text>
       </svg>

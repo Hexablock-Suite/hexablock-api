@@ -1,8 +1,5 @@
 <!-- The banner comes from brand/tools/profile-assets/gen.py --repo hexablock-api in Hexablock-Suite/.github. Regenerate it there; do not edit the SVG files by hand. -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img src="docs/assets/banner-light.svg" alt="HexaBlock API. REST backend: users, progress, leaderboards and level definitions, with Drizzle and OpenAPI docs." width="100%">
-</picture>
+<img src="docs/assets/banner-light.svg" alt="HexaBlock API. REST backend: users, progress, leaderboards and level definitions, with Drizzle and OpenAPI docs." width="100%">
 
 # HexaBlock API
 
@@ -37,7 +34,7 @@ sign-in and the level read `GET /v1/levels` with no token. These routes need a s
 `GET /v1/auth/me`, the progress sync `POST /v1/progress` with its read `GET /v1/progress/{gameId}`,
 the level update `PUT /v1/levels` and the leaderboard reads `GET /v1/leaderboard/{gameId}` and
 `GET /v1/leaderboard/{gameId}/levels/{levelId}`. `SessionAspect` checks the bearer token of their use
-cases, and `GET /v1/auth/me` calls `AuthenticateToken` (#331). `HttpErrorFilter` gives every HTTP
+cases (#331), `GET /v1/auth/me` too (#471). `HttpErrorFilter` gives every HTTP
 error the `ErrorDto` body. [docs/architecture/](docs/architecture/) draws the design of this code.
 
 ## Architecture
@@ -163,7 +160,7 @@ its own adds a `LevelProblem` code ([docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.m
 See [docs/architecture/extensibility.md](docs/architecture/extensibility.md)
 and views 1.2 and 2.3 of [docs/architecture/classes.md](docs/architecture/classes.md).
 
-![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are teal: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
+![The extensibility overview: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are red: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
 
 [View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes).
 The application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame
@@ -416,7 +413,7 @@ belong there, built as decorators with one interface common to the use cases, wi
 `LoggingAspect` writes a typed entry to the `Logger` port
 ([src/application/ports/logger.ts](src/application/ports/logger.ts)), and `NestLogger` in
 [src/adapters/logging](src/adapters/logging) implements it and writes the text.
-`AppModule` wraps `RegisterUseCase`, `LoginUseCase`, `AuthenticateTokenUseCase`, `SyncProgressUseCase`, `GetProgressUseCase`,
+`AppModule` wraps `RegisterUseCase`, `LoginUseCase`, `AuthenticateTokenUseCase`, `GetCurrentUserUseCase`, `SyncProgressUseCase`, `GetProgressUseCase`,
 `GetLevelsUseCase`, `UpdateLevelsUseCase`, `GetGlobalLeaderboardUseCase` and `GetLevelLeaderboardUseCase` in `LoggingAspect`,
 each under the name of its input port, so a failed sign-in leaves a log entry (#170). For `UpdateLevelsUseCase`, `AuthorizationAspect` sits inside `SessionAspect`, which sits inside `LoggingAspect`, so a rejected level update leaves a log entry too (#180). It logs the use case name, the outcome and, for a failure, only its `kind`, so a
 value that the client sent never reaches the log. For `GetLevels`, the aspect also writes one entry per stored level
@@ -432,10 +429,11 @@ The session check is an aspect too (#331). `SessionAspect` implements `UseCase` 
 token, which may be absent, and the input as a `Result`. It checks the token first, through the `AuthenticateToken`
 input port: no token gives `missing-token`, and a refused token gives `invalid-token`. Neither one looks at the input.
 Then it returns a failed input as it is, or it builds the request of the use case and calls it. `AppModule` wraps
-`SyncProgressUseCase`, `GetProgressUseCase`, `UpdateLevelsUseCase`, `GetGlobalLeaderboardUseCase` and
-`GetLevelLeaderboardUseCase` in it, inside `LoggingAspect`, and gives each chain a request builder: the first three set
-the user of the session over the input, and the two leaderboards pass the input as it is. `GetLevels` needs no session,
-and `GET /v1/auth/me` calls `AuthenticateToken`. So on these five use cases a call with a missing or refused token
+`GetCurrentUserUseCase`, `SyncProgressUseCase`, `GetProgressUseCase`, `UpdateLevelsUseCase`, `GetGlobalLeaderboardUseCase` and
+`GetLevelLeaderboardUseCase` in it, inside `LoggingAspect`, and gives each chain a request builder: the first four set
+the user of the session over the input, and the two leaderboards pass the input as it is. `GetLevels` needs no session.
+`GetCurrentUserUseCase` serves `GET /v1/auth/me`: it gives the user that the session check found, so `AuthController`
+decides no session failure (#471). So on these six use cases a call with a missing or refused token
 writes a `failure` entry, and a call with a valid token and a refused input writes one `failure` entry with the kind
 `invalid-input` and no value of the client.
 
@@ -730,8 +728,8 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-09, one run of `pnpm test` with Node v26.13.1 passed 643 tests in 42 files: 586 tests in
-31 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
+On 2026-12-09, one run of `pnpm test` with Node v26.13.1 passed 650 tests in 43 files: 593 tests in
+32 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 

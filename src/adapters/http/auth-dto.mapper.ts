@@ -1,3 +1,5 @@
+import type { GetCurrentUserInput } from '../../application/aspects/protected-ports.js';
+import type { InvalidInput } from '../../application/aspects/session-aspect.js';
 import type { LoginRequest, RegisterUserRequest } from '../../application/auth/credentials.js';
 import type { SessionToken } from '../../application/auth/session-token.js';
 import { err, ok, type Result } from '../../domain/shared/result.js';
@@ -63,6 +65,12 @@ export const AuthDtoMapper = {
       username: UsernameAttempt.of(credentials.value.username),
       attempt: PasswordAttempt.of(credentials.value.password),
     });
+  },
+
+  // GET /auth/me has no body and no path value, so its input is always
+  // empty and never refused. SessionAspect adds the user of the session.
+  toCurrentUserInput(): Result<GetCurrentUserInput, InvalidInput> {
+    return ok({});
   },
 
   toTokenDto(token: SessionToken): TokenDto {

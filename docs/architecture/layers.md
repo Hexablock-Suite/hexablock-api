@@ -6,11 +6,11 @@ This page shows the four Clean layers of the API (statement §3.4 and §4.2). It
 
 ## Concentric view
 
-[![The four Clean layers as concentric rings: layer 1, the entities, in the yellow centre; layer 2, the use cases and their ports, in purple; layer 3, the interface adapters, in light blue; layer 4, the frameworks and drivers, in dark blue on the outside; the five output ports of persistence and the six output ports of the system services sit on the border of layer 2, each one with its adapter of layer 3 outside it, and the nine input ports sit on the same border, called by the four controllers of layer 3; arrows point toward the centre](layers/views/layers-1-rings.png)](layers/views/layers-1-rings.png)
+[![The four Clean layers as concentric rings: layer 1, the entities, in the orange centre; layer 2, the use cases and their ports, in green; layer 3, the interface adapters, in pink; layer 4, the frameworks and drivers, in blue on the outside; the five output ports of persistence and the six output ports of the system services sit on the border of layer 2, each one with its adapter of layer 3 outside it, and the ten input ports sit on the same border, called by the four controllers of layer 3; arrows point toward the centre](layers/views/layers-1-rings.png)](layers/views/layers-1-rings.png)
 
 Click the image to open it at full size. The section [Where each piece lives](#where-each-piece-lives) lists the same ports and adapters as text.
 
-Statement §4.2 asks for the four concentric layers with the ports and the adapters between them identified. This view draws the layers as rings and the ports on the border of layer 2: the output ports on the east and west sides, the nine input ports at the bottom. Each adapter of layer 3 sits outside its port, joined to it by a dashed arrow with a hollow head, and the adapters are grouped by their folder of `src/adapters`: `persistence`, `clock`, `logging`, `jwt` and `crypto`. The four controllers of `http` call the input ports; `HealthController` holds no input port, so the view leaves it out. The legend is inside the drawing. Every source dependency points toward the centre. The component diagram below gives the detail of each layer.
+Statement §4.2 asks for the four concentric layers with the ports and the adapters between them identified. This view draws the layers as rings and the ports on the border of layer 2: the output ports on the east and west sides, the ten input ports at the bottom. Each adapter of layer 3 sits outside its port, joined to it by a dashed arrow with a hollow head, and the adapters are grouped by their folder of `src/adapters`: `persistence`, `clock`, `logging`, `jwt` and `crypto`. The four controllers of `http` call the input ports; `HealthController` holds no input port, so the view leaves it out. The legend is inside the drawing. Every source dependency points toward the centre. The component diagram below gives the detail of each layer.
 
 The view comes from [`layers/views/layers-1-rings.html`](layers/views/layers-1-rings.html), one inline SVG drawn with the diagram-design skill and the HexaBlock profile, as the class views are. The `.png` image next to it is that SVG rendered at scale 2 by a headless browser, in the page width that [«Render the images» of classes.md](classes.md#render-the-images) gives. Commit the `.html` file together with its `.png` image.
 
@@ -40,8 +40,8 @@ flowchart TB
   end
 
   subgraph APP["2. Application (use cases): src/application"]
-    INPORTS(["Input ports, one interface per use case:<br/>RegisterUser, Login, AuthenticateToken, SyncProgress,<br/>GetProgress, GetGlobalLeaderboard, GetLevelLeaderboard,<br/>GetLevels, UpdateLevels"])
-    UC["RegisterUseCase, LoginUseCase, AuthenticateTokenUseCase,<br/>SyncProgressUseCase, GetProgressUseCase, GetGlobalLeaderboardUseCase,<br/>GetLevelLeaderboardUseCase, GetLevelsUseCase, UpdateLevelsUseCase"]
+    INPORTS(["Input ports, one interface per use case:<br/>RegisterUser, Login, AuthenticateToken, GetCurrentUser,<br/>SyncProgress, GetProgress, GetGlobalLeaderboard,<br/>GetLevelLeaderboard, GetLevels, UpdateLevels"])
+    UC["RegisterUseCase, LoginUseCase, AuthenticateTokenUseCase,<br/>GetCurrentUserUseCase, SyncProgressUseCase, GetProgressUseCase, GetGlobalLeaderboardUseCase,<br/>GetLevelLeaderboardUseCase, GetLevelsUseCase, UpdateLevelsUseCase"]
     REPOPORTS(["Output ports: UserRepository, ProgressRepository,<br/>GlobalBoardReader, LevelBoardReader, LevelRepository<br/>with its roles LevelLister, LevelHolder,<br/>LevelFinder and LevelUpdater"])
     SECPORTS(["PasswordHasher, TokenIssuer and<br/>UserIdGenerator ports"])
     CLOCK(["Clock port and CLOCK token<br/>ports/clock.ts"])
@@ -82,10 +82,10 @@ flowchart TB
 
   subgraph LEGEND["Legend"]
     direction LR
-    KEY4["Layer 4: dark blue"]
-    KEY3["Layer 3: light blue"]
-    KEY2["Layer 2: purple"]
-    KEY1["Layer 1: yellow"]
+    KEY4["Layer 4: blue"]
+    KEY3["Layer 3: pink"]
+    KEY2["Layer 2: green"]
+    KEY1["Layer 1: orange"]
     KEYPORT(["Rounded node: a port"])
     KEYPLANNED["Dashed box: planned"]
     KEYIMPL["Dotted arrow labelled implements:<br/>realization"]
@@ -96,22 +96,22 @@ flowchart TB
   UC ~~~ ENT
   ENT ~~~ KEY4
 
-  classDef real fill:#ffffff,stroke:#222222,color:#111111
-  classDef planned fill:#ffffff,stroke:#777777,stroke-dasharray:5 5,color:#444444
+  classDef real fill:#ffffff,stroke:#2b2522,color:#2b2522
+  classDef planned fill:#ffffff,stroke:#a99888,stroke-dasharray:5 5,color:#6a5d57
   class MAIN,APPMOD,THROTTLER,HTTPAPP,DB,SYSCLOCK,PERFSW,NESTLOGGER,HEALTH,SCHEMA,CLOCK,STOPPORT,ASPECTS,LOGPORT real
   class SECURITY,CONTROLLERS,GUARD,REPOS,UC,INPORTS,ENT,REPOPORTS,SECPORTS real
   class KEYPORT,KEYIMPL real
   class KEYPLANNED planned
 
-  style INFRA fill:#cfdcf3,stroke:#1e3a8a,color:#111111
-  style ADAPTERS fill:#e2ebf8,stroke:#1d4ed8,color:#111111
-  style APP fill:#efe7f8,stroke:#7e22ce,color:#111111
-  style DOMAIN fill:#f9f4dc,stroke:#b45309,color:#111111
-  style LEGEND fill:#ffffff,stroke:#777777,color:#111111
-  style KEY4 fill:#cfdcf3,stroke:#1e3a8a,color:#111111
-  style KEY3 fill:#e2ebf8,stroke:#1d4ed8,color:#111111
-  style KEY2 fill:#efe7f8,stroke:#7e22ce,color:#111111
-  style KEY1 fill:#f9f4dc,stroke:#b45309,color:#111111
+  style INFRA fill:#cbe4f8,stroke:#4c9be0,color:#2b2522
+  style ADAPTERS fill:#f7c3c7,stroke:#e8708a,color:#2b2522
+  style APP fill:#c9eedd,stroke:#36b587,color:#2b2522
+  style DOMAIN fill:#ffd9bc,stroke:#f57a2a,color:#2b2522
+  style LEGEND fill:#ffffff,stroke:#a99888,color:#2b2522
+  style KEY4 fill:#cbe4f8,stroke:#4c9be0,color:#2b2522
+  style KEY3 fill:#f7c3c7,stroke:#e8708a,color:#2b2522
+  style KEY2 fill:#c9eedd,stroke:#36b587,color:#2b2522
+  style KEY1 fill:#ffd9bc,stroke:#f57a2a,color:#2b2522
 ```
 
 How to read it:
@@ -122,7 +122,7 @@ How to read it:
 - A dotted arrow labelled `implements` is a realization: the class implements the port. Mermaid cannot draw the hollow triangle of UML, so the dotted line stands for it, as in the layers page of `hexablock-app`. A solid arrow is any other dependency.
 - A dashed box with the suffix "(planned)" is a component that does not exist yet. A solid box exists in `src/` today.
 - A label that names an open question marks a placement the team has not settled. The box sits where this draft puts it, and the professor's answer can move it. No label names an open question today.
-- Layer colors: yellow is the domain, purple is the application, and blue is the infrastructure. With four layers, the infrastructure has two shades: light blue for the interface adapters (layer 3) and dark blue for frameworks and drivers (layer 4). These are the colors the course uses for its three layers. The legend inside each drawing repeats them, and the class and extensibility views use the same zone colors.
+- Layer colors: the layers take the four world tones of the app, from `theme.ts` of hexablock-app ([Hexablock-Suite/.github#28](https://github.com/Hexablock-Suite/.github/issues/28)). Orange is the domain (layer 1), green is the application (layer 2), pink is the interface adapters (layer 3) and blue is the frameworks and drivers (layer 4). Each zone has the tone as its line and a light wash of the tone as its fill. The legend inside each drawing repeats them, and the class and extensibility views use the same zone colors.
 - The clock is the real example of a port and its adapter. `Clock` lives in `src/application/ports/clock.ts`. `SystemClock` in `src/adapters/clock` implements it. `AppModule` binds the `CLOCK` token to `SystemClock`. The logger follows the same shape: `NestLogger` implements the `Logger` port, and `AppModule` binds the `LOGGER` token to it.
 - Every port lives in the application layer (Q10). Domain code never imports a port: a use case reads the instant from `Clock` and passes it to the domain as a parameter. One interface of the domain has its implementation outside the domain: `PasswordVerifier` in `src/domain/user`, which `User.passwordMatches()` asks. The port `PasswordHasher` extends it, so the infrastructure implements it through the port. The class of 2026-11-13 allows this exception to Q10: when the domain needs something that the infrastructure gives, the interface lives in the domain and the implementation lives outside. That is dependency inversion, so no dependency rule breaks (decisions 1 and 16 of [classes.md](classes.md)).
 - `AppModule` is the composition root: it binds each port to its adapter. `src/main.ts` is the bootstrap: it creates the Nest app from `AppModule` and starts the HTTP server.
@@ -165,7 +165,7 @@ The folders `http` and `persistence` of layer 3 never import each other. A contr
 
 - **Entities and value objects:** `src/domain`. Examples: `User`, `GameId`, `PlayerProgress`, `Standing`, `LevelDefinition`. They carry no table IDs and no framework types.
 - **Use cases:** `src/application`. There is one use case per action, parameterized by `gameId`, never one per game. A use case returns an expected failure as a `Result<T, E>` value, never as an exception, so no domain error crosses the input port.
-- **Input ports:** `src/application`, one port per use case: `RegisterUser`, `Login`, `AuthenticateToken`, `SyncProgress`, `GetProgress`, `GetGlobalLeaderboard`, `GetLevelLeaderboard`, `GetLevels` and `UpdateLevels`. Each port binds the one generic interface `UseCase<TRequest, TResponse>` and declares no `execute()` of its own, and its error type is an object with a `kind` (decision 7 of [classes.md](classes.md)). The controllers and `SessionAspect` depend on the port, not on the class. Each use case implements its port, and each AOP aspect implements `UseCase` to wrap it (§3.5). Tests call the same ports.
+- **Input ports:** `src/application`, one port per use case: `RegisterUser`, `Login`, `AuthenticateToken`, `GetCurrentUser`, `SyncProgress`, `GetProgress`, `GetGlobalLeaderboard`, `GetLevelLeaderboard`, `GetLevels` and `UpdateLevels`. Each port binds the one generic interface `UseCase<TRequest, TResponse>` and declares no `execute()` of its own, and its error type is an object with a `kind` (decision 7 of [classes.md](classes.md)). The controllers and `SessionAspect` depend on the port, not on the class. Each use case implements its port, and each AOP aspect implements `UseCase` to wrap it (§3.5). Tests call the same ports.
 - **Ports:** `src/application`, next to the use cases that use them (Q10). The adapters of layer 3 implement these ports. The output ports are `UserRepository`, `ProgressRepository`, `LevelRepository`, `GlobalBoardReader`, `LevelBoardReader`, `Clock`, `Stopwatch`, `Logger`, `TokenIssuer`, `PasswordHasher` and `UserIdGenerator`. `src/application/ports/clock.ts` holds the `Clock` port. `src/application/ports/leaderboard-entry.ts` holds `LeaderboardEntry`, the response type that the `GlobalBoardReader` and `LevelBoardReader` ports return. It is an alias of `BoardEntry` of `src/domain/progress/ranked-board.ts`, the value object class that `RankedBoard.of()` takes (#213). The request and response types of an input port live next to its use case, not in `ports/`: `ListedLevels` in `src/application/levels/listed-levels.ts` and `SessionToken` in `src/application/auth/session-token.ts`.
 - **Composition root:** `AppModule` in `src/infrastructure`. It registers every controller and binds each port to one adapter, the repositories included, over the database connection that `DatabaseModule` gives. `src/main.ts` only starts the app.
 - **Controllers:** `src/adapters/http`. They translate HTTP requests into use case calls.
@@ -173,7 +173,7 @@ The folders `http` and `persistence` of layer 3 never import each other. A contr
 - **DTOs and DTO mappers:** `src/adapters/http`, next to their controllers. A DTO describes the JSON of a request or an answer for the OpenAPI document, and checks nothing. The DTO mapper checks the shape of the body and builds the domain values, because the app has no validation pipe. The domain checks its own rules, such as the Fit level check of assumption A5, and the validator registered for a `gameId` checks the section.
 - **Drizzle schema:** `src/adapters/persistence/schema.ts`, next to the repositories that query its tables. `drizzle-kit` reads it to write the migrations in `drizzle/`, and `src/infrastructure/database/connection.ts` passes it to Drizzle. See Q11.
 - **Drizzle repositories and row mappers:** `src/adapters/persistence`. `DrizzleUserRepository`, `DrizzleProgressRepository` and `DrizzleLevelRepository` implement `UserRepository`, `ProgressRepository` and `LevelRepository`. `DrizzleLeaderboardReader` implements `GlobalBoardReader` and `LevelBoardReader`. The mappers turn rows into entities and back.
-- **Session check:** `src/application/aspects`. `SessionAspect` calls the `AuthenticateToken` input port before each protected use case, and `AuthController` calls it for `GET /v1/auth/me` ([#331](https://github.com/Hexablock-Suite/hexablock-api/issues/331)). `bearer-token.ts` of `src/adapters/http` only reads the token of the request header, and no class of layer 3 calls `TokenIssuer` to check it. `AuthenticateTokenUseCase` verifies the token through the `TokenIssuer` port, asks the `UserRepository` port if its user is still stored ([#137](https://github.com/Hexablock-Suite/hexablock-api/issues/137)), and returns the `UserId` or a failed `Result`. The docs named two options, a separate `TokenVerifier` port or an `AuthenticateToken` input port. The API takes the input port, as decision 14 of [classes.md](classes.md) records.
+- **Session check:** `src/application/aspects`. `SessionAspect` calls the `AuthenticateToken` input port before each protected use case ([#331](https://github.com/Hexablock-Suite/hexablock-api/issues/331)), and `GetCurrentUser` of `GET /v1/auth/me` is one of them ([#471](https://github.com/Hexablock-Suite/hexablock-api/issues/471)). No controller calls `AuthenticateToken` or decides a session failure. `bearer-token.ts` of `src/adapters/http` only reads the token of the request header, and no class of layer 3 calls `TokenIssuer` to check it. `AuthenticateTokenUseCase` verifies the token through the `TokenIssuer` port, asks the `UserRepository` port if its user is still stored ([#137](https://github.com/Hexablock-Suite/hexablock-api/issues/137)), and returns the `UserId` or a failed `Result`. The docs named two options, a separate `TokenVerifier` port or an `AuthenticateToken` input port. The API takes the input port, as decision 14 of [classes.md](classes.md) records.
 - **Adapters of the system services:** layer 3, one folder per library (#212, option C). `JwtTokenIssuer` is in `src/adapters/jwt`, `ScryptPasswordHasher` and `RandomUserIdGenerator` are in `src/adapters/crypto`, `SystemClock` and `PerformanceStopwatch` are in `src/adapters/clock` and `NestLogger` is in `src/adapters/logging`. `auth-config.ts` stays in `src/infrastructure/auth`: it reads the environment and builds the `JwtService` of `JwtTokenIssuer`.
 - **AOP aspects over use cases:** `src/application/aspects`, as custom decorators, never Nest interceptors (rule `application-imports-only-domain`). `UseCaseAspect` implements `UseCase`, the generic interface that each input port binds, and the aspects that keep the request type extend it. `LoggingAspect` writes each call to the `Logger` port, and `AuthorizationAspect` lets only a level editor reach `UpdateLevels` ([#180](https://github.com/Hexablock-Suite/hexablock-api/issues/180)). `SessionAspect` implements `UseCase` itself and checks the session token before a protected use case ([#331](https://github.com/Hexablock-Suite/hexablock-api/issues/331)). `AppModule` puts `AuthorizationAspect` inside `SessionAspect`, inside `LoggingAspect`, so the log sees each rejected attempt. See Q12.
 - **Logging:** the `Logger` port lives in `src/application/ports/logger.ts`. It takes a typed entry (use case name, outcome, and the `kind` of a failure, or the name, string `code` and stack frames of a thrown error, never its message, or the `gameId`, `levelId` and reason code of a stored level row that breaks a rule). `NestLogger` in `src/adapters/logging` implements it and writes the text (decision 10 of [classes.md](classes.md)). A failure logs only its `kind`, so a value that the client sent never reaches the log. Only the aspects write to the port: rule `only-aspects-import-logger-port` lets only `src/application/aspects` import `ports/logger.ts`. Each entry of a call also gives `elapsedMs`, the duration of the call, which `LoggingAspect` reads from the `Stopwatch` port in `src/application/ports/stopwatch.ts` before and after the call; `PerformanceStopwatch` in `src/adapters/clock` implements it (#181). `LoggingAspect` also writes the entry of each stored level row that breaks a rule: `AppModule` wraps `GetLevels` in it and gives it `unavailableLevelEntries()`, and `GetLevelsUseCase` holds no logger (#219).
