@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HexaBlock API sync progress use case · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -103,7 +105,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
           </marker>
           <marker
             id="flow1syncprogress-open"
@@ -114,10 +116,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6a5d57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#f6f2ee" />
         <!-- Layer zones: outer to inner, top to bottom -->
         <!-- Layer 4 has no class in this view -->
         <rect
@@ -126,8 +128,8 @@
           width="1192"
           height="584"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -136,8 +138,8 @@
           width="1192"
           height="686"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <rect
@@ -146,8 +148,8 @@
           width="1192"
           height="596"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#ffd9bc"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <!-- Group frame: the Aggregate frame of PlayerProgress encloses the root and the value objects that it holds. -->
@@ -158,17 +160,17 @@
           height="536"
           rx="8"
           fill="none"
-          stroke="rgba(23,33,42,0.65)"
+          stroke="rgba(43,37,34,0.65)"
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
         <text
           x="60"
           y="1370"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="8"
           font-weight="600"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           Aggregate · PlayerProgress · decision 2
@@ -178,7 +180,7 @@
         <path
           d="M560 376 L560 660"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -186,7 +188,7 @@
         <path
           d="M860 376 L860 428"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -194,7 +196,7 @@
         <path
           d="M1010 576 L1010 668"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -202,7 +204,7 @@
         <path
           d="M1064 740 L1064 830"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -212,7 +214,7 @@
           y1="1002"
           x2="726"
           y2="918"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow1syncprogress-triangle)"
@@ -221,7 +223,7 @@
         <path
           d="M936 1018 L950 1018 L950 890 L964 890"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -229,7 +231,7 @@
         <path
           d="M936 1050 L984 1050"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -237,7 +239,7 @@
         <path
           d="M640 1158 L640 1178"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -247,7 +249,7 @@
           y1="1158"
           x2="920"
           y2="1186"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -255,7 +257,7 @@
         <path
           d="M880 1158 L880 1374"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -265,7 +267,7 @@
           y1="568"
           x2="492"
           y2="1178"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow1syncprogress-triangle)"
@@ -276,7 +278,7 @@
           y1="136"
           x2="1176"
           y2="1002"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow1syncprogress-triangle)"
@@ -287,7 +289,7 @@
           y1="1446"
           x2="348"
           y2="1446"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -297,7 +299,7 @@
           y1="1594"
           x2="680"
           y2="1594"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -305,7 +307,7 @@
         <path
           d="M936 1120 L1120 1120 L1120 1786 L1060 1786"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -315,7 +317,7 @@
           y1="1658"
           x2="920"
           y2="1698"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
@@ -324,90 +326,90 @@
           d="M1164 938 L1204 938 L1204 1336 L330 1336 L330 1402"
           fill="none"
           stroke-width="1"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           marker-end="url(#flow1syncprogress-open)"
         />
         <!-- Arrow labels and multiplicities -->
 
-        <rect x="566" y="398" width="85" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="566" y="398" width="85" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="608"
           y="407"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           syncProgress 1
         </text>
-        <rect x="866" y="405" width="33" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="866" y="405" width="33" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="882"
           y="414"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           uses
         </text>
-        <rect x="1016" y="583" width="40" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="1016" y="583" width="40" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="1036"
           y="592"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           builds
         </text>
-        <rect x="1070" y="778" width="82" height="12" rx="2" fill="#efe7f8" />
+        <rect x="1070" y="778" width="82" height="12" rx="2" fill="#c9eedd" />
         <text
           x="1111"
           y="787"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           all but userId
         </text>
-        <rect x="931" y="960" width="38" height="12" rx="2" fill="#efe7f8" />
+        <rect x="931" y="960" width="38" height="12" rx="2" fill="#c9eedd" />
         <text
           x="950"
           y="969"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           takes
         </text>
-        <rect x="936" y="1033" width="48" height="12" rx="2" fill="#efe7f8" />
+        <rect x="936" y="1033" width="48" height="12" rx="2" fill="#c9eedd" />
         <text
           x="960"
           y="1042"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           clock 1
         </text>
-        <rect x="646" y="1160" width="64" height="12" rx="2" fill="#efe7f8" />
+        <rect x="646" y="1160" width="64" height="12" rx="2" fill="#c9eedd" />
         <text
           x="678"
           y="1169"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -416,93 +418,93 @@
         <text
           x="874"
           y="1169"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="end"
           letter-spacing="0.06em"
         >
           updates
         </text>
-        <rect x="518" y="1428" width="72" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="518" y="1428" width="72" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="554"
           y="1437"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           levelResults
         </text>
-        <rect x="538" y="1452" width="32" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="538" y="1452" width="32" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="554"
           y="1461"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           0..*
         </text>
-        <rect x="694" y="1576" width="52" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="694" y="1576" width="52" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="720"
           y="1585"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           lastSync
         </text>
-        <rect x="712" y="1600" width="16" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="712" y="1600" width="16" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="720"
           y="1609"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           1
         </text>
-        <rect x="1004" y="1105" width="48" height="12" rx="2" fill="#efe7f8" />
+        <rect x="1004" y="1105" width="48" height="12" rx="2" fill="#c9eedd" />
         <text
           x="1028"
           y="1114"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           creates
         </text>
-        <rect x="926" y="1672" width="40" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="926" y="1672" width="40" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="946"
           y="1681"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           key 1
         </text>
-        <rect x="336" y="1376" width="76" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="336" y="1376" width="76" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="374"
           y="1385"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -514,7 +516,7 @@
           y1="708"
           x2="516"
           y2="708"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow1syncprogress-triangle)"
@@ -523,17 +525,17 @@
         <path
           d="M300 784 L300 830"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
-        <rect x="306" y="801" width="87" height="12" rx="2" fill="#efe7f8" />
+        <rect x="306" y="801" width="87" height="12" rx="2" fill="#c9eedd" />
         <text
           x="349.5"
           y="810"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
@@ -547,15 +549,15 @@
           height="124"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="258"
           y="678"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -564,10 +566,10 @@
         <text
           x="258"
           y="696"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SessionAspect
@@ -575,23 +577,23 @@
         <text
           x="258"
           y="710"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01 · SES-06 · wraps SyncProgress (#331)
         </text>
-        <line x1="48" y1="720" x2="468" y2="720" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="736" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="720" x2="468" y2="720" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="736" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - authenticate: AuthenticateToken
         </text>
-        <line x1="48" y1="744" x2="468" y2="744" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="760" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="744" x2="468" y2="744" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="760" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: SessionRequest&lt;TInput&gt;):
         </text>
-        <text x="86" y="776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="86" y="776" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;TValue, TError | SessionFailure&gt;&gt;
         </text>
         <!-- Class: ProtectedSyncProgress («interface» «input port», #331) -->
@@ -602,15 +604,15 @@
           height="100"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="726"
           y="678"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -619,55 +621,55 @@
         <text
           x="726"
           y="696"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProtectedSyncProgress
         </text>
-        <line x1="516" y1="712" x2="936" y2="712" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="532" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="712" x2="936" y2="712" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="532" y="728" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: SessionRequest&lt;SyncProgressInput&gt;):
         </text>
-        <text x="554" y="744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="554" y="744" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;ProgressView, ProgressProblem | SessionFailure&gt;&gt;
         </text>
         <!-- Zone labels: drawn over the connectors, on a mask of the zone fill -->
-        <rect x="36" y="35" width="268" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="36" y="35" width="275" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="40"
           y="44"
-          fill="#1d4ed8"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/
         </text>
 
-        <rect x="36" y="631" width="232" height="12" rx="2" fill="#efe7f8" />
+        <rect x="36" y="631" width="232" height="12" rx="2" fill="#c9eedd" />
         <text
           x="40"
           y="640"
-          fill="#7e22ce"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
         </text>
-        <rect x="36" y="1329" width="197" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="36" y="1329" width="197" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="40"
           y="1338"
-          fill="#b45309"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/
@@ -680,16 +682,16 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1088"
           y="88"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SystemClock
@@ -697,22 +699,16 @@
         <text
           x="1088"
           y="102"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           src/adapters/clock/
         </text>
-        <line x1="984" y1="112" x2="1192" y2="112" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="1000"
-          y="128"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="984" y1="112" x2="1192" y2="112" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1000" y="128" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + now(): SyncInstant
         </text>
         <!-- Class: ProgressController («controller») -->
@@ -723,15 +719,15 @@
           height="172"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="726"
           y="222"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -740,10 +736,10 @@
         <text
           x="726"
           y="240"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressController
@@ -751,33 +747,33 @@
         <text
           x="726"
           y="254"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-02 · needs a session
         </text>
-        <line x1="516" y1="264" x2="936" y2="264" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="532" y="280" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="264" x2="936" y2="264" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="532" y="280" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - syncProgress: ProtectedSyncProgress
         </text>
-        <text x="532" y="296" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="532" y="296" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - getProgress: ProtectedGetProgress
         </text>
 
-        <line x1="516" y1="304" x2="936" y2="304" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="532" y="320" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="304" x2="936" y2="304" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="532" y="320" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + sync(body: SyncProgressDto, token?: SessionToken):
         </text>
-        <text x="554" y="336" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="554" y="336" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;ProgressDto&gt;
         </text>
-        <text x="532" y="352" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="532" y="352" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + read(gameId: string, token?: SessionToken):
         </text>
-        <text x="554" y="368" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="554" y="368" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;ProgressDto&gt;
         </text>
 
@@ -789,15 +785,15 @@
           height="140"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="306"
           y="446"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -806,10 +802,10 @@
         <text
           x="306"
           y="464"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DrizzleProgressRepository
@@ -817,26 +813,26 @@
         <text
           x="306"
           y="478"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-5 · src/adapters/persistence/
         </text>
-        <line x1="96" y1="488" x2="516" y2="488" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="112" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="96" y1="488" x2="516" y2="488" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="112" y="504" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - db: PersistenceDatabase
         </text>
-        <line x1="96" y1="512" x2="516" y2="512" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="112" y="528" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="96" y1="512" x2="516" y2="512" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="112" y="528" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + find(key: ProgressKey): Promise&lt;PlayerProgress | null&gt;
         </text>
-        <text x="112" y="544" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="112" y="544" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + update(key: ProgressKey, change: ProgressChange):
         </text>
-        <text x="134" y="560" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="134" y="560" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;PlayerProgress, 'unknown-user'&gt;&gt;
         </text>
 
@@ -848,15 +844,15 @@
           height="148"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="830"
           y="446"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -865,10 +861,10 @@
         <text
           x="830"
           y="464"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressDtoMapper
@@ -876,28 +872,28 @@
         <text
           x="830"
           y="478"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-02 · src/adapters/http/
         </text>
-        <line x1="620" y1="488" x2="1040" y2="488" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="636" y="504" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="620" y1="488" x2="1040" y2="488" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="636" y="504" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRequest(body: unknown):
         </text>
-        <text x="658" y="520" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="658" y="520" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Result&lt;SyncProgressInput, InvalidInput&gt;
         </text>
-        <text x="636" y="536" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="636" y="536" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toGetRequest(gameId: string):
         </text>
-        <text x="658" y="552" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="658" y="552" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Result&lt;GetProgressInput, InvalidInput&gt;
         </text>
-        <text x="636" y="568" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="636" y="568" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toDto(view: ProgressView): ProgressDto
         </text>
         <!-- Class: AuthenticateToken («interface» «input port») -->
@@ -908,15 +904,15 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="258"
           y="848"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -925,16 +921,16 @@
         <text
           x="258"
           y="866"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           AuthenticateToken
         </text>
-        <line x1="48" y1="878" x2="468" y2="878" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="64" y="894" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="48" y1="878" x2="468" y2="878" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="64" y="894" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: SessionToken): Promise&lt;Result&lt;UserId, TokenProblem&gt;&gt;
         </text>
         <!-- Class: SyncProgress («interface» «input port») -->
@@ -945,15 +941,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="726"
           y="848"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -962,19 +958,19 @@
         <text
           x="726"
           y="866"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SyncProgress
         </text>
-        <line x1="516" y1="878" x2="936" y2="878" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="532" y="894" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="516" y1="878" x2="936" y2="878" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="532" y="894" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: SyncProgressRequest):
         </text>
-        <text x="554" y="910" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="554" y="910" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
 
@@ -986,16 +982,16 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1054"
           y="688"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SyncProgressInput
@@ -1003,21 +999,15 @@
         <text
           x="1054"
           y="702"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           src/application/aspects/
         </text>
-        <line x1="948" y1="712" x2="1160" y2="712" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="954"
-          y="728"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="948" y1="712" x2="1160" y2="712" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="954" y="728" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           = Omit&lt;SyncProgressRequest, 'userId'&gt;
         </text>
         <!-- Class: SyncProgressRequest («request») -->
@@ -1028,15 +1018,15 @@
           height="120"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1064"
           y="848"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1045,25 +1035,25 @@
         <text
           x="1064"
           y="866"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SyncProgressRequest
         </text>
-        <line x1="964" y1="878" x2="1164" y2="878" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="980" y="894" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="964" y1="878" x2="1164" y2="878" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="980" y="894" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + userId: UserId
         </text>
-        <text x="980" y="910" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="980" y="910" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + gameId: GameId
         </text>
-        <text x="980" y="926" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="980" y="926" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + score: Score [0..1]
         </text>
-        <text x="980" y="942" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="980" y="942" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + results: readonly LevelResult[]
         </text>
         <!-- Class: SyncProgressUseCase (focal, «use case») -->
@@ -1073,18 +1063,18 @@
           width="420"
           height="156"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <rect x="516" y="1002" width="420" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="516" y="1054" width="420" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="516" y="1002" width="420" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="516" y="1054" width="420" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="726"
           y="1020"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1093,10 +1083,10 @@
         <text
           x="726"
           y="1038"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SyncProgressUseCase
@@ -1104,9 +1094,9 @@
         <text
           x="726"
           y="1052"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1117,34 +1107,16 @@
           y1="1062"
           x2="936"
           y2="1062"
-          stroke="rgba(15,111,116,0.40)"
+          stroke="rgba(176,58,36,0.40)"
           stroke-width="1"
         />
-        <text
-          x="532"
-          y="1078"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="532" y="1078" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - progress: ProgressRepository
         </text>
-        <text
-          x="532"
-          y="1094"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="532" y="1094" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - clock: Clock
         </text>
-        <text
-          x="532"
-          y="1110"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="532" y="1110" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levels: LevelFinder
         </text>
 
@@ -1153,25 +1125,13 @@
           y1="1118"
           x2="936"
           y2="1118"
-          stroke="rgba(15,111,116,0.40)"
+          stroke="rgba(176,58,36,0.40)"
           stroke-width="1"
         />
-        <text
-          x="532"
-          y="1134"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="532" y="1134" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: SyncProgressRequest):
         </text>
-        <text
-          x="554"
-          y="1150"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="554" y="1150" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;ProgressView, ProgressProblem&gt;&gt;
         </text>
 
@@ -1183,15 +1143,15 @@
           height="72"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1088"
           y="1020"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1200,29 +1160,16 @@
         <text
           x="1088"
           y="1038"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           Clock
         </text>
-        <line
-          x1="984"
-          y1="1050"
-          x2="1192"
-          y2="1050"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="1000"
-          y="1066"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="984" y1="1050" x2="1192" y2="1050" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="1000" y="1066" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + now(): SyncInstant
         </text>
         <!-- Class: ProgressView («interface»): what the use case returns (#299, #396) -->
@@ -1233,15 +1180,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="1002"
           y="1204"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1250,38 +1197,19 @@
         <text
           x="1002"
           y="1222"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressView
         </text>
-        <line
-          x1="896"
-          y1="1234"
-          x2="1108"
-          y2="1234"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="912"
-          y="1250"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="896" y1="1234" x2="1108" y2="1234" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="912" y="1250" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="934"
-          y="1266"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="934" y="1266" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           PlayerProgressReceiver): void
         </text>
 
@@ -1293,15 +1221,15 @@
           height="104"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="510"
           y="1196"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1310,40 +1238,22 @@
         <text
           x="510"
           y="1214"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressRepository
         </text>
-        <line x1="300" y1="1226" x2="720" y2="1226" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="316"
-          y="1242"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="300" y1="1226" x2="720" y2="1226" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="316" y="1242" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + find(key: ProgressKey): Promise&lt;PlayerProgress | null&gt;
         </text>
-        <text
-          x="316"
-          y="1258"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="316" y="1258" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + update(key: ProgressKey, change: ProgressChange):
         </text>
-        <text
-          x="338"
-          y="1274"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="338" y="1274" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;PlayerProgress, 'unknown-user'&gt;&gt;
         </text>
 
@@ -1355,15 +1265,15 @@
           height="252"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="206"
           y="1420"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1372,10 +1282,10 @@
         <text
           x="206"
           y="1438"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelResult
@@ -1383,34 +1293,34 @@
         <text
           x="206"
           y="1452"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-03 · DS-5
         </text>
-        <line x1="64" y1="1462" x2="348" y2="1462" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="80" y="1478" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="1462" x2="348" y2="1462" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="80" y="1478" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levelId: LevelId
         </text>
-        <text x="80" y="1494" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1494" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - stars: Stars
         </text>
-        <text x="80" y="1510" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1510" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - moves: Moves
         </text>
-        <text x="80" y="1526" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1526" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - elapsedTime: ElapsedTime
         </text>
-        <line x1="64" y1="1534" x2="348" y2="1534" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="64" y1="1534" x2="348" y2="1534" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="80"
           y="1550"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(levelId: LevelId, stars: Stars,
@@ -1418,9 +1328,9 @@
         <text
           x="102"
           y="1566"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           moves: Moves, elapsedTime:
@@ -1428,31 +1338,23 @@
         <text
           x="102"
           y="1582"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           ElapsedTime): LevelResult
         </text>
-        <text
-          textLength="262"
-          lengthAdjust="spacingAndGlyphs"
-          x="80"
-          y="1598"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="80" y="1598" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: LevelResultReceiver): void
         </text>
-        <text x="80" y="1614" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1614" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: LevelResult): boolean
         </text>
-        <text x="80" y="1630" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1630" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isForSameLevelAs(other: LevelResult): boolean
         </text>
-        <text x="80" y="1646" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="1646" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isBetterThan(other: LevelResult): boolean
         </text>
 
@@ -1464,15 +1366,15 @@
           height="176"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="550"
           y="1512"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1481,83 +1383,49 @@
         <text
           x="550"
           y="1530"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           SyncInstant
         </text>
-        <line x1="420" y1="1542" x2="680" y2="1542" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          x="436"
-          y="1558"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="420" y1="1542" x2="680" y2="1542" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="436" y="1558" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - epochMs: number
         </text>
-        <line x1="420" y1="1566" x2="680" y2="1566" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
+        <line x1="420" y1="1566" x2="680" y2="1566" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="436"
           y="1582"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(epochMs: number):
         </text>
         <text
-          textLength="210"
-          lengthAdjust="spacingAndGlyphs"
           x="458"
           y="1598"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           Result&lt;SyncInstant, SyncInstantProblem&gt;
         </text>
-        <text
-          x="436"
-          y="1614"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="436" y="1614" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: SyncInstant): boolean
         </text>
-        <text
-          textLength="228"
-          lengthAdjust="spacingAndGlyphs"
-          x="436"
-          y="1630"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="436" y="1630" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isLaterThan(other: SyncInstant): boolean
         </text>
-        <text
-          x="436"
-          y="1646"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="436" y="1646" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="458"
-          y="1662"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="458" y="1662" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;number&gt;): void
         </text>
 
@@ -1569,15 +1437,15 @@
           height="284"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="920"
           y="1392"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1586,10 +1454,10 @@
         <text
           x="920"
           y="1410"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           PlayerProgress
@@ -1597,72 +1465,34 @@
         <text
           x="920"
           y="1424"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-02 · DS-5
         </text>
-        <line
-          x1="760"
-          y1="1434"
-          x2="1080"
-          y2="1434"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="776"
-          y="1450"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="760" y1="1434" x2="1080" y2="1434" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="776" y="1450" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - key: ProgressKey
         </text>
-        <text
-          x="776"
-          y="1466"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1466" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - best: Score | null
         </text>
-        <text
-          x="776"
-          y="1482"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1482" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - lastSync: SyncInstant
         </text>
-        <text
-          x="776"
-          y="1498"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1498" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levelResults: LevelResult[]
         </text>
-        <line
-          x1="760"
-          y1="1506"
-          x2="1080"
-          y2="1506"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
+        <line x1="760" y1="1506" x2="1080" y2="1506" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="776"
           y="1522"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + start(key: ProgressKey,
@@ -1670,9 +1500,9 @@
         <text
           x="798"
           y="1538"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           at: SyncInstant): PlayerProgress
@@ -1680,9 +1510,9 @@
         <text
           x="776"
           y="1554"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + restore(key: ProgressKey,
@@ -1690,9 +1520,9 @@
         <text
           x="798"
           y="1570"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           highScore: Score | null, updatedAt: SyncInstant,
@@ -1700,49 +1530,23 @@
         <text
           x="798"
           y="1586"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           results: readonly LevelResult[]): PlayerProgress
         </text>
-        <text
-          x="776"
-          y="1602"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1602" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: PlayerProgress): boolean
         </text>
-        <text
-          x="776"
-          y="1618"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1618" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver: PlayerProgressReceiver): void
         </text>
-        <text
-          x="776"
-          y="1634"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1634" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + recordScore(score: Score, at: SyncInstant): void
         </text>
-        <text
-          textLength="292"
-          lengthAdjust="spacingAndGlyphs"
-          x="776"
-          y="1650"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="776" y="1650" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + recordLevel(result: LevelResult, at: SyncInstant): void
         </text>
         <!-- Class: ProgressKey («value object», #107) -->
@@ -1753,15 +1557,15 @@
           height="176"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="920"
           y="1716"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -1770,54 +1574,28 @@
         <text
           x="920"
           y="1734"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           ProgressKey
         </text>
-        <line
-          x1="780"
-          y1="1746"
-          x2="1060"
-          y2="1746"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
-        <text
-          x="796"
-          y="1762"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="780" y1="1746" x2="1060" y2="1746" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="796" y="1762" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - userId: UserId
         </text>
-        <text
-          x="796"
-          y="1778"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="796" y="1778" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - gameId: GameId
         </text>
-        <line
-          x1="780"
-          y1="1786"
-          x2="1060"
-          y2="1786"
-          stroke="rgba(23,33,42,0.22)"
-          stroke-width="1"
-        />
+        <line x1="780" y1="1786" x2="1060" y2="1786" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text
           x="796"
           y="1802"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           + of(userId: UserId, gameId: GameId):
@@ -1825,38 +1603,20 @@
         <text
           x="818"
           y="1818"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-decoration="underline"
         >
           ProgressKey
         </text>
-        <text
-          x="796"
-          y="1834"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="796" y="1834" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + equals(other: ProgressKey): boolean
         </text>
-        <text
-          x="796"
-          y="1850"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="796" y="1850" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + deliverTo(receiver:
         </text>
-        <text
-          x="818"
-          y="1866"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <text x="818" y="1866" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ProgressKeyReceiver): void
         </text>
         <!-- UML template boxes: type parameters on the top-right corner -->
@@ -1867,105 +1627,58 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="392"
           y="662"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TInput, TRequest, TValue, TError
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="1938"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1938" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           One POST request crosses the layers from the top down. SessionAspect checks the bearer
-          token through the AuthenticateToken input port (Part 2, view 4).
+          token through the AuthenticateToken input port (Part 2, view 4). ProgressController asks
+          ProgressDtoMapper for the
         </text>
-        <text
-          x="24"
-          y="1954"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ProgressController asks ProgressDtoMapper for the SyncProgressInput of the sync and calls
-          ProtectedSyncProgress with it and the token. SyncProgressUseCase runs one
+        <text x="24" y="1954" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          SyncProgressInput of the sync and calls ProtectedSyncProgress with it and the token.
+          SyncProgressUseCase runs one ProgressRepository.update() under a lock: it reads the
+          SyncInstant from Clock, records the score
         </text>
-        <text
-          x="24"
-          y="1970"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ProgressRepository.update() under a lock: it reads the SyncInstant from Clock, records the
-          score and each LevelResult at that instant, and the adapter saves the whole aggregate
-          (DS-5). updatedAt never moves back.
+        <text x="24" y="1970" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          and each LevelResult at that instant, and the adapter saves the whole aggregate (DS-5).
+          updatedAt never moves back. ProgressDtoMapper builds the GameId, the Score and each
+          LevelResult: each factory returns a
         </text>
-        <text
-          x="24"
-          y="1986"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          ProgressDtoMapper builds the GameId, the Score and each LevelResult: each factory returns
-          a Result, and a failed one gives the 400 message of its rule. SessionAspect adds the
-          userId
-        </text>
-        <text
-          x="24"
-          y="2002"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1986" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          Result, and a failed one gives the 400 message of its rule. SessionAspect adds the userId
           of the session (#331), and flows.md has the sequence diagram. toDto() takes the
-          ProgressView and receives the parts of the progress through deliverTo(); the view draws no
-          extra line for them or for the call.
+          ProgressView and receives the parts of the
         </text>
-        <text
-          x="24"
-          y="2018"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2002" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          progress through deliverTo(); the view draws no extra line for them or for the call.
           SyncProgressUseCase joins the userId and the gameId of the request in a ProgressKey
-          (#107): the key of update() and of the PlayerProgress that start() creates.
+          (#107): the key of update() and of the
         </text>
-        <text
-          x="24"
-          y="2034"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          AuthenticateToken binds UseCase&lt;SessionToken, Result&lt;UserId, TokenProblem&gt;&gt;,
-          as SyncProgress binds UseCase (decision 7), and TokenProblem is { kind: 'invalid-token' }
-          (#104).
+        <text x="24" y="2018" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          PlayerProgress that start() creates. AuthenticateToken binds UseCase&lt;SessionToken,
+          Result&lt;UserId, TokenProblem&gt;&gt;, as SyncProgress binds UseCase (decision 7), and
+          TokenProblem is { kind: 'invalid-token' } (#104).
         </text>
-        <text
-          x="24"
-          y="2050"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="2034" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           SyncProgressUseCase also reads the levels of all results in one LevelFinder.findFor() call
           and checks the stars of each result against its level (DS-6, #135, #171, #217); view 2.2
-          draws LevelFinder, a role of LevelRepository (#193).
+          draws LevelFinder, a role of
+        </text>
+        <text x="24" y="2050" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
+          LevelRepository (#193).
         </text>
         <!-- Legend -->
         <line
@@ -1973,15 +1686,15 @@
           y1="2078"
           x2="1216"
           y2="2078"
-          stroke="rgba(23,33,42,0.10)"
+          stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
           y="2096"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LEGEND
@@ -1991,18 +1704,12 @@
           y1="2114"
           x2="52"
           y2="2114"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow1syncprogress-triangle)"
         />
-        <text
-          x="60"
-          y="2118"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="60" y="2118" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
@@ -2010,26 +1717,14 @@
           y1="2114"
           x2="156"
           y2="2114"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow1syncprogress-open)"
         />
-        <text
-          x="164"
-          y="2118"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="164" y="2118" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
-        <text
-          x="403"
-          y="2118"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="403" y="2118" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Underlined member · static
         </text>
 
@@ -2039,8 +1734,8 @@
           width="20"
           height="12"
           rx="2"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -2049,8 +1744,8 @@
           width="20"
           height="12"
           rx="2"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <rect
@@ -2059,17 +1754,11 @@
           width="20"
           height="12"
           rx="2"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#ffd9bc"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
-        <text
-          x="104"
-          y="2143"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="104" y="2143" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · Clean layers 3, 2 and 1, outer on top
         </text>
         <rect
@@ -2078,18 +1767,12 @@
           width="28"
           height="12"
           rx="2"
-          fill="rgba(15,111,116,0.10)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.10)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <text
-          x="388"
-          y="2143"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
-          Teal · focal class
+        <text x="388" y="2143" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          Red · focal class
         </text>
         <rect
           x="520"
@@ -2098,17 +1781,11 @@
           height="12"
           rx="2"
           fill="none"
-          stroke="rgba(23,33,42,0.65)"
+          stroke="rgba(43,37,34,0.65)"
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
-        <text
-          x="556"
-          y="2143"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="556" y="2143" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Aggregate frame · root and its members
         </text>
         <rect
@@ -2118,17 +1795,11 @@
           height="12"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text
-          x="796"
-          y="2143"
-          fill="#5b6873"
-          font-size="8.5"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="796" y="2143" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
       </svg>

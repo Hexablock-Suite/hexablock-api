@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HexaBlock API level and user persistence · UML class diagram</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -17,12 +17,14 @@
         padding: 0;
       }
       :root {
-        --color-paper: #f3f5f6;
-        --color-ink: #17212a;
-        --color-muted: #5b6873;
-        --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-        --font-serif: 'Instrument Serif', serif;
-        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
       }
       body {
         font-family: var(--font-sans);
@@ -97,7 +99,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#17212a" stroke-width="1" />
+            <polygon points="0 0, 16 6, 0 12" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
           </marker>
           <marker
             id="ad2levelstore-diamond-filled"
@@ -108,7 +110,7 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#17212a" />
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#2b2522" />
           </marker>
           <marker
             id="ad2levelstore-diamond-hollow"
@@ -122,7 +124,7 @@
             <polygon
               points="0 5, 9 0, 18 5, 9 10"
               fill="#ffffff"
-              stroke="#17212a"
+              stroke="#2b2522"
               stroke-width="1"
             />
           </marker>
@@ -135,10 +137,10 @@
             orient="auto"
             markerUnits="userSpaceOnUse"
           >
-            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#5b6873" stroke-width="1" />
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#6a5d57" stroke-width="1" />
           </marker>
         </defs>
-        <rect width="100%" height="100%" fill="#f3f5f6" />
+        <rect width="100%" height="100%" fill="#f6f2ee" />
         <!-- Layer zones: outer to inner, top to bottom -->
         <rect
           x="24"
@@ -146,8 +148,8 @@
           width="992"
           height="488"
           rx="8"
-          fill="#e2ebf8"
-          stroke="rgba(29,78,216,0.40)"
+          fill="#f7c3c7"
+          stroke="rgba(232,112,138,0.40)"
           stroke-width="1"
         />
         <rect
@@ -156,8 +158,8 @@
           width="992"
           height="248"
           rx="8"
-          fill="#efe7f8"
-          stroke="rgba(126,34,206,0.40)"
+          fill="#c9eedd"
+          stroke="rgba(54,181,135,0.40)"
           stroke-width="1"
         />
         <rect
@@ -166,8 +168,8 @@
           width="992"
           height="116"
           rx="8"
-          fill="#f9f4dc"
-          stroke="rgba(180,83,9,0.45)"
+          fill="#ffd9bc"
+          stroke="rgba(245,122,42,0.45)"
           stroke-width="1"
         />
         <!-- Pattern and group frames -->
@@ -178,17 +180,17 @@
           height="268"
           rx="8"
           fill="none"
-          stroke="rgba(91,104,115,0.55)"
+          stroke="rgba(106,93,87,0.55)"
           stroke-width="1"
           stroke-dasharray="4,4"
         />
         <text
           x="60"
           y="72"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
           ADAPTER · §3.3 · §8 DATABASE ENGINE
@@ -200,7 +202,7 @@
           y1="308"
           x2="300"
           y2="348"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
@@ -210,7 +212,7 @@
           y1="292"
           x2="672"
           y2="352"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
@@ -220,7 +222,7 @@
           y1="308"
           x2="464"
           y2="572"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ad2levelstore-triangle)"
@@ -231,7 +233,7 @@
           y1="292"
           x2="864"
           y2="572"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#ad2levelstore-triangle)"
@@ -242,7 +244,7 @@
           y1="308"
           x2="80"
           y2="836"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
@@ -252,7 +254,7 @@
           y1="496"
           x2="176"
           y2="836"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
@@ -262,7 +264,7 @@
           y1="496"
           x2="320"
           y2="836"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
@@ -270,92 +272,92 @@
         <path
           d="M340 496 L340 776 Q340 784 348 784 L632 784 Q640 784 640 792 L640 836"
           fill="none"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad2levelstore-open)"
         />
         <!-- Arrow labels and multiplicities -->
-        <rect x="306" y="314" width="32" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="306" y="314" width="32" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="322"
           y="323"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           USES
         </text>
-        <rect x="678" y="298" width="32" height="44" rx="2" fill="#e2ebf8" />
+        <rect x="678" y="298" width="32" height="44" rx="2" fill="#f7c3c7" />
         <text
           x="694"
           y="339"
-          fill="#7d8a94"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           USES
         </text>
-        <rect x="86" y="564" width="72" height="12" rx="2" fill="#efe7f8" />
+        <rect x="86" y="564" width="72" height="12" rx="2" fill="#c9eedd" />
         <text
           x="122"
           y="573"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           validators 1
         </text>
-        <rect x="182" y="608" width="84" height="12" rx="2" fill="#efe7f8" />
+        <rect x="182" y="608" width="84" height="12" rx="2" fill="#c9eedd" />
         <text
           x="224"
           y="617"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           RESTORES WITH
         </text>
-        <rect x="326" y="818" width="34" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="326" y="818" width="34" height="12" rx="2" fill="#ffd9bc" />
         <text
           x="343"
           y="827"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           MAPS
         </text>
-        <rect x="470" y="758" width="44" height="12" rx="2" fill="#efe7f8" />
+        <rect x="470" y="758" width="44" height="12" rx="2" fill="#c9eedd" />
         <text
           x="492"
           y="767"
-          fill="#7d8a94"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.06em"
         >
           BUILDS
         </text>
         <!-- Zone labels: the label of layer 3 sits on a mask of the zone fill; the labels of layers 2 and 1 sit clear of every line in their row, so they need no mask -->
-        <rect x="36" y="35" width="360" height="12" rx="2" fill="#e2ebf8" />
+        <rect x="36" y="35" width="360" height="12" rx="2" fill="#f7c3c7" />
         <text
           x="40"
           y="44"
-          fill="#1d4ed8"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 3 · INTERFACE ADAPTERS · src/adapters/persistence/
@@ -363,10 +365,10 @@
         <text
           x="476"
           y="548"
-          fill="#7e22ce"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 2 · USE CASES · src/application/
@@ -374,10 +376,10 @@
         <text
           x="336"
           y="812"
-          fill="#b45309"
+          fill="#2b2522"
           font-size="8"
           font-weight="500"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           letter-spacing="0.18em"
         >
           LAYER 1 · ENTITIES · src/domain/level/
@@ -389,18 +391,18 @@
           width="432"
           height="220"
           rx="6"
-          fill="rgba(15,111,116,0.05)"
-          stroke="#0f6f74"
+          fill="rgba(176,58,36,0.05)"
+          stroke="#b03a24"
           stroke-width="1"
         />
-        <rect x="64" y="88" width="432" height="60" rx="6" fill="rgba(15,111,116,0.10)" />
-        <rect x="64" y="140" width="432" height="8" fill="rgba(15,111,116,0.10)" />
+        <rect x="64" y="88" width="432" height="60" rx="6" fill="rgba(176,58,36,0.10)" />
+        <rect x="64" y="140" width="432" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="280"
           y="106"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -409,10 +411,10 @@
         <text
           x="280"
           y="124"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DrizzleLevelRepository
@@ -420,41 +422,41 @@
         <text
           x="280"
           y="138"
-          fill="#5b6873"
+          fill="#2b2522"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-6 · API-FR-04
         </text>
-        <line x1="64" y1="148" x2="496" y2="148" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="80" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="148" x2="496" y2="148" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="80" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - db: PersistenceDatabase
         </text>
-        <text x="80" y="180" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - validators: LevelValidators
         </text>
-        <line x1="64" y1="188" x2="496" y2="188" stroke="rgba(15,111,116,0.40)" stroke-width="1" />
-        <text x="80" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="64" y1="188" x2="496" y2="188" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
+        <text x="80" y="204" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + list(): Promise&lt;ListedLevels&gt;
         </text>
-        <text x="80" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="220" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + holds(gameId: GameId, levelId: LevelId): Promise&lt;boolean&gt;
         </text>
-        <text x="80" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="236" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + findFor(gameId: GameId, results: readonly LevelResult[]):
         </text>
-        <text x="102" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="252" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;readonly LevelDefinition[]&gt;
         </text>
-        <text x="80" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="80" y="268" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + update(gameId: GameId, levelId: LevelId,
         </text>
-        <text x="102" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="284" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           change: LevelChange):
         </text>
-        <text x="102" y="300" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="102" y="300" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;LevelDefinition, LevelProblem&gt;&gt;
         </text>
         <!-- Class: DrizzleUserRepository («repository»; no role label) -->
@@ -465,15 +467,15 @@
           height="204"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="724"
           y="106"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -482,10 +484,10 @@
         <text
           x="724"
           y="124"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           DrizzleUserRepository
@@ -493,38 +495,38 @@
         <text
           x="724"
           y="138"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           API-FR-01
         </text>
-        <line x1="560" y1="148" x2="888" y2="148" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="576" y="164" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="560" y1="148" x2="888" y2="148" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="576" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - db: PersistenceDatabase
         </text>
-        <line x1="560" y1="172" x2="888" y2="172" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="576" y="188" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="560" y1="172" x2="888" y2="172" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="576" y="188" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + findByUsername(username: Username):
         </text>
-        <text x="598" y="204" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="598" y="204" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;User | null&gt;
         </text>
-        <text x="576" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="576" y="220" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + isUsernameTaken(username: Username):
         </text>
-        <text x="598" y="236" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="598" y="236" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;boolean&gt;
         </text>
-        <text x="576" y="252" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="576" y="252" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + add(user: User):
         </text>
-        <text x="598" y="268" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="598" y="268" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;void, 'username-taken'&gt;&gt;
         </text>
-        <text x="576" y="284" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="576" y="284" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + exists(id: UserId): Promise&lt;boolean&gt;
         </text>
         <!-- Class: LevelRowMapper («mapper») -->
@@ -535,15 +537,15 @@
           height="148"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="276"
           y="366"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -552,10 +554,10 @@
         <text
           x="276"
           y="384"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelRowMapper
@@ -563,27 +565,19 @@
         <text
           x="276"
           y="398"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           DS-6
         </text>
-        <line x1="112" y1="408" x2="440" y2="408" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text
-          textLength="300"
-          lengthAdjust="spacingAndGlyphs"
-          x="128"
-          y="424"
-          fill="#17212a"
-          font-size="9"
-          font-family="'IBM Plex Mono', monospace"
-        >
+        <line x1="112" y1="408" x2="440" y2="408" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="128" y="424" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toStoredLevel(row: LevelRow, validators: LevelValidators):
         </text>
-        <text x="150" y="440" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="150" y="440" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           StoredLevel
         </text>
         <text
@@ -591,16 +585,16 @@
           lengthAdjust="spacingAndGlyphs"
           x="128"
           y="456"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="9"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
         >
           + toListedLevels(rows: readonly LevelRow[], validators: LevelValidators):
         </text>
-        <text x="150" y="472" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="150" y="472" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ListedLevels
         </text>
-        <text x="128" y="488" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="128" y="488" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRow(level: LevelDefinition): LevelRow
         </text>
         <!-- Class: UserRowMapper («mapper») -->
@@ -611,15 +605,15 @@
           height="88"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="692"
           y="370"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -628,19 +622,19 @@
         <text
           x="692"
           y="388"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UserRowMapper
         </text>
-        <line x1="560" y1="400" x2="824" y2="400" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="576" y="416" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="560" y1="400" x2="824" y2="400" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="576" y="416" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toEntity(row: UserRow): User
         </text>
-        <text x="576" y="432" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="576" y="432" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRow(user: User): UserRow
         </text>
         <!-- Class: LevelRepository («interface» «port» «repository»; Part 2, view 3 draws its use cases) -->
@@ -651,15 +645,15 @@
           height="180"
           rx="6"
           fill="#ffffff"
-          stroke="#17212a"
+          stroke="#2b2522"
           stroke-width="1"
         />
         <text
           x="548"
           y="590"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
@@ -668,10 +662,10 @@
         <text
           x="548"
           y="608"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelRepository
@@ -679,34 +673,34 @@
         <text
           x="548"
           y="622"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
         >
           PART 2 · VIEW 3 · the operations of its four roles · #193
         </text>
-        <line x1="352" y1="632" x2="744" y2="632" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
-        <text x="368" y="648" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <line x1="352" y1="632" x2="744" y2="632" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
+        <text x="368" y="648" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + list(): Promise&lt;ListedLevels&gt;
         </text>
-        <text x="368" y="664" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="664" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + holds(gameId: GameId, levelId: LevelId): Promise&lt;boolean&gt;
         </text>
-        <text x="368" y="680" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="680" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + findFor(gameId: GameId, results: readonly LevelResult[]):
         </text>
-        <text x="390" y="696" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="390" y="696" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;readonly LevelDefinition[]&gt;
         </text>
-        <text x="368" y="712" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="368" y="712" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + update(gameId: GameId, levelId: LevelId,
         </text>
-        <text x="390" y="728" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="390" y="728" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           change: LevelChange):
         </text>
-        <text x="390" y="744" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+        <text x="390" y="744" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           Promise&lt;Result&lt;LevelDefinition, LevelProblem&gt;&gt;
         </text>
         <!-- Class: UserRepository (PART 2 · VIEW 4) -->
@@ -717,16 +711,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="880"
           y="590"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -735,10 +729,10 @@
         <text
           x="880"
           y="608"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           UserRepository
@@ -751,16 +745,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="160"
           y="854"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -769,10 +763,10 @@
         <text
           x="160"
           y="872"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelValidators
@@ -785,16 +779,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="404"
           y="854"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -803,10 +797,10 @@
         <text
           x="404"
           y="872"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           LevelDefinition
@@ -819,16 +813,16 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="4,3"
         />
         <text
           x="640"
           y="854"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.14em"
         >
@@ -837,10 +831,10 @@
         <text
           x="640"
           y="872"
-          fill="#17212a"
+          fill="#2b2522"
           font-size="12"
           font-weight="600"
-          font-family="'IBM Plex Sans', sans-serif"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           StoredLevel
@@ -853,88 +847,46 @@
           height="18"
           rx="2"
           fill="#ffffff"
-          stroke="#5b6873"
+          stroke="#6a5d57"
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
         <text
           x="484"
           y="838"
-          fill="#5b6873"
+          fill="#6a5d57"
           font-size="8.5"
-          font-family="'IBM Plex Mono', monospace"
+          font-family="'Young Serif', serif"
           text-anchor="middle"
         >
           TSection
         </text>
         <!-- Footnote -->
-        <text
-          x="24"
-          y="1028"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1028" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           LevelRowMapper.toStoredLevel() builds the valid and the broken state of StoredLevel
           through its factories, and DrizzleLevelRepository builds the absent state (#293).
         </text>
-        <text
-          x="24"
-          y="932"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="932" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           DrizzleLevelRepository is the adapter of the LevelRepository port over the levels table of
           DS-6 (API-FR-04).
         </text>
-        <text
-          x="24"
-          y="948"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="948" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           The levels table keeps one row per gameId and levelId, with order, version, topology and
           one JSON column for the typed section (DS-6).
         </text>
-        <text
-          x="24"
-          y="964"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="964" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           LevelRowMapper restores each row through the validator that LevelValidators finds for its
           gameId, so every level that it gives is valid.
         </text>
-        <text
-          x="24"
-          y="980"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="980" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           A row that no validator accepts is a broken row: list() gives it apart, findFor() gives no
           level for it, and update() passes it to the change as the broken state (#147).
         </text>
-        <text
-          x="24"
-          y="996"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="996" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           update() locks each level in one transaction, as the progress store does, and its change
           asks decideReplace() of the incoming level (#174).
         </text>
-        <text
-          x="24"
-          y="1012"
-          fill="#5b6873"
-          font-size="11"
-          font-family="'IBM Plex Sans', sans-serif"
-        >
+        <text x="24" y="1012" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
           LevelRepository takes its four operations from its roles LevelLister, LevelHolder,
           LevelFinder and LevelUpdater, one per use case (Part 2, view 3; decision 23, #193).
         </text>
@@ -945,15 +897,15 @@
             y1="1020"
             x2="1016"
             y2="1020"
-            stroke="rgba(23,33,42,0.10)"
+            stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
             y="1038"
-            fill="#5b6873"
+            fill="#6a5d57"
             font-size="8"
-            font-family="'IBM Plex Mono', monospace"
+            font-family="'Young Serif', serif"
             letter-spacing="0.18em"
           >
             LEGEND
@@ -963,18 +915,12 @@
             y1="1056"
             x2="52"
             y2="1056"
-            stroke="#17212a"
+            stroke="#2b2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#ad2levelstore-triangle)"
           />
-          <text
-            x="60"
-            y="1060"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="60" y="1060" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
@@ -982,17 +928,11 @@
             y1="1056"
             x2="156"
             y2="1056"
-            stroke="#5b6873"
+            stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#ad2levelstore-open)"
           />
-          <text
-            x="164"
-            y="1060"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="164" y="1060" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute across layers, parameter, return, local or new
           </text>
           <rect
@@ -1002,17 +942,11 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#5b6873"
+            stroke="#6a5d57"
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text
-            x="516"
-            y="1060"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="516" y="1060" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
@@ -1021,8 +955,8 @@
             width="20"
             height="12"
             rx="2"
-            fill="#e2ebf8"
-            stroke="rgba(29,78,216,0.40)"
+            fill="#f7c3c7"
+            stroke="rgba(232,112,138,0.40)"
             stroke-width="1"
           />
           <rect
@@ -1031,8 +965,8 @@
             width="20"
             height="12"
             rx="2"
-            fill="#efe7f8"
-            stroke="rgba(126,34,206,0.40)"
+            fill="#c9eedd"
+            stroke="rgba(54,181,135,0.40)"
             stroke-width="1"
           />
           <rect
@@ -1041,17 +975,11 @@
             width="20"
             height="12"
             rx="2"
-            fill="#f9f4dc"
-            stroke="rgba(180,83,9,0.45)"
+            fill="#ffd9bc"
+            stroke="rgba(245,122,42,0.45)"
             stroke-width="1"
           />
-          <text
-            x="104"
-            y="1085"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="104" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zones · Clean layers, outer on top
           </text>
           <rect
@@ -1061,17 +989,11 @@
             height="12"
             rx="2"
             fill="none"
-            stroke="rgba(91,104,115,0.55)"
+            stroke="rgba(106,93,87,0.55)"
             stroke-width="1"
             stroke-dasharray="4,4"
           />
-          <text
-            x="324"
-            y="1085"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="324" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Dashed frame · pattern or group
           </text>
           <rect
@@ -1080,18 +1002,12 @@
             width="28"
             height="12"
             rx="2"
-            fill="rgba(15,111,116,0.10)"
-            stroke="#0f6f74"
+            fill="rgba(176,58,36,0.10)"
+            stroke="#b03a24"
             stroke-width="1"
           />
-          <text
-            x="530"
-            y="1085"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
-            Teal · focal class
+          <text x="530" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+            Red · focal class
           </text>
           <rect
             x="640"
@@ -1100,17 +1016,11 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#5b6873"
+            stroke="#6a5d57"
             stroke-width="1"
             stroke-dasharray="4,3"
           />
-          <text
-            x="676"
-            y="1085"
-            fill="#5b6873"
-            font-size="8.5"
-            font-family="'IBM Plex Sans', sans-serif"
-          >
+          <text x="676" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Dashed class · detailed in another view
           </text>
         </g>
