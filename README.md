@@ -1,6 +1,8 @@
 <!-- The banner comes from brand/tools/profile-assets/gen.py --repo hexablock-api in Hexablock-Suite/.github. Regenerate it there; do not edit the SVG files by hand. -->
 <img src="docs/assets/banner-light.svg" alt="HexaBlock API. REST backend: users, progress, leaderboards and level definitions, with Drizzle and OpenAPI docs." width="100%">
 
+The [docs of the suite](https://hexablock-suite.github.io/.github/docs/), the [docs of this repository](https://hexablock-suite.github.io/.github/docs/hexablock-api/) and the [class diagram explorer](https://hexablock-suite.github.io/.github/diagram/) are on the [HexaBlock Suite site](https://hexablock-suite.github.io/.github/).
+
 # HexaBlock API
 
 ## Project Title & Badges
