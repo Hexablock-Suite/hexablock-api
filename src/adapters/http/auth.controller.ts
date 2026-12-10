@@ -22,10 +22,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import {
-  AUTHENTICATE_TOKEN,
-  type AuthenticateToken,
-} from '../../application/auth/authenticate-token.use-case.js';
+import type { ProtectedGetCurrentUser } from '../../application/aspects/protected-ports.js';
+import { GET_CURRENT_USER } from '../../application/auth/get-current-user.use-case.js';
 import { LOGIN, type Login, type LoginProblem } from '../../application/auth/login.use-case.js';
 import {
   REGISTER_USER,
@@ -46,23 +44,25 @@ import { TOO_MANY_REQUESTS } from './too-many-requests.response.js';
 import { UNAUTHORIZED } from './unauthorized.response.js';
 
 // Sign-up, sign-in and the signed-in user (API-FR-01). Sign-up and sign-in
-// need no token, because the player has no token yet. GET /auth/me calls
-// AuthenticateToken, which is the check of the session itself, and the
-// controller answers a request with no token (SES-06). ThrottlerGuard limits
-// the requests of each client to sign-up and to sign-in, so a client cannot
-// spend the CPU of the scrypt hash without bound (#170). A request over the
-// limit answers 429 before the use case runs. AppModule reads the limit from
-// the configuration. AuthDtoMapper builds the request of each use case and
-// each answer, so the controller holds no translation code (decision 12). A
-// request that the mapper rejects and a failed Result become an
-// HttpException, and HttpErrorFilter answers it with ErrorDto (API-FR-06).
+// need no token, because the player has no token yet. GET /auth/me calls the
+// protected GetCurrentUser port with the token and the input that
+// AuthDtoMapper builds. SessionAspect checks the session and gives each
+// session failure, so the controller decides none (SES-06, #471).
+// ThrottlerGuard limits the requests of each client to sign-up and to
+// sign-in, so a client cannot spend the CPU of the scrypt hash without bound
+// (#170). A request over the limit answers 429 before the use case runs.
+// AppModule reads the limit from the configuration. AuthDtoMapper builds the
+// request of each use case and each answer, so the controller holds no
+// translation code (decision 12). A request that the mapper rejects and a
+// failed Result become an HttpException, and HttpErrorFilter answers it with
+// ErrorDto (API-FR-06).
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
     @Inject(REGISTER_USER) private readonly register: RegisterUser,
     @Inject(LOGIN) private readonly login: Login,
-    @Inject(AUTHENTICATE_TOKEN) private readonly authenticate: AuthenticateToken,
+    @Inject(GET_CURRENT_USER) private readonly currentUser: ProtectedGetCurrentUser,
   ) {}
 
   @Post('register')
@@ -129,10 +129,8 @@ export class AuthController {
   @ApiOkResponse({ type: CurrentUserDto, description: 'The token is valid.' })
   @ApiUnauthorizedResponse(UNAUTHORIZED)
   async me(@BearerToken() token: SessionToken | undefined): Promise<CurrentUserDto> {
-    if (token === undefined) {
-      throw httpErrorOfSessionFailure({ kind: 'missing-token' });
-    }
-    const result = await this.authenticate.execute(token);
+    const input = AuthDtoMapper.toCurrentUserInput();
+    const result = await this.currentUser.execute({ token, input });
     if (!result.ok) {
       throw httpErrorOfSessionFailure(result.error);
     }

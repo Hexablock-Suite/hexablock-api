@@ -40,4 +40,4 @@ GitHub shows a D2 file as text and does not draw it. The program `d2` draws one 
 | [view-uc-1-contract.d2](view-uc-1-contract.d2) | 9 | 10 |
 | [view-uc-2-progress.d2](view-uc-2-progress.d2) | 14 | 12 |
 | [view-uc-3-levels.d2](view-uc-3-levels.d2) | 15 | 14 |
-| [view-uc-4-account.d2](view-uc-4-account.d2) | 11 | 12 |
+| [view-uc-4-account.d2](view-uc-4-account.d2) | 13 | 13 |

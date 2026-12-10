@@ -12,9 +12,10 @@ import type { SessionToken } from './session-token.js';
 export type TokenProblem = { readonly kind: 'invalid-token' };
 
 // Input port of the token check (API-FR-01). SessionAspect calls it for each
-// protected operation, and AuthController calls it for GET /auth/me. Neither
-// calls TokenIssuer (decision 14 of docs/architecture/classes.md). It binds
-// UseCase, so one aspect can wrap it (decision 7).
+// protected operation, GET /auth/me too (#471). No controller calls it, and
+// SessionAspect does not call TokenIssuer (decision 14 of
+// docs/architecture/classes.md). It binds UseCase, so one aspect can wrap it
+// (decision 7).
 export type AuthenticateToken = UseCase<SessionToken, Result<UserId, TokenProblem>>;
 
 export const AUTHENTICATE_TOKEN = Symbol('AuthenticateToken');

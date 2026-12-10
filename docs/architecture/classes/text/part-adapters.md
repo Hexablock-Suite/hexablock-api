@@ -137,6 +137,7 @@ namespace Layer_3_Interface_adapters {
     <<mapper>>
     +toRegisterRequest(body: unknown) Result#lt;RegisterUserRequest, string[]#gt;
     +toLoginRequest(body: unknown) Result#lt;LoginRequest, string[]#gt;
+    +toCurrentUserInput() Result#lt;GetCurrentUserInput, InvalidInput#gt;
     +toTokenDto(token: SessionToken) TokenDto
     +toCurrentUserDto(userId: UserId) CurrentUserDto
   }
@@ -144,8 +145,8 @@ namespace Layer_3_Interface_adapters {
     <<controller>>
     -register: RegisterUser
     -login: Login
-    -authenticate: AuthenticateToken
-    +constructor(register: RegisterUser, login: Login, authenticate: AuthenticateToken)
+    -currentUser: ProtectedGetCurrentUser
+    +constructor(register: RegisterUser, login: Login, currentUser: ProtectedGetCurrentUser)
     +signUp(body: CredentialsDto) Promise#lt;void#gt;
     +signIn(body: LoginDto) Promise#lt;TokenDto#gt;
     +me(token: SessionToken | undefined) Promise#lt;CurrentUserDto#gt;
@@ -316,24 +317,30 @@ LevelsDto --> LevelDto : levels 0..*
 
 Lines from these types to a type of another diagram:
 
-- `AuthController` use `AuthenticateToken`: `authenticate 1`
+- `AuthController` use `GetCurrentUserInput`: `me()`
+- `AuthController` use `InvalidInput`: `me()`
 - `AuthController` use `Login`: `login 1`
 - `AuthController` use `LoginDto`: `signIn()`
 - `AuthController` use `LoginProblem`: `signIn()`
 - `AuthController` use `LoginRequest`: `signIn()`
+- `AuthController` use `MissingToken`: `me()`
+- `AuthController` use `ProtectedGetCurrentUser`: `currentUser 1`
 - `AuthController` use `RegisterProblem`: `signUp()`
 - `AuthController` use `RegisterUser`: `register 1`
 - `AuthController` use `RegisterUserRequest`: `signUp()`
 - `AuthController` use `Result`: `signUp(), signIn(), me()`
+- `AuthController` use `SessionFailure`: `me()`
 - `AuthController` use `SessionToken`: `me()`
 - `AuthController` use `TokenDto`: `signIn()`
 - `AuthController` use `TokenProblem`: `me()`
 - `AuthController` use `UserId`: `signUp(), me()`
+- `AuthDtoMapper` use `GetCurrentUserInput`: `toCurrentUserInput()`
+- `AuthDtoMapper` use `InvalidInput`: `toCurrentUserInput()`
 - `AuthDtoMapper` use `LoginRequest`: `toLoginRequest()`
 - `AuthDtoMapper` use `Password`: `toRegisterRequest()`
 - `AuthDtoMapper` use `PasswordAttempt`: `toLoginRequest()`
 - `AuthDtoMapper` use `RegisterUserRequest`: `toRegisterRequest()`
-- `AuthDtoMapper` use `Result`: `toRegisterRequest(), toLoginRequest()`
+- `AuthDtoMapper` use `Result`: `toRegisterRequest(), toLoginRequest(), toCurrentUserInput()`
 - `AuthDtoMapper` use `SessionToken`: `toTokenDto()`
 - `AuthDtoMapper` use `TokenDto`: `toTokenDto()`
 - `AuthDtoMapper` use `UserId`: `toCurrentUserDto()`
