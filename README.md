@@ -878,6 +878,34 @@ a running daemon, so it also lives only in the job. Neither check is part of the
 `package.json`, and rule R-verify-parity of [AGENTS.md](AGENTS.md) names both steps with their
 reason.
 
+### Secret scan of the history
+
+The CI job `secrets` checks for secrets
+([#468](https://github.com/Hexablock-Suite/hexablock-api/issues/468)). On every pull request and
+every push to `main`, it checks out the whole history (`fetch-depth: 0`), downloads the release
+8.30.1 of [gitleaks](https://github.com/gitleaks/gitleaks), checks the SHA-256 that
+`.github/workflows/ci.yml` pins, and scans every commit behind `HEAD`, not only the last one. The
+repository is private, so the scan finds a secret before anyone outside the team sees it. gitleaks
+is no package of `package.json`, so the scan lives only in CI (rule R-verify-parity). With that
+release on your `PATH`, this command repeats it:
+
+```bash
+gitleaks git --redact --no-banner --exit-code 1 --log-opts=HEAD .
+```
+
+When the job finds a secret:
+
+1. Rotate the secret first: revoke it where it was issued and give the service a new value. The
+   secret is in the history from its first push, so a removal alone does not make it safe.
+2. Then remove it from the branch, and keep the new value out of git.
+3. A rotated secret that already reached `main` stays in its history. Add its fingerprint to
+   [`.gitleaksignore`](.gitleaksignore), with a `#` line above it that says when the team
+   rotated it.
+
+[`.gitleaksignore`](.gitleaksignore) also holds each finding that is no secret, such as the
+placeholder token of the NestJS template badge, with its reason above it. A fingerprint reads
+`commit:file:rule:line`, and `--report-format json` gives it in the field `Fingerprint`.
+
 ## AI Usage Documentation
 
 The team used two AI tools. Claude Code, with the models Claude Opus 5.5 and Claude Fable 5.2, wrote most logged tasks: the tests first and then the code, the architecture documents, the class views and the flows, and the requirement and decision records. OpenCode, with the model GLM-5.3-Flash, wrote eight issues between 2026-11-21 and 2026-11-26, tests first. Each row of the log gives what the AI produced and what the team changed. The full log lives in [AI_USAGE.md](AI_USAGE.md).
