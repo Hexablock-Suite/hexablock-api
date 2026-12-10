@@ -202,11 +202,11 @@ Example answer of `GET /v1/leaderboard/hexa-fit/levels/fit-01`:
 
 ## How to read the class view
 
-- The zones are the Clean layers, with the colors of [layers.md](layers.md): light blue for layer 3, purple for layer 2 and yellow for layer 1. Dark blue marks layer 4, which no flow touches. The outer layer is at the top, so every dependency between layers points down.
+- The zones are the Clean layers, with the colors of [layers.md](layers.md): pink for layer 3, green for layer 2 and orange for layer 1. Blue marks layer 4, which no flow touches. The outer layer is at the top, so every dependency between layers points down.
 - The lines follow the notation of [classes.md](classes.md). A use arrow joins two layers. A realization joins an adapter to its port. A filled diamond joins the root of an aggregate to each internal entity, a hollow diamond joins a decorator to the type that it wraps, and every other attribute, another GoF pattern included, is a use arrow (decision 13 of [classes.md](classes.md)). The flows draw no internal entity and no line from a decorator to the type that it wraps, so they draw no diamond: `PlayerProgress` keeps its `LevelResult` values through a use arrow labelled `levelResults 0..*`. The box of an aspect names what it wraps. Flow 3 draws a use arrow `entries 0..*` from `LevelValidators` to `LevelValidator`.
 - A dashed frame labelled `Aggregate` marks the boundary of an aggregate, as in [classes.md](classes.md). Flow 1 frames `PlayerProgress` with `ProgressKey`, `LevelResult` and `SyncInstant`. Flows 2 and 3 draw the root of their aggregate, `User` or `LevelDefinition`, as a full class with no member, so the frame encloses the root alone. Views 1.3, 1.2 and 1.5 of [classes.md](classes.md) draw the members.
 - The views draw the input ports, such as `SyncProgress`, `Login`, `UpdateLevels` and `AuthenticateToken`, as interface boxes, not as lollipops. A box lets the controller and the session aspect point at the port they hold. The `execute()` member of each input port is the one of its use case: every input port binds `UseCase` (decision 7).
-- The teal class is the focal class: the use case.
+- The red class is the focal class: the use case.
 - A flow view shows more than the seven classes of the other views, because it follows one request through every layer.
 - A flow view draws only the bands of the layers that its use case touches. No flow has a class in layer 4: every adapter of a port lives in layer 3 (#212, option C). So each flow draws three bands.
 
