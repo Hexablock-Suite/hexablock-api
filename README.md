@@ -886,7 +886,9 @@ every push to `main`, it checks out the whole history (`fetch-depth: 0`), downlo
 8.30.1 of [gitleaks](https://github.com/gitleaks/gitleaks), checks the SHA-256 that
 `.github/workflows/ci.yml` pins, and scans every commit behind `HEAD`, not only the last one. The
 repository is private, so the scan finds a secret before anyone outside the team sees it. gitleaks
-is no package of `package.json`, so the scan lives only in CI (rule R-verify-parity). With that
+is no package of `package.json`, so the scan lives only in CI (rule R-verify-parity). The job is
+not a required check of `main` yet: the repository owner adds it to the ruleset
+`main-delivery-gate`. With that
 release on your `PATH`, this command repeats it:
 
 ```bash
@@ -900,7 +902,8 @@ When the job finds a secret:
 2. Then remove it from the branch, and keep the new value out of git.
 3. A rotated secret that already reached `main` stays in its history. Add its fingerprint to
    [`.gitleaksignore`](.gitleaksignore), with a `#` line above it that says when the team
-   rotated it.
+   rotated it. A reviewer checks each new line of that file in its pull request, because a pull
+   request can change the file that its own scan reads.
 
 [`.gitleaksignore`](.gitleaksignore) also holds each finding that is no secret, such as the
 placeholder token of the NestJS template badge, with its reason above it. A fingerprint reads
