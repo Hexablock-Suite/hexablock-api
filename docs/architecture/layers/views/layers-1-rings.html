@@ -81,7 +81,7 @@
           west border, Clock, Stopwatch, Logger, TokenIssuer, PasswordHasher and UserIdGenerator are
           implemented by SystemClock, PerformanceStopwatch, NestLogger, JwtTokenIssuer,
           ScryptPasswordHasher and RandomUserIdGenerator, grouped by the folders clock, logging, jwt
-          and crypto. On the south border, the nine input ports are implemented by the use cases and
+          and crypto. On the south border, the ten input ports are implemented by the use cases and
           called by the four controllers of the http folder. Arrows on both sides point toward the
           centre, because every source dependency points inward.
         </desc>
@@ -283,7 +283,7 @@
           font-family="'IBM Plex Sans', sans-serif"
           text-anchor="middle"
         >
-          src/application/ · nine use cases
+          src/application/ · ten use cases
         </text>
         <text
           x="520"
@@ -922,9 +922,9 @@
         <!-- Input ports of layer 2 and the controllers of layer 3 that call them, on the south border -->
         <rect
           x="380.0"
-          y="658.0"
+          y="645.0"
           width="292"
-          height="62"
+          height="75"
           rx="6"
           fill="#ffffff"
           stroke="rgba(126,34,206,0.75)"
@@ -932,7 +932,7 @@
         />
         <text
           x="384"
-          y="671"
+          y="658"
           fill="#7e22ce"
           font-size="7.5"
           font-family="'IBM Plex Mono', monospace"
@@ -942,7 +942,7 @@
         </text>
         <text
           x="386"
-          y="685"
+          y="672"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -951,7 +951,7 @@
         </text>
         <text
           x="386"
-          y="698"
+          y="685"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -960,7 +960,7 @@
         </text>
         <text
           x="386"
-          y="711"
+          y="698"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -968,8 +968,17 @@
           AuthenticateToken
         </text>
         <text
+          x="386"
+          y="711"
+          fill="#17212a"
+          font-size="9.5"
+          font-family="'IBM Plex Sans', sans-serif"
+        >
+          GetCurrentUser
+        </text>
+        <text
           x="478"
-          y="685"
+          y="672"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -978,7 +987,7 @@
         </text>
         <text
           x="478"
-          y="698"
+          y="685"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -987,7 +996,7 @@
         </text>
         <text
           x="478"
-          y="711"
+          y="698"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -996,7 +1005,7 @@
         </text>
         <text
           x="550"
-          y="685"
+          y="672"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1005,7 +1014,7 @@
         </text>
         <text
           x="550"
-          y="698"
+          y="685"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"
@@ -1014,7 +1023,7 @@
         </text>
         <text
           x="550"
-          y="711"
+          y="698"
           fill="#17212a"
           font-size="9.5"
           font-family="'IBM Plex Sans', sans-serif"

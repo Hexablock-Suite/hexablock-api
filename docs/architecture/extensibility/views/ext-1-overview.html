@@ -79,27 +79,27 @@
           LoggingAspect reads for the duration of each call (#181). The aspects frame holds
           SessionAspect, UseCaseAspect, LoggingAspect and AuthorizationAspect (#180), each with the
           stereotype «aspect», and UseCaseAspect carries «abstract» «aspect» (#182). SessionAspect
-          implements UseCase and the five protected ports of one box, ProtectedSyncProgress,
-          ProtectedGetProgress, ProtectedGetGlobalLeaderboard, ProtectedGetLevelLeaderboard and
-          ProtectedUpdateLevels, which the controllers hold (#331). The box of the HTTP controllers
-          lists the input ports of each one, two or three. No line starts or ends on a dashed frame.
-          UseCase carries only the interface stereotype. UpdateLevelsUseCase holds LevelUpdater, the
-          role of LevelRepository that it calls, through a use arrow levels 1, and LevelRepository
-          extends LevelUpdater (#193), and LevelValidators holds LevelValidator through a use arrow
-          entries 0..*. A dashed frame labelled Aggregate encloses the LevelDefinition root alone.
-          The NEW TOPOLOGY frame holds Topologies, which holds Topology through a use arrow entries
-          0..*. The footnote says that every input port binds UseCase, that LevelDefinition keeps
-          its fields private, that FitSection and SortSection are value objects, that
-          LeaderboardEntry is a response type of layer 2 and that Standing is a value object of
-          layer 1, that a new variant with level files adds a section DTO and leaves the use cases,
-          the aggregate and the ports unchanged, that a section rule of its own adds a code to
-          CLIENT_CODES in level-problem.ts, and it names the DTO mappers and the four roles of
-          LevelRepository with their operations, which other views draw. Teal boxes mark the
-          extension points: UseCase, five of the six driver ports, the five output ports,
-          LevelValidator and Topology. The sixth driver port, UserIdGenerator, has no box in this
-          view, and the footnote says so. The footnote also says that a new topology implements
-          Topology and adds one entry of Topologies, that Fit and Sort have level files and that
-          Lines and Merge have none.
+          implements UseCase and the six protected ports of one box, ProtectedSyncProgress,
+          ProtectedGetProgress, ProtectedGetGlobalLeaderboard, ProtectedGetLevelLeaderboard,
+          ProtectedUpdateLevels and ProtectedGetCurrentUser, which the controllers hold (#331,
+          #471). The box of the HTTP controllers lists the input ports of each one, two or three. No
+          line starts or ends on a dashed frame. UseCase carries only the interface stereotype.
+          UpdateLevelsUseCase holds LevelUpdater, the role of LevelRepository that it calls, through
+          a use arrow levels 1, and LevelRepository extends LevelUpdater (#193), and LevelValidators
+          holds LevelValidator through a use arrow entries 0..*. A dashed frame labelled Aggregate
+          encloses the LevelDefinition root alone. The NEW TOPOLOGY frame holds Topologies, which
+          holds Topology through a use arrow entries 0..*. The footnote says that every input port
+          binds UseCase, that LevelDefinition keeps its fields private, that FitSection and
+          SortSection are value objects, that LeaderboardEntry is a response type of layer 2 and
+          that Standing is a value object of layer 1, that a new variant with level files adds a
+          section DTO and leaves the use cases, the aggregate and the ports unchanged, that a
+          section rule of its own adds a code to CLIENT_CODES in level-problem.ts, and it names the
+          DTO mappers and the four roles of LevelRepository with their operations, which other views
+          draw. Teal boxes mark the extension points: UseCase, five of the six driver ports, the
+          five output ports, LevelValidator and Topology. The sixth driver port, UserIdGenerator,
+          has no box in this view, and the footnote says so. The footnote also says that a new
+          topology implements Topology and adds one entry of Topologies, that Fit and Sort have
+          level files and that Lines and Merge have none.
         </desc>
         <defs>
           <marker
@@ -877,7 +877,7 @@
           AuthController: RegisterUser, Login,
         </text>
         <text x="446" y="329" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          AuthenticateToken
+          ProtectedGetCurrentUser
         </text>
         <text x="424" y="344" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ProgressController: ProtectedSyncProgress,
@@ -1405,7 +1405,7 @@
           x="400"
           y="664"
           width="184"
-          height="184"
+          height="200"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1420,7 +1420,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «use case» × 8
+          «use case» × 9
         </text>
         <text
           x="488"
@@ -1444,18 +1444,21 @@
           AuthenticateTokenUseCase
         </text>
         <text x="416" y="776" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          SyncProgressUseCase
+          GetCurrentUserUseCase
         </text>
         <text x="416" y="792" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GetProgressUseCase
+          SyncProgressUseCase
         </text>
         <text x="416" y="808" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GetGlobalLeaderboardUseCase
+          GetProgressUseCase
         </text>
         <text x="416" y="824" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          GetLevelLeaderboardUseCase
+          GetGlobalLeaderboardUseCase
         </text>
         <text x="416" y="840" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          GetLevelLeaderboardUseCase
+        </text>
+        <text x="416" y="856" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           GetLevelsUseCase
         </text>
         <!-- UpdateLevelsUseCase -->
@@ -1702,7 +1705,7 @@
           x="64"
           y="912"
           width="248"
-          height="136"
+          height="152"
           rx="6"
           fill="#ffffff"
           stroke="#17212a"
@@ -1716,7 +1719,7 @@
           font-family="'IBM Plex Mono', monospace"
           text-anchor="middle"
         >
-          «interface» «input port» × 5
+          «interface» «input port» × 6
         </text>
         <text
           x="188"
@@ -1744,6 +1747,9 @@
         </text>
         <text x="80" y="1040" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
           ProtectedUpdateLevels
+        </text>
+        <text x="80" y="1056" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
+          ProtectedGetCurrentUser
         </text>
         <!-- SessionAspect («aspect», #331) -->
         <rect
@@ -1850,7 +1856,7 @@
             font-size="11"
             font-family="'IBM Plex Sans', sans-serif"
           >
-            The application core sits in the center: UseCase, the nine use cases and the ports they
+            The application core sits in the center: UseCase, the ten use cases and the ports they
             own (Q10). Each dashed frame is one extension axis, and a new
           </text>
           <text
@@ -2002,7 +2008,7 @@
             font-family="'IBM Plex Sans', sans-serif"
           >
             Each protected port is UseCase over a SessionRequest, and SessionAspect implements all
-            five: it checks the session, then calls the use case that it
+            six: it checks the session, then calls the use case that it
           </text>
           <text
             x="24"
