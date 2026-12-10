@@ -1,0 +1,49 @@
+name: site-dispatch
+
+# Starts the build of the site of the suite after each push to main
+# (Hexablock-Suite/.github#29). The site publishes the README, docs/ and the class model of main
+# of this repository, so each push can change it. Without this workflow, the site waits for its
+# 6-hour schedule.
+# The GitHub App hexablock-site-dispatcher has one permission, Actions read and write, and only
+# the repository Hexablock-Suite/.github installs it. So its token can start a workflow of that
+# repository and can read or change no code.
+on:
+  push:
+    branches: [main]
+
+# The job needs no GITHUB_TOKEN permission: the token of the App does the call.
+permissions: {}
+
+# Two quick pushes need one build. A new push cancels the dispatch of the push before it,
+# when that dispatch has not ended.
+concurrency:
+  group: site-dispatch
+  cancel-in-progress: true
+
+jobs:
+  dispatch:
+    name: dispatch
+    # The repository variable CI_RUNNER selects the runner, as in ci.yml.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER) }}
+    timeout-minutes: 5
+    steps:
+      - name: Create a token that starts the site workflow
+        id: dispatcher
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SITE_DISPATCH_CLIENT_ID }}
+          private-key: ${{ secrets.SITE_DISPATCH_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: .github
+          permission-actions: write
+      # The site workflow builds from main of both product repositories, so the call sends no input.
+      - name: Start the site workflow of Hexablock-Suite/.github
+        env:
+          GH_TOKEN: ${{ steps.dispatcher.outputs.token }}
+        run: |
+          curl --silent --show-error --fail-with-body -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            -d '{"ref":"main"}' \
+            https://api.github.com/repos/Hexablock-Suite/.github/actions/workflows/class-diagram-site.yml/dispatches
