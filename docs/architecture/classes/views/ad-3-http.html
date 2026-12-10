@@ -74,8 +74,8 @@
           each holding the input ports it calls, the Leaderboard controller with one input port per
           board (#218), the AuthDtoMapper that AuthController uses to build each request and each
           answer, among them the RegisterUserRequest and the LoginRequest, the LeaderboardDtoMapper
-          that LeaderboardController uses to build each board request and each answer, the
-          AuthenticateToken input port that AuthController holds for GET /v1/auth/me, the protected
+          that LeaderboardController uses to build each board request and each answer, the protected
+          GetCurrentUser port that AuthController calls for GET /v1/auth/me (#471), the protected
           ports that the progress, leaderboard and level update routes call with the session token
           and the input, which SessionAspect of layer 2 checks (#331), the LevelsDto that list()
           returns and update() takes, whose LevelDto rows each carry the section for the validator
@@ -299,7 +299,7 @@
           - login: Login
         </text>
         <text x="56" y="196" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
-          - authenticate: AuthenticateToken
+          - currentUser: ProtectedGetCurrentUser
         </text>
         <line x1="40" y1="204" x2="380" y2="204" stroke="rgba(23,33,42,0.22)" stroke-width="1" />
         <text x="56" y="220" fill="#17212a" font-size="9" font-family="'IBM Plex Mono', monospace">
@@ -794,7 +794,7 @@
           font-family="'IBM Plex Sans', sans-serif"
         >
           and the input that its mapper read. SessionAspect of layer 2 checks the token (decision
-          14, #331). AuthController calls AuthenticateToken itself
+          14, #331), on GET /v1/auth/me too:
         </text>
         <text
           x="24"
@@ -803,8 +803,8 @@
           font-size="11"
           font-family="'IBM Plex Sans', sans-serif"
         >
-          for GET /v1/auth/me. LevelDtoMapper builds the common part; the validator of its gameId
-          checks the section (Part 1, view 2).
+          AuthController calls ProtectedGetCurrentUser (#471). LevelDtoMapper builds the common
+          part; the validator of its gameId checks the section (Part 1, view 2).
         </text>
         <text
           x="24"

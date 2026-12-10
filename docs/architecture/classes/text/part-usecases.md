@@ -59,8 +59,14 @@ namespace Layer_2_Use_cases {
     -logExtraEntries(value: TValue) void
     -safely(write: #40;#41; =#gt; void) void
   }
+  class GetCurrentUserInput {
+    = Omit#lt;GetCurrentUserRequest, 'userId'#gt;
+  }
   class GetProgressInput {
     = Omit#lt;GetProgressRequest, 'userId'#gt;
+  }
+  class ProtectedGetCurrentUser {
+    = SessionUseCase#lt;GetCurrentUserInput, UserId, never#gt;
   }
   class ProtectedGetGlobalLeaderboard {
     = SessionUseCase#lt;GameId, GlobalLeaderboard, never#gt;
@@ -128,6 +134,8 @@ ExtraLogEntries --> ExtraLogEntry : uses
 LoggingAspect --> ExtraLogEntries : extraEntries 1
 LoggingAspect --> ExtraLogEntry : logExtraEntries()
 LoggingAspect --|> UseCaseAspect
+ProtectedGetCurrentUser --> GetCurrentUserInput : uses
+ProtectedGetCurrentUser --> SessionUseCase : uses
 ProtectedGetGlobalLeaderboard --> SessionUseCase : uses
 ProtectedGetLevelLeaderboard --> SessionUseCase : uses
 ProtectedGetProgress --> GetProgressInput : uses
@@ -157,6 +165,7 @@ Lines from these types to a type of another diagram:
 - `AuthorizationAspect` use `UseCase`: `constructor()`
 - `AuthorizedRequest` use `UserId`: `userId 1`
 - `ExtraLogEntry` use `UseCaseLogEntry`: `uses`
+- `GetCurrentUserInput` use `GetCurrentUserRequest`: `uses`
 - `GetProgressInput` use `GetProgressRequest`: `uses`
 - `LoggingAspect` use `Logger`: `logger 1`
 - `LoggingAspect` use `Result`: `«bind», constructor(), execute()`
@@ -164,6 +173,7 @@ Lines from these types to a type of another diagram:
 - `LoggingAspect` use `UseCase`: `constructor()`
 - `LoggingAspect` use `UseCaseLogEntry`: `execute()`
 - `LoggingAspect` use `UserId`: `execute()`
+- `ProtectedGetCurrentUser` use `UserId`: `uses`
 - `ProtectedGetGlobalLeaderboard` use `GameId`: `uses`
 - `ProtectedGetGlobalLeaderboard` use `GlobalLeaderboard`: `uses`
 - `ProtectedGetLevelLeaderboard` use `LevelBoardQuery`: `uses`
@@ -198,7 +208,9 @@ Lines from these types to a type of another diagram:
 | `ExtraLogEntries` | type |  | 2 | Use cases | `src/application/aspects/logging-aspect.ts` | |
 | `ExtraLogEntry` | type |  | 2 | Use cases | `src/application/aspects/logging-aspect.ts` | |
 | `LoggingAspect` | class | aspect | 2 | Use cases | `src/application/aspects/logging-aspect.ts` | |
+| `GetCurrentUserInput` | type |  | 2 | Use cases | `src/application/aspects/protected-ports.ts` | |
 | `GetProgressInput` | type |  | 2 | Use cases | `src/application/aspects/protected-ports.ts` | |
+| `ProtectedGetCurrentUser` | type |  | 2 | Use cases | `src/application/aspects/protected-ports.ts` | |
 | `ProtectedGetGlobalLeaderboard` | type |  | 2 | Use cases | `src/application/aspects/protected-ports.ts` | |
 | `ProtectedGetLevelLeaderboard` | type |  | 2 | Use cases | `src/application/aspects/protected-ports.ts` | |
 | `ProtectedGetProgress` | type |  | 2 | Use cases | `src/application/aspects/protected-ports.ts` | |
@@ -244,6 +256,17 @@ namespace Layer_2_Use_cases {
     +username: Username
     +password: Password
   }
+  class GetCurrentUser {
+    = UseCase#lt;GetCurrentUserRequest, Result#lt;UserId, never#gt;#gt;
+  }
+  class GetCurrentUserRequest {
+    <<interface>>
+    +userId: UserId
+  }
+  class GetCurrentUserUseCase {
+    <<use case>>
+    +execute(request: GetCurrentUserRequest) Promise#lt;Result#lt;UserId, never#gt;#gt;
+  }
   class Login {
     <<interface, input port>>
     = UseCase#lt;LoginRequest, Result#lt;SessionToken, LoginProblem#gt;#gt;
@@ -284,6 +307,9 @@ AuthenticateToken --> TokenProblem : uses
 AuthenticateTokenUseCase ..|> AuthenticateToken
 AuthenticateTokenUseCase --> SessionToken : execute()
 AuthenticateTokenUseCase --> TokenProblem : execute()
+GetCurrentUser --> GetCurrentUserRequest : uses
+GetCurrentUserUseCase ..|> GetCurrentUser
+GetCurrentUserUseCase --> GetCurrentUserRequest : execute()
 Login --> LoginProblem : uses
 Login --> LoginRequest : uses
 Login --> SessionToken : uses
@@ -307,6 +333,12 @@ Lines from these types to a type of another diagram:
 - `AuthenticateTokenUseCase` use `TokenIssuer`: `tokens 1`
 - `AuthenticateTokenUseCase` use `UserId`: `execute()`
 - `AuthenticateTokenUseCase` use `UserRepository`: `users 1`
+- `GetCurrentUser` use `Result`: `uses`
+- `GetCurrentUser` use `UseCase`: `uses`
+- `GetCurrentUser` use `UserId`: `uses`
+- `GetCurrentUserRequest` use `UserId`: `userId 1`
+- `GetCurrentUserUseCase` use `Result`: `execute()`
+- `GetCurrentUserUseCase` use `UserId`: `execute()`
 - `Login` use `Result`: `uses`
 - `Login` use `UseCase`: `uses`
 - `LoginRequest` use `PasswordAttempt`: `attempt 1`
@@ -341,6 +373,9 @@ Lines from these types to a type of another diagram:
 | `TokenProblem` | type |  | 2 | Use cases | `src/application/auth/authenticate-token.use-case.ts` | |
 | `LoginRequest` | interface | request, interface | 2 | Use cases | `src/application/auth/credentials.ts` | |
 | `RegisterUserRequest` | interface | interface | 2 | Use cases | `src/application/auth/credentials.ts` | |
+| `GetCurrentUser` | type |  | 2 | Use cases | `src/application/auth/get-current-user.use-case.ts` | |
+| `GetCurrentUserRequest` | interface | interface | 2 | Use cases | `src/application/auth/get-current-user.use-case.ts` | |
+| `GetCurrentUserUseCase` | class | use case | 2 | Use cases | `src/application/auth/get-current-user.use-case.ts` | |
 | `Login` | type | interface, input port | 2 | Use cases | `src/application/auth/login.use-case.ts` | |
 | `LoginProblem` | type |  | 2 | Use cases | `src/application/auth/login.use-case.ts` | |
 | `LoginUseCase` | class | use case | 2 | Use cases | `src/application/auth/login.use-case.ts` | API-FR-01 |
