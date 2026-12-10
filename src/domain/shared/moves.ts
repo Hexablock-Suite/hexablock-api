@@ -14,7 +14,7 @@ export class Moves {
   // level: a stored result, a total that sums the stored results, or a star
   // threshold. A total can exceed the bound of one play, and a stored value
   // keeps what it holds, so this factory has no upper bound. The bound of
-  // the moves that a client sends lives at the border (#135, #179).
+  // the incoming moves of one play lives at the border (#135, #179).
   static of(value: number): Result<Moves, MovesProblem> {
     return Number.isSafeInteger(value) && value >= 0 ? ok(new Moves(value)) : err('invalid-moves');
   }

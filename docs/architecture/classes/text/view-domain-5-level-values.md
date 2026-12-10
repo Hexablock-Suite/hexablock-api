@@ -2,7 +2,7 @@
 
 # View `domain-5-level-values` of hexablock-api
 
-This file draws the class view `domain-5-level-values`: 9 types and 5 lines that the view draws.
+This file draws the class view `domain-5-level-values`: 8 types and 5 lines that the view draws.
 
 ```mermaid
 classDiagram
@@ -61,10 +61,6 @@ namespace Layer_1_Entities {
     +of(value: number)$ Result#lt;LevelOrder, LevelProblem#gt;
     +deliverTo(receiver: ValueReceiver#lt;number#gt;) void
     +equals(other: LevelOrder) boolean
-  }
-  class ClientLevelProblemCodes {
-    <<value object>>
-    +deliverTo(receiver: ValueReceiver#lt;readonly ClientCode[]#gt;) void
   }
   class LevelProblem {
     <<enumeration>>
@@ -137,7 +133,6 @@ Rotation --> Coordinate : turn()
 | `FitSection` | class | value object | 1 | Domain | `src/domain/level/fit/fit-section.ts` | |
 | `LevelDefinition` | class | entity, aggregate root | 1 | Domain | `src/domain/level/level-definition.ts` | API-FR-04 · DS-6 · decision 4 |
 | `LevelOrder` | class | value object | 1 | Domain | `src/domain/level/level-order.ts` | |
-| `ClientLevelProblemCodes` | class | value object | 1 | Domain | `src/domain/level/level-problem.ts` | API-FR-04 · #364 |
 | `LevelProblem` | union | enumeration | 1 | Domain | `src/domain/level/level-problem.ts` | |
 | `LevelVersion` | class | value object | 1 | Domain | `src/domain/level/level-version.ts` | |
 | `Rotation` | class | value object | 1 | Domain | `src/domain/level/rotation.ts` | |

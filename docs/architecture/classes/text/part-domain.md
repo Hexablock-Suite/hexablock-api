@@ -506,10 +506,6 @@ namespace Layer_1_Entities {
     +constructor(level: LevelDefinition)
     +replaceWith(incoming: LevelDefinition) Result#lt;LevelDefinition, LevelProblem#gt;
   }
-  class ClientLevelProblemCodes {
-    <<value object>>
-    +deliverTo(receiver: ValueReceiver#lt;readonly ClientCode[]#gt;) void
-  }
   class LevelProblem {
     <<enumeration>>
     'invalid-order'
@@ -661,7 +657,6 @@ Lines from these types to a type of another diagram:
 - `BrokenStoredLevel` use `LevelDefinition`: `replaceWith()`
 - `BrokenStoredLevel` use `LevelVersion`: `version 0..1`
 - `BrokenStoredLevel` use `Result`: `replaceWith()`
-- `ClientLevelProblemCodes` use `ValueReceiver`: `deliverTo()`
 - `HexTopology` use `Coordinate`: `holds(), turn(), move()`
 - `HexTopology` use `Rotation`: `turn()`
 - `LevelSection` use `Stars`: `mostStars()`
@@ -701,7 +696,6 @@ Lines from these types to a type of another diagram:
 | `BrokenStoredLevel` | class | value object | 1 | Domain | `src/domain/level/level-definition.ts` | |
 | `StoredLevel` | class | abstract, value object | 1 | Domain | `src/domain/level/level-definition.ts` | API-FR-04 · S3-10 · #293 |
 | `ValidStoredLevel` | class | value object | 1 | Domain | `src/domain/level/level-definition.ts` | |
-| `ClientLevelProblemCodes` | class | value object | 1 | Domain | `src/domain/level/level-problem.ts` | API-FR-04 · #364 |
 | `LevelProblem` | union | enumeration | 1 | Domain | `src/domain/level/level-problem.ts` | |
 | `LevelSection` | interface | interface | 1 | Domain | `src/domain/level/level-section.ts` | |
 | `LevelValidator` | interface | interface | 1 | Domain | `src/domain/level/level-validator.ts` | |

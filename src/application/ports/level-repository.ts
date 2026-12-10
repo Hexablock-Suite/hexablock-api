@@ -32,7 +32,7 @@ export interface LevelHolder {
   // Answers whether a row is stored for the gameId and the levelId: true
   // for a valid row and for a broken row, false when no row is stored. A
   // broken row is still a level that the definitions hold, so the board of
-  // that level exists (#146). It takes no lock and restores no level.
+  // that level exists (#146). It waits for no update and restores no level.
   holds(gameId: GameId, levelId: LevelId): Promise<boolean>;
 }
 
@@ -47,15 +47,15 @@ export interface LevelFinder {
   // levelId of a LevelResult, and rule R-no-delivery-call keeps its
   // delivery out of layer 2: each adapter receives the levelIds in the
   // border (decision 22, #217). A sync reads no level that its results do
-  // not name (#171). It takes no lock and saves no level.
+  // not name (#171). It waits for no update and saves no level.
   findFor(gameId: GameId, results: readonly LevelResult[]): Promise<readonly LevelDefinition[]>;
 }
 
 // Role of the level store for UpdateLevelsUseCase (API-FR-04): it changes
-// one level under the lock of that level (S3-10).
+// one level, one update after the other (S3-10).
 export interface LevelUpdater {
-  // Runs the change while it holds a lock for the gameId and the levelId,
-  // and saves the level that the change returns. Two updates of one level
+  // Runs the change for the gameId and the levelId, and saves the level
+  // that the change returns. Two updates of one level
   // run one after the other, so each change reads what the previous one
   // saved, and the version rule that the change runs cannot let an older
   // copy win a race. The promise resolves to the Result that the change
