@@ -19,7 +19,7 @@ The layers themselves are in [layers.md](layers.md). The full class diagram is i
 
 ## Use case 1: sync progress
 
-The app calls this endpoint when it syncs its progress and its leaderboard: `SaveProgress` in `hexablock-app` sends the progress through its `ApiProgressRepository`. The endpoint is `ProgressController.sync()` (API-FR-02). It is the only endpoint that receives data from the app on each game, and it crosses three layers: a controller, a mapper and the adapters of its ports in layer 3, the session aspect, a use case and their ports in layer 2, and the progress aggregate in layer 1.
+The app calls this endpoint when it syncs its progress and its leaderboard: `SyncProgress` in `hexablock-app` sends the progress through its port `ProgressGateway`, which `ApiProgressGateway` implements. The endpoint is `ProgressController.sync()` (API-FR-02). It is the only endpoint that receives data from the app on each game, and it crosses three layers: a controller, a mapper and the adapters of its ports in layer 3, the session aspect, a use case and their ports in layer 2, and the progress aggregate in layer 1.
 
 ### Class view
 
