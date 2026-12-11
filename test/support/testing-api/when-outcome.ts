@@ -5,14 +5,15 @@ type State<T> =
 
 type Recorded<T> = Exclude<State<T>, { ran: false }>;
 
+// The message of a then step that runs before any when step.
+const NO_WHEN_STEP = 'A then step ran before any when step.';
+
 // The outcome of the last when step of a Testing API: the value of the use
 // case, or its rejection. A when step records it, and each then step reads
 // it first. A then step that runs before any when step fails with
 // NO_WHEN_STEP, so a when step without await cannot pass a test that reads
 // an old state. A then step that does not expect a rejection fails with it.
 export class WhenOutcome<T> {
-  static readonly NO_WHEN_STEP = 'A then step ran before any when step.';
-
   private state: State<T> = { ran: false };
 
   // Runs the call of the use case and keeps its value or its rejection. A
@@ -55,7 +56,7 @@ export class WhenOutcome<T> {
 
   private recorded(): Recorded<T> {
     if (!this.state.ran) {
-      throw new Error(WhenOutcome.NO_WHEN_STEP);
+      throw new Error(NO_WHEN_STEP);
     }
     return this.state;
   }

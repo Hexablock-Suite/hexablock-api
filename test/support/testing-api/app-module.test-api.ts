@@ -37,10 +37,10 @@ interface UpdateOutcome {
 // Testing API of the composition root, AppModule (#180, #331). It builds the
 // module with the doubles of the stores, the token issuer and the stopwatch,
 // and the doubles stay private: a test names no double. The given steps
-// prepare the accounts and the list of level editors. A when step builds the
-// module once, then calls the level update port with the token of an
+// prepare the accounts and the list of level editors. The when step builds
+// the module, then calls the level update port with the token of an
 // account. The logger spy starts after the build, so a then step sees only
-// the lines of the when steps. A hook of the test closes the module and
+// the lines of the when step. A hook of the test closes the module and
 // restores the environment and the spies. A then step fails when no when
 // step ran.
 export class AppModuleTestApi {
@@ -49,8 +49,7 @@ export class AppModuleTestApi {
   private readonly levels = new InMemoryLevelRepository(levelValidators());
   private readonly arrangements = new Arrangements();
   private readonly tokenOf = new Map<number, string>();
-  private readonly rejected = new WhenOutcome<UpdateOutcome>();
-  private readonly accepted = new WhenOutcome<UpdateOutcome>();
+  private readonly outcome = new WhenOutcome<UpdateOutcome>();
   private editorIds = '';
   private moduleRef: TestingModule | undefined;
   private updateLevels: ProtectedUpdateLevels | undefined;
@@ -71,7 +70,7 @@ export class AppModuleTestApi {
   async whenTheAccountOutsideTheListUpdatesALevel(): Promise<this> {
     const token = this.tokenFor(OUTSIDER);
     const port = await this.built();
-    await this.rejected.record(() => this.updateWith(port, token));
+    await this.outcome.record(() => this.updateWith(port, token));
     return this;
   }
 
@@ -79,7 +78,7 @@ export class AppModuleTestApi {
   async whenTheEditorUpdatesALevel(): Promise<this> {
     const token = this.tokenFor(EDITOR);
     const port = await this.built();
-    await this.accepted.record(() => this.updateWith(port, token));
+    await this.outcome.record(() => this.updateWith(port, token));
     return this;
   }
 
@@ -93,12 +92,12 @@ export class AppModuleTestApi {
   // UPDATE_LEVELS is LoggingAspect over SessionAspect over
   // AuthorizationAspect over UpdateLevelsUseCase.
   thenThePortIsTheLoggingAspect(): void {
-    this.accepted.ran();
+    this.outcome.ran();
     expect(this.updateLevels).toBeInstanceOf(LoggingAspect);
   }
 
   thenTheAccountOutsideTheListWasRejected(): void {
-    expect(this.rejected.value().answer).toEqual({
+    expect(this.outcome.value().answer).toEqual({
       ok: false,
       error: { kind: 'not-a-level-editor', userId: valueOf(UserId.from(testUserId(OUTSIDER))) },
     });
@@ -106,35 +105,47 @@ export class AppModuleTestApi {
 
   // The authorization stops the call before the use case saves.
   thenNoLevelWasStoredAfterTheRejection(): void {
-    expect(this.rejected.value().stored).toEqual([]);
+    expect(this.outcome.value().stored).toEqual([]);
   }
 
   // The outer layer writes the line of the rejected attempt, once.
   thenTheRejectionWasWarnedOnce(): void {
-    this.rejected.ran();
+    this.outcome.ran();
     expect(this.lines?.warn).toHaveBeenCalledExactlyOnceWith(
       `useCase=UpdateLevels outcome=failure kind=not-a-level-editor userId=${testUserId(OUTSIDER)} elapsedMs=75`,
     );
   }
 
-  thenTheEditorWasAccepted(): void {
-    expect(this.accepted.value().answer).toEqual({ ok: true, value: undefined });
+  // An accepted call writes no warning line.
+  thenNoLineWasWarned(): void {
+    this.outcome.ran();
+    expect(this.lines?.warn).not.toHaveBeenCalled();
   }
 
-  // The port checks the session through the AuthenticateToken chain, so each
+  thenTheEditorWasAccepted(): void {
+    expect(this.outcome.value().answer).toEqual({ ok: true, value: undefined });
+  }
+
+  // The port checks the session through the AuthenticateToken chain, so the
   // call adds one line of that name. The stopwatch of the module is fake, so
-  // each duration is known.
-  thenTheLogLinesAreOfTheTwoCalls(): void {
-    this.accepted.ran();
+  // each duration is known. A rejected call writes its own line as a warning.
+  thenOnlyTheSessionCheckWasLogged(): void {
+    this.outcome.ran();
     expect(this.lines?.log.mock.calls).toEqual([
       ['useCase=AuthenticateToken outcome=success elapsedMs=25'],
+    ]);
+  }
+
+  thenTheSessionCheckAndTheUpdateWereLogged(): void {
+    this.outcome.ran();
+    expect(this.lines?.log.mock.calls).toEqual([
       ['useCase=AuthenticateToken outcome=success elapsedMs=25'],
       ['useCase=UpdateLevels outcome=success elapsedMs=75'],
     ]);
   }
 
-  thenOnlyTheLevelOfTheEditorIsStored(): void {
-    expect(this.accepted.value().stored).toEqual([levelJson('hexa-fit')]);
+  thenTheLevelOfTheEditorIsStored(): void {
+    expect(this.outcome.value().stored).toEqual([levelJson('hexa-fit')]);
   }
 
   private givenTheAccountOf(n: number): this {

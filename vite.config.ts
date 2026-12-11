@@ -28,6 +28,15 @@ const NO_TEST_DOUBLE =
 // A use case test asserts through the then steps of its Testing API (#254,
 // API-NFR-01). The steps assert outside a test block by design.
 const TESTING_API_FILES = ['test/support/testing-api/**'];
+// A case calls one when step of its Testing API (API-NFR-01, #481). The rule
+// reads the specs of test/ outside test/gates/ and test/support/, the e2e
+// specs too.
+const CASE_FILES = [
+  'test/unit/**/*.spec.ts',
+  'test/domain/**/*.spec.ts',
+  'test/integration/**/*.spec.ts',
+  'test/*.e2e-spec.ts',
+];
 
 export default defineConfig({
   lint: {
@@ -102,6 +111,13 @@ export default defineConfig({
         files: TESTING_API_FILES,
         rules: {
           'vitest/no-standalone-expect': 'off',
+          'hexablock/no-static-testing-api': 'error',
+        },
+      },
+      {
+        files: CASE_FILES,
+        rules: {
+          'hexablock/one-when-per-case': 'error',
         },
       },
     ],
