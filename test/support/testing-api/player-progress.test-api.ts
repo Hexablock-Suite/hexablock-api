@@ -2,12 +2,10 @@ import { receiveProgressOf } from '../../../src/adapters/received.js';
 import type { LevelResult } from '../../../src/domain/progress/level-result.js';
 import { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
 import type { ProgressKey } from '../../../src/domain/progress/progress-key.js';
-import { Score } from '../../../src/domain/progress/score.js';
+import type { Score } from '../../../src/domain/progress/score.js';
 import type { SyncInstant } from '../../../src/domain/progress/sync-instant.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { type ProgressParts, progressPartsOf } from '../recording-receiver.js';
-import { valueOf } from '../result.js';
-import { syncInstantOf } from '../sync-instants.js';
 import { WhenOutcome } from './when-outcome.js';
 
 // What a stored progress holds besides its key. The key is always the key of
@@ -26,6 +24,9 @@ type ReceivedProgress = ReturnType<typeof receiveProgressOf>;
 
 type Refusal = Error | (new (message?: string) => Error);
 
+// The key of every progress of this Testing API: user 1 in the game fit.
+const KEY: ProgressKey = ProgressMother.key(1, 'fit');
+
 // Testing API of the aggregate root PlayerProgress (#404, API-NFR-01). The
 // root has no collaborator, so it needs no test double. The Testing API
 // holds the two things that every case shares: how a test builds the root
@@ -40,26 +41,6 @@ type Refusal = Error | (new (message?: string) => Error);
 // through its delivery. A then step fails when no when step ran, and a when
 // step fails when no progress exists to act on.
 export class PlayerProgressTestApi {
-  // The instant of the first sync of a test.
-  static readonly START: SyncInstant = ProgressMother.START;
-  // Five minutes after START.
-  static readonly LATER: SyncInstant = ProgressMother.FIVE_MINUTES_LATER;
-  // Ten minutes after START.
-  static readonly LATEST: SyncInstant = syncInstantOf(
-    new Date(new Date('2026-11-06T10:00:00.000Z').getTime() + 2 * ProgressMother.FIVE_MINUTES_MS),
-  );
-  // The key of every progress of this Testing API: user 1 in the game fit.
-  static readonly KEY: ProgressKey = ProgressMother.key(1, 'fit');
-  // A Date is not a SyncInstant. The types forbid it, so it is a defect of
-  // the caller.
-  static readonly NOT_AN_INSTANT: unknown = new Date('2026-11-06T10:05:00.000Z');
-
-  // A Score from its points, for a case that hands the root a real Score
-  // with a wrong instant.
-  static scoreOf(points: number): Score {
-    return valueOf(Score.of(points));
-  }
-
   private progress: PlayerProgress | undefined;
   private original: PlayerProgress | undefined;
   private other: PlayerProgress | undefined;
@@ -82,7 +63,7 @@ export class PlayerProgressTestApi {
 
   // The started progress records this score at the instant.
   givenAHighScoreOf(points: number, at: SyncInstant): this {
-    this.progressOf().recordScore(PlayerProgressTestApi.scoreOf(points), at);
+    this.progressOf().recordScore(ProgressMother.scoreOf(points), at);
     return this;
   }
 
@@ -107,7 +88,7 @@ export class PlayerProgressTestApi {
   async whenRecordingTheScore(points: number, at: SyncInstant): Promise<this> {
     const progress = this.progressOf();
     await this.outcome.record(() => {
-      progress.recordScore(PlayerProgressTestApi.scoreOf(points), at);
+      progress.recordScore(ProgressMother.scoreOf(points), at);
       return Promise.resolve();
     });
     return this;
@@ -165,9 +146,9 @@ export class PlayerProgressTestApi {
   // forbid it, and an undefined part replaces the valid one too.
   async whenRestoringWithThePart(broken: Partial<StoredParts>): Promise<this> {
     const valid: StoredParts = {
-      key: PlayerProgressTestApi.KEY,
-      highScore: PlayerProgressTestApi.scoreOf(1),
-      updatedAt: PlayerProgressTestApi.START,
+      key: KEY,
+      highScore: ProgressMother.scoreOf(1),
+      updatedAt: ProgressMother.START,
       results: [],
     };
     const parts = { ...valid, ...broken };
@@ -246,7 +227,7 @@ export class PlayerProgressTestApi {
   }
 
   thenTheKeyIsKept(): void {
-    expect(this.parts().key.equals(PlayerProgressTestApi.KEY)).toBe(true);
+    expect(this.parts().key.equals(KEY)).toBe(true);
   }
 
   thenThereIsNoHighScore(): void {
@@ -257,7 +238,7 @@ export class PlayerProgressTestApi {
   thenTheHighScoreIs(points: number): void {
     const { highScore } = this.parts();
     expect(highScore).not.toBeNull();
-    expect(highScore?.equals(PlayerProgressTestApi.scoreOf(points))).toBe(true);
+    expect(highScore?.equals(ProgressMother.scoreOf(points))).toBe(true);
   }
 
   thenUpdatedAtIs(at: SyncInstant): void {
@@ -336,8 +317,8 @@ export class PlayerProgressTestApi {
 
   private restored({ highScore, updatedAt, results }: StoredProgress): PlayerProgress {
     return PlayerProgress.restore(
-      PlayerProgressTestApi.KEY,
-      highScore === null ? null : PlayerProgressTestApi.scoreOf(highScore),
+      KEY,
+      highScore === null ? null : ProgressMother.scoreOf(highScore),
       updatedAt,
       results,
     );
