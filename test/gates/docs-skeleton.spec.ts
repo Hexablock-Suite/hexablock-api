@@ -26,6 +26,10 @@ const README_SECTIONS = [
 
 const AI_USAGE_SECTIONS = ['Tools Used', 'Usage Log per Task', 'Critical Evaluation'];
 
+// Rule R-classes-shape: no line of classes.md is longer than 6,000 code points.
+// A longer decision goes on in paragraphs indented under its number (#249, #482).
+const MAX_CLASSES_LINE_CODE_POINTS = 6000;
+
 describe('docs skeleton', () => {
   it('should_list_required_sections_when_readme_is_read', () => {
     expect(headingsOf(read('README.md'), 2)).toEqual(README_SECTIONS);
@@ -37,5 +41,13 @@ describe('docs skeleton', () => {
 
   it('should_find_docs_index_when_docs_folder_is_read', () => {
     expect(existsSync(resolve(ROOT, 'docs/README.md'))).toBe(true);
+  });
+
+  it('should_find_no_line_longer_than_6000_code_points_when_classes_md_is_read', () => {
+    const longLines = read('docs/architecture/classes.md')
+      .split('\n')
+      .map((line, index) => ({ line: index + 1, codePoints: Array.from(line).length }))
+      .filter(({ codePoints }) => codePoints > MAX_CLASSES_LINE_CODE_POINTS);
+    expect(longLines).toEqual([]);
   });
 });
