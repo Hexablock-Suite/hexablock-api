@@ -33,6 +33,16 @@ A variant with no level files, as Lines and Merge, adds nothing. `GameId` is an 
 
 A board size and a piece shape are data of a level file, so they need no class: the `radius` of a Sort level and the `figure` and the `pieces` of a Fit level are fields that [`level-format.md`](level-format.md) describes in «The Sort section» and «The Fit section», and a new value goes in the body of `PUT /v1/levels`. A change of a stored level raises its `version` (DS-11).
 
+## A field of a level section
+
+A new field of an existing section, such as a time limit of the Fit section, is data of the level format and a part of the section type. Three places write the fields of a section by hand: the table of the section, the section type and the section DTO. No test reads the three together.
+
+- **Document:** the table of the section in [`level-format.md`](level-format.md), «The Fit section» or «The Sort section», and the complete example of the game at the end of that page. The complete examples are the fixtures of the level tests: [`levelExample()`](../test/support/level-format.ts) of `test/support/level-format.ts` reads them, so a change of an example reaches the domain cases.
+- **Read:** the section type, [`FitSection`](../src/domain/level/fit/fit-section.ts) or [`SortSection`](../src/domain/level/sort/sort-section.ts). Its `of()` reads the fields with `readFields()` of [`parts.ts`](../src/domain/level/parts.ts), which rejects a field that has no reader. `deliverTo()` and `equals()` name each field too: `deliverTo()` gives the section to the store and to the answer of `GET /v1/levels`, and `equals()` lets the version rule of S3-10 see a changed field. A value that a datum can break returns a `Result`, and a rule of its own needs a code of `LevelProblem`, as the last item of «A variant with level files» says.
+- **Document the HTTP schema:** the section DTO, `FitSectionDto` or `SortSectionDto` in [`level.dto.ts`](../src/adapters/http/level.dto.ts). The API checks no body against its DTOs, as the comment at the top of that file says: the section type reads the section. So no check fails when the DTO misses the field, and the DTO only gives the OpenAPI schema that the client generates its types from. Then run `pnpm openapi:export` and commit `openapi/openapi.json`.
+- **Raise the version:** a changed level reaches the players only with a higher `version` (the row `version` of «One level» in [`level-format.md`](level-format.md), DS-11).
+- **Test:** a rule of the new field enters through `LevelValidators.check()`, as [`level-validators-check.spec.ts`](../test/domain/level/level-validators-check.spec.ts) does.
+
 ## A scoring policy
 
 A scoring policy is code, and it edits existing classes. It adds no class and no setting, so it does not stay in new classes or in configuration. Two classes of `src/domain/progress/` hold the orders:
@@ -44,6 +54,7 @@ A scoring policy is code, and it edits existing classes. It adds no class and no
 
 - **Edit:** the `isBetterThan()` of the class that holds the order.
 - **Edit the rows:** the rows of «Business rules» in [`classes.md`](architecture/classes.md#business-rules) that the list above names. Their `Changes` column says «rarely» for each of them. Also edit the requirement that they cite, DS-4 or S3-03 in [`REQUIREMENTS.md`](REQUIREMENTS.md), and the canonical file of hexablock-app with it (rule R-requirements of [`AGENTS.md`](../AGENTS.md)).
+- **Edit the texts that say the order:** the description of `SyncProgressDto.results` in [`progress.dto.ts`](../src/adapters/http/progress.dto.ts), the descriptions of `GlobalLeaderboardDto.standings` and `LevelLeaderboardDto.entries` in [`leaderboard.dto.ts`](../src/adapters/http/leaderboard.dto.ts), the comment of `LevelResult.isBetterThan()` in [`level-result.ts`](../src/domain/progress/level-result.ts), and the comment of `Standing.isBetterThan()` in [`standing.ts`](../src/domain/progress/standing.ts). Each one says the order in English, and no test reads it. Then run `pnpm openapi:export` and commit `openapi/openapi.json`, which holds the three descriptions: `pnpm openapi:check` fails while it is stale.
 - **Test:** the cases that those rows name, in [`player-progress.spec.ts`](../test/domain/progress/player-progress.spec.ts), [`sync-progress.use-case.spec.ts`](../test/unit/application/sync-progress.use-case.spec.ts), [`get-global-leaderboard.use-case.spec.ts`](../test/unit/application/get-global-leaderboard.use-case.spec.ts) and [`get-level-leaderboard.use-case.spec.ts`](../test/unit/application/get-level-leaderboard.use-case.spec.ts). A rule case enters through a use case or an aggregate root, not through the value object alone (rule R-test-levels).
 
 The team chose to write this text and no code. The other option is a policy object that both orders take, so that a new policy adds one class. It changes two domain classes, the use cases of the boards and their cases, and it adds an abstraction with one implementation.
