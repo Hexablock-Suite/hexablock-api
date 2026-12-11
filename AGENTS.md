@@ -64,7 +64,7 @@ A rule with «Gate: no gate» and a check that no CI job runs hold through revie
 
 - **R-requirements:** a machine cannot read the statement or the answers of the professor; a person confirms that this file and the canonical file of hexablock-app say the same.
 - **R-english:** judging whether a text is plain English is a review act; no linter holds it.
-- **R-test-levels:** the lint rules and the gates of `test/gates/` hold its enforceable parts, the test names, the clean tests and the domain surface; which tests statement §3.6 asks for is a judgement.
+- **R-test-levels:** the lint rules and the gates of `test/gates/` hold its enforceable parts, the test names, the clean tests, the shape of the Testing API (no static member, one `when…` call per case, #481) and the domain surface; which tests statement §3.6 asks for is a judgement.
 - **R-classes-shape:** the formatter and a review hold it; a parser for the decision paragraphs would cost more than the risk.
 - **R-domain-words (the words of the database):** the rule judges natural language whose words have no other meaning in the domain, so a word-list gate cannot tell a forbidden use from an allowed one; the review reads the comments (#177). The HTTP words and the lock have a gate, `test/gates/domain-words.gate.spec.ts` (#470): each of its patterns names only the border or the store, so a short list has no false positive on the words of the product.
 - **R-database-harness:** the harness `test/support/test-database.ts` is the only path from a test to a database, and PGlite runs one session, so no test reaches a shared Postgres by accident.

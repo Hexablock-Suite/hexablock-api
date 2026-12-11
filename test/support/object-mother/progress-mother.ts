@@ -3,6 +3,7 @@ import { GameId } from '../../../src/domain/shared/game-id.js';
 import type { LevelResult } from '../../../src/domain/progress/level-result.js';
 import { PlayerProgress } from '../../../src/domain/progress/player-progress.js';
 import { ProgressKey } from '../../../src/domain/progress/progress-key.js';
+import { Score } from '../../../src/domain/progress/score.js';
 import type { SyncInstant } from '../../../src/domain/progress/sync-instant.js';
 import { levelResultOf } from '../level-results.js';
 import { valueOf } from '../result.js';
@@ -21,7 +22,19 @@ export class ProgressMother {
   static readonly FIVE_MINUTES_LATER: SyncInstant = syncInstantOf(
     new Date(START_TIME.getTime() + FIVE_MINUTES_MS),
   );
+  // Ten minutes after START.
+  static readonly TEN_MINUTES_LATER: SyncInstant = syncInstantOf(
+    new Date(START_TIME.getTime() + 2 * FIVE_MINUTES_MS),
+  );
   static readonly FIVE_MINUTES_MS = FIVE_MINUTES_MS;
+  // A Date is not a SyncInstant. The types forbid it, so it is a defect of
+  // the caller.
+  static readonly NOT_AN_INSTANT: unknown = new Date('2026-11-06T10:05:00.000Z');
+
+  // A Score from its points.
+  static scoreOf(points: number): Score {
+    return valueOf(Score.of(points));
+  }
 
   static gameId(gameId: string): GameId {
     return valueOf(GameId.of(gameId));
