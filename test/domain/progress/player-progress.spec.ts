@@ -2,7 +2,13 @@ import { ProgressMother } from '../../support/object-mother/progress-mother.js';
 import { UserMother } from '../../support/object-mother/user-mother.js';
 import { PlayerProgressTestApi } from '../../support/testing-api/player-progress.test-api.js';
 
-const { START, LATER, LATEST, NOT_AN_INSTANT, KEY } = PlayerProgressTestApi;
+const {
+  START,
+  FIVE_MINUTES_LATER: LATER,
+  TEN_MINUTES_LATER: LATEST,
+  NOT_AN_INSTANT,
+} = ProgressMother;
+const KEY = ProgressMother.key(1, 'fit');
 
 function level(levelId: string, stars: number) {
   return ProgressMother.levelResult({ levelId, stars, moves: 10, elapsedMs: 30_000 });
@@ -46,13 +52,14 @@ describe('PlayerProgress', () => {
 
   // SyncInstant guards the rule of a valid instant. The aggregate takes only
   // a SyncInstant, so a Date or a missing instant is a defect of the caller.
-  it('should_throw_when_instant_is_missing', async () => {
-    await progress.whenStartingWith(KEY, NOT_AN_INSTANT);
-    progress.thenTheCallIsRefusedWith(new TypeError('The instant must be a SyncInstant.'));
+  it.each([[NOT_AN_INSTANT], [undefined]])(
+    'should_throw_a_type_error_when_the_instant_is_missing',
+    async (at) => {
+      await progress.whenStartingWith(KEY, at);
 
-    await progress.whenStartingWith(KEY, undefined);
-    progress.thenTheCallIsRefusedWith(new TypeError('The instant must be a SyncInstant.'));
-  });
+      progress.thenTheCallIsRefusedWith(new TypeError('The instant must be a SyncInstant.'));
+    },
+  );
 
   it('should_keep_its_user_and_game_key_when_scores_and_levels_are_recorded', async () => {
     progress.givenAStartedProgress().givenAHighScoreOf(120, LATER);
@@ -118,7 +125,7 @@ describe('PlayerProgress', () => {
     [60, LATER],
     [undefined, LATER],
     [null, LATER],
-    [PlayerProgressTestApi.scoreOf(60), NOT_AN_INSTANT],
+    [ProgressMother.scoreOf(60), NOT_AN_INSTANT],
   ])(
     'should_throw_and_keep_state_when_score_is_not_a_score_or_instant_is_not_a_sync_instant',
     async (score, at) => {
