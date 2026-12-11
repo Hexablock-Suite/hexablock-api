@@ -614,9 +614,9 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-One run on 2026-12-11, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 595 behavior
+One run on 2026-12-11, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 597 behavior
 and gate cases in 33 files; `pnpm exec vitest run test/gates` passed 58 of them in 6 files, the gate
-cases, which check texts and code, not behavior, so 537 cases check behavior; and `pnpm test:e2e`
+cases, which check texts and code, not behavior, so 539 cases check behavior; and `pnpm test:e2e`
 passed 57 e2e cases in 11 files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
