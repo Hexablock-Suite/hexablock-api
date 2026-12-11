@@ -575,9 +575,12 @@ export DATABASE_URL=postgres://hexablock:hexablock@localhost:5432/hexablock
 pnpm db:migrate          # applies every drizzle/ migration to the empty database
 ```
 
-The reset is for a local database only. No deployed database holds users today, and the
-repository has no procedure for a deployed database with users. Before such a database runs
-`0003`, the team writes that procedure, after the duplicate check above.
+The reset is for a local database only. Never run it on the published database. The published
+database holds users since 2026-12-09 (#312). It applied every migration of `drizzle/`, `0003`
+included, before its first user signed up: `drizzle.__drizzle_migrations` holds the six rows of
+`drizzle/` (read on 2026-12-10). The repository has no procedure for a migration that changes
+the rows of a deployed database with users. Before such a migration runs there, the team writes
+that procedure.
 
 `src/adapters/persistence/schema.ts` declares four tables: `users` (API-FR-01), `progress`
 (API-FR-02), `level_results` (the level results of a progress entry, DS-5) and `levels`
