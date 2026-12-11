@@ -614,8 +614,10 @@ HTTP border. There are no unit tests of infrastructure, of repositories alone or
 alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
 incoming rules of the moves and of the time.
 
-On 2026-12-09, one run of `pnpm test` with Node v26.13.1 passed 651 tests in 44 files: 594 tests in
-33 files of unit, integration and gate tests, then 57 tests in 11 e2e files.
+One run on 2026-12-11, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 595 behavior
+and gate cases in 33 files; `pnpm exec vitest run test/gates` passed 58 of them in 6 files, the gate
+cases, which check texts and code, not behavior, so 537 cases check behavior; and `pnpm test:e2e`
+passed 57 e2e cases in 11 files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
@@ -645,9 +647,13 @@ Make two changes, one at a time, undo each one before the next, and run
 
 1. A refactor that keeps the behavior. Add the `Clock` port to the constructor of `LoginUseCase`,
    inject `CLOCK` in the `LOGIN` factory of `AppModule`, and give `LoginTestApi` a `FixedClock`.
-   `pnpm test` stays green, and `git diff --stat` names `src/application/auth/login.use-case.ts`,
-   `src/infrastructure/app.module.ts` and `test/support/testing-api/login.test-api.ts` only. No test
-   case changes, because only the Testing API builds the use case.
+   `pnpm test` stays green, because it reads no types. `pnpm typecheck` fails on
+   `test/support/testing-api/login-store.test-api.ts:59`, because `LoginStoreTestApi` builds the use
+   case too. Give it a `FixedClock` as well, and `pnpm typecheck` passes. `git diff --stat` then
+   names four files only: `src/application/auth/login.use-case.ts`,
+   `src/infrastructure/app.module.ts`, `test/support/testing-api/login.test-api.ts` and
+   `test/support/testing-api/login-store.test-api.ts`. No test case changes, because only the
+   Testing APIs build the use case. On 2026-12-11 the demo ran as written here.
 2. A change of behavior. In `Standing.isBetterThan()` (`src/domain/progress/standing.ts`), compare
    the time before the moves. `pnpm test` fails on one named test, in the row of its table where
    fewer moves win over more time:
