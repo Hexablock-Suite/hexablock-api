@@ -15,6 +15,39 @@ namespace Layer_4_Frameworks_and_drivers {
 }
 ```
 
+Lines from these types to a type of another diagram:
+
+- `AppModule` use `AuthenticateTokenUseCase`: `provides`
+- `AppModule` use `AuthorizationAspect`: `provides`
+- `AppModule` use `DrizzleLeaderboardReader`: `provides`
+- `AppModule` use `DrizzleLevelRepository`: `provides`
+- `AppModule` use `DrizzleProgressRepository`: `provides`
+- `AppModule` use `DrizzleUserRepository`: `provides`
+- `AppModule` use `FitLevelValidator`: `provides`
+- `AppModule` use `GetCurrentUserUseCase`: `provides`
+- `AppModule` use `GetGlobalLeaderboardUseCase`: `provides`
+- `AppModule` use `GetLevelLeaderboardUseCase`: `provides`
+- `AppModule` use `GetLevelsUseCase`: `provides`
+- `AppModule` use `GetProgressUseCase`: `provides`
+- `AppModule` use `HexTopology`: `provides`
+- `AppModule` use `HttpErrorFilter`: `provides`
+- `AppModule` use `JwtTokenIssuer`: `provides`
+- `AppModule` use `LevelValidators`: `provides`
+- `AppModule` use `LoggingAspect`: `provides`
+- `AppModule` use `LoginUseCase`: `provides`
+- `AppModule` use `NestLogger`: `provides`
+- `AppModule` use `PerformanceStopwatch`: `provides`
+- `AppModule` use `RandomUserIdGenerator`: `provides`
+- `AppModule` use `RegisterUseCase`: `provides`
+- `AppModule` use `ScryptPasswordHasher`: `provides`
+- `AppModule` use `SessionAspect`: `provides`
+- `AppModule` use `SortLevelValidator`: `provides`
+- `AppModule` use `SquareTopology`: `provides`
+- `AppModule` use `SyncProgressUseCase`: `provides`
+- `AppModule` use `SystemClock`: `provides`
+- `AppModule` use `TriangleTopology`: `provides`
+- `AppModule` use `UpdateLevelsUseCase`: `provides`
+
 | Type | Kind | Stereotypes | Layer | Part | File | Requirement |
 |---|---|---|---|---|---|---|
 | `AppModule` | class | module, composition root | 4 | Infrastructure | `src/infrastructure/app.module.ts` | |
