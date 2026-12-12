@@ -87,7 +87,6 @@ flowchart TB
     KEY2["Layer 2: purple"]
     KEY1["Layer 1: yellow"]
     KEYPORT(["Rounded node: a port"])
-    KEYPLANNED["Dashed box: planned"]
     KEYIMPL["Dotted arrow labelled implements:<br/>realization"]
   end
 
@@ -97,11 +96,9 @@ flowchart TB
   ENT ~~~ KEY4
 
   classDef real fill:#ffffff,stroke:#2b2522,color:#2b2522
-  classDef planned fill:#ffffff,stroke:#a99888,stroke-dasharray:5 5,color:#6a5d57
   class MAIN,APPMOD,THROTTLER,HTTPAPP,DB,SYSCLOCK,PERFSW,NESTLOGGER,HEALTH,SCHEMA,CLOCK,STOPPORT,ASPECTS,LOGPORT real
   class SECURITY,CONTROLLERS,GUARD,REPOS,UC,INPORTS,ENT,REPOPORTS,SECPORTS real
   class KEYPORT,KEYIMPL real
-  class KEYPLANNED planned
 
   style INFRA fill:#cfdcf3,stroke:#1e3a8a,color:#2b2522
   style ADAPTERS fill:#e2ebf8,stroke:#1d4ed8,color:#2b2522
@@ -120,7 +117,7 @@ How to read it:
 - Each arrow is a source-code dependency that the rules allow. No arrow points outward, away from the domain. Some arrows stay inside one layer, such as `AppModule` importing `DatabaseModule`.
 - A rounded node is a port: an interface that an inner layer owns and an outer layer implements.
 - A dotted arrow labelled `implements` is a realization: the class implements the port. Mermaid cannot draw the hollow triangle of UML, so the dotted line stands for it, as in the layers page of `hexablock-app`. A solid arrow is any other dependency.
-- A dashed box with the suffix "(planned)" is a component that does not exist yet. A solid box exists in `src/` today.
+- Every box exists in `src/` today.
 - A label that names an open question marks a placement the team has not settled. The box sits where this draft puts it, and the professor's answer can move it. No label names an open question today.
 - Layer colors: yellow is the domain (layer 1), purple is the application (layer 2) and blue is the infrastructure. These are the colors that the course uses for its three layers (class of 2026-10-30). Layers 3 and 4 are both infrastructure, so they take two tones of blue: light blue for the interface adapters (layer 3) and dark blue for the frameworks and drivers (layer 4). The fills and the lines are `#f9f4dc` and `#b45309` for layer 1, `#efe7f8` and `#7e22ce` for layer 2, `#e2ebf8` and `#1d4ed8` for layer 3, and `#cfdcf3` and `#1e3a8a` for layer 4 ([Hexablock-Suite/.github#28](https://github.com/Hexablock-Suite/.github/issues/28), decision of 2026-12-11). The legend inside each drawing repeats them, and the class and extensibility views use the same zone colors.
 - The clock is the real example of a port and its adapter. `Clock` lives in `src/application/ports/clock.ts`. `SystemClock` in `src/adapters/clock` implements it. `AppModule` binds the `CLOCK` token to `SystemClock`. The logger follows the same shape: `NestLogger` implements the `Logger` port, and `AppModule` binds the `LOGGER` token to it.

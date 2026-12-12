@@ -86,7 +86,7 @@ The scenario [Database engine](architecture/extensibility.md#database-engine) na
 - **Allow:** the new driver in the rule `persistence-adapters-import-only-drizzle` of [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs). The rule rejects the import of any other package in `src/adapters/persistence/`, `@nestjs/*` aside, which another rule rejects. Change rule R-persistence-adapters-only-drizzle of [`AGENTS.md`](../AGENTS.md) with it.
 - **Test:** add one integration test that runs a use case through `execute()` with the new adapter, as [`drizzle-progress-repository.spec.ts`](../test/integration/drizzle-progress-repository.spec.ts) does.
 
-In the frame `DATABASE ENGINE · ADAPTER`, the ports keep `«interface»` `«port»`. `«port»` marks a layer, not a role of the pattern (decided on [#139](https://github.com/Hexablock-Suite/hexablock-api/issues/139), «How to read it» of the [class diagram](architecture/classes.md#how-to-read-it)).
+In the plate `DATABASE ENGINE · ADAPTER`, the ports keep `«interface»` `«port»`. `«port»` marks a layer, not a role of the pattern (decided on [#139](https://github.com/Hexablock-Suite/hexablock-api/issues/139), «How to read it» of the [class diagram](architecture/classes.md#how-to-read-it)).
 
 ## A driver
 
@@ -105,7 +105,7 @@ View 1 draws five of the six driver ports. The sixth, `UserIdGenerator`, has no 
 - **Register:** change the provider of its binding in [`app.module.ts`](../src/infrastructure/app.module.ts) to the new class.
 - **Test:** a new clock or stopwatch needs no test of its own: the use case and aspect tests use `FixedClock` and `FakeStopwatch`. The other adapters have no unit test of their own since [#335](https://github.com/Hexablock-Suite/hexablock-api/issues/335): the use case, integration and endpoint tests run them.
 
-In the frame `DRIVERS · ADAPTER`, the ports keep `«interface»` `«port»`, as in the database engine frame.
+In the plate `DRIVERS · ADAPTER`, the ports keep `«interface»` `«port»`, as in the database engine plate.
 
 ## An aspect
 

@@ -11,7 +11,6 @@ Each file of this folder holds Mermaid class diagrams of the class model: 245 ty
 - `A ..|> B` is implements, and `A --|> B` is extends.
 - `A o-- B` is an aggregation and `A *-- B` is a composition. The diamond is at the holder `A`.
 - A member in italics is abstract. An underlined member is static.
-- «planned» or «Sprint N» marks a type or a member that only a class view draws. A planned line says `planned` in its label.
 
 ## Views
 
