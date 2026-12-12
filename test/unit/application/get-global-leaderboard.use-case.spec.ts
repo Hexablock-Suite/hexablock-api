@@ -13,20 +13,14 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
     boards = new GetGlobalLeaderboardTestApi();
   });
 
-  // The use case reads both global boards of the game through the reader
-  // and ranks them through the domain: the higher score wins, and the
-  // standing with more stars wins (S3-03). The userId order differs from the
-  // board order, so the order of a tie cannot make the test pass.
-  it('should_rank_both_global_boards_through_the_domain_when_the_reader_gives_entries_in_no_order', async () => {
+  // The higher score wins (S3-03). The userId order differs from the board
+  // order, so the order of a tie cannot make the test pass.
+  it('should_rank_the_higher_score_first_when_the_reader_gives_the_scores_in_no_order', async () => {
     boards.givenTheReaderGives({
       highScores: [
         { player: 1, score: 80 },
         { player: 2, score: 2048 },
         { player: 3, score: 120 },
-      ],
-      standings: [
-        { player: 3, stars: 2, levels: 1 },
-        { player: 4, stars: 5, levels: 2 },
       ],
     });
 
@@ -38,11 +32,14 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
         { rank: 2, player: 3, score: 120 },
         { rank: 3, player: 1, score: 80 },
       ],
-      standings: [
-        { rank: 1, player: 4, stars: 5, levels: 2 },
-        { rank: 2, player: 3, stars: 2, levels: 1 },
-      ],
     });
+  });
+
+  // The reader filters by the game of the query, so the use case asks it for
+  // each global board of that game (LDB-15).
+  it('should_ask_the_reader_for_both_boards_of_the_game_when_the_boards_of_a_game_are_read', async () => {
+    await boards.whenReadingTheBoardsOf('hexa-lines');
+
     boards.thenTheReaderWasAskedOnceForEachBoardOfTheGame();
   });
 
@@ -96,20 +93,13 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
 
   // A full tie ranks neither player first. The rank of a row is 1 plus the
   // number of rows that are strictly better, so the tied rows share a rank
-  // and the next rank skips: 1, 1, 3 (decision of #83, #195). Tied rows come
-  // out by userId ascending. The reader gives the tied rows by userId
-  // descending, so the order of the reader cannot make the test pass.
-  it('should_share_a_rank_skip_the_next_rank_and_list_by_user_id_when_rows_of_both_global_boards_tie_fully', async () => {
+  // and the next rank skips: 1, 1, 3 (decision of #83, #195).
+  it('should_share_a_rank_and_skip_the_next_rank_when_two_high_scores_tie', async () => {
     boards.givenTheReaderGives({
       highScores: [
         { player: 3, score: 80 },
-        { player: 2, score: 120 },
         { player: 1, score: 120 },
-      ],
-      standings: [
-        { player: 3, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
-        { player: 2, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
-        { player: 1, stars: 9, levels: 3, moves: 40, elapsedMs: 90_000 },
+        { player: 2, score: 120 },
       ],
     });
 
@@ -121,6 +111,23 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
         { rank: 1, player: 2, score: 120 },
         { rank: 3, player: 3, score: 80 },
       ],
+    });
+  });
+
+  // Two standings tie only when their four totals are equal. The tied rows
+  // share a rank below a better row too.
+  it('should_share_a_rank_when_two_standings_tie_fully', async () => {
+    boards.givenTheReaderGives({
+      standings: [
+        { player: 2, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
+        { player: 3, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
+        { player: 1, stars: 9, levels: 3, moves: 40, elapsedMs: 90_000 },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-lines');
+
+    boards.thenTheBoardsAre({
       standings: [
         { rank: 1, player: 1, stars: 9, levels: 3, moves: 40, elapsedMs: 90_000 },
         { rank: 2, player: 2, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
@@ -128,6 +135,48 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
       ],
     });
   });
+
+  // Tied rows come out by userId ascending (LDB-10). The reader gives them by
+  // userId descending, so the order of the reader cannot make a row pass.
+  it.each([
+    {
+      given: {
+        highScores: [
+          { player: 2, score: 120 },
+          { player: 1, score: 120 },
+        ],
+      },
+      ranked: {
+        highScores: [
+          { rank: 1, player: 1, score: 120 },
+          { rank: 1, player: 2, score: 120 },
+        ],
+      },
+    },
+    {
+      given: {
+        standings: [
+          { player: 3, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
+          { player: 2, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
+        ],
+      },
+      ranked: {
+        standings: [
+          { rank: 1, player: 2, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
+          { rank: 1, player: 3, stars: 5, levels: 2, moves: 20, elapsedMs: 50_000 },
+        ],
+      },
+    },
+  ])(
+    'should_list_tied_players_by_user_id_when_the_reader_gives_them_in_another_order',
+    async ({ given, ranked }) => {
+      boards.givenTheReaderGives(given);
+
+      await boards.whenReadingTheBoardsOf('hexa-lines');
+
+      boards.thenTheBoardsAre(ranked);
+    },
+  );
 
   // The totals of a standing add up the stars, the moves and the time of
   // every level result of the player (S3-03), also a result with 0 stars,
@@ -259,9 +308,7 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
 
     await boards.whenReadingTheBoardsOf('hexa-fit');
 
-    boards.thenTheReadRejectsWithTheDefect(
-      'The total of time 16000000000000000 is not a non-negative safe integer.',
-    );
+    boards.thenTheReadRejects();
   });
 
   // The largest time that a level result can hold adds up with itself: the

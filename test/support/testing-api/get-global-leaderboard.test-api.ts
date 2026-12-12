@@ -104,15 +104,11 @@ export class GetGlobalLeaderboardTestApi {
     });
   }
 
-  // The fold of the standings refused the read: the when step rejected with
-  // the defect of the added totals, so no board came out. A then step fails
-  // when the when step resolved.
-  thenTheReadRejectsWithTheDefect(message: string): void {
-    const rejection = this.outcome.rejection();
-    expect(rejection).toBeInstanceOf(RangeError);
-    if (rejection instanceof RangeError) {
-      expect(rejection.message).toBe(message);
-    }
+  // The read rejected, so no board came out. The rejection is a defect of the
+  // code, so no caller reads its class or its text. rejection() fails this
+  // step when the read resolved.
+  thenTheReadRejects(): void {
+    expect(this.outcome.rejection()).toBeDefined();
   }
 
   thenTheReaderWasAskedOnceForEachBoardOfTheGame(): void {

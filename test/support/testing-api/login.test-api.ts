@@ -26,8 +26,21 @@ import { Arrangements } from './arrangements.js';
 import { RecordingLogger } from './recording-logger.js';
 import { WhenOutcome } from './when-outcome.js';
 
-// The text of the dummy password of LoginUseCase, as PrefixPasswordHasher hashes it.
-const DUMMY_HASH = 'hashed:unknown-user-dummy-password';
+// The start of every hash that PrefixPasswordHasher makes.
+const MADE_BY_THE_HASHER = /^hashed:/;
+
+// The users row of user 1 with a username that breaks its rule. The name holds
+// a space, which the rule of Username refuses. The key is the key of the name
+// ada, so the lookup of ada finds the row. Each call gives a new row, so a
+// change of the stored row does not reach the expected one.
+function rowWithAnInvalidUsername(): UserRow {
+  return {
+    id: testUserId(1),
+    username: 'ada lovelace',
+    usernameKey: 'ada',
+    passwordHash: 'hashed:correct horse',
+  };
+}
 
 // Testing API of LoginUseCase (API-FR-01). It builds the use case and its
 // test doubles, and the doubles stay private: a test names no double. The
@@ -66,10 +79,10 @@ export class LoginTestApi {
     return this;
   }
 
-  // Stores the account row as it is, with no check. So a test can store an
+  // Stores the row of ada as it is, with no check, so the store holds an
   // account that no sign-up stores.
-  givenTheStoredAccountRow(row: UserRow): this {
-    this.arrangements.add(() => this.users.storeRow(row));
+  givenAStoredAccountWhoseUsernameBreaksItsRule(): this {
+    this.arrangements.add(() => this.users.storeRow(rowWithAnInvalidUsername()));
     return this;
   }
 
@@ -131,23 +144,30 @@ export class LoginTestApi {
     expect(this.signIn.rejection()).toBe(this.hasherFailure);
   }
 
-  // The sign-in rejects with this error, a server fault, and gives no answer
-  // of the client, such as invalid-credentials (decision 11).
-  thenTheSignInRejectsWith(message: string): void {
-    expect(this.signIn.rejection()).toEqual(new Error(message));
+  // The sign-in rejects with the error of the row, a server fault, and gives no
+  // answer of the client, such as invalid-credentials (decision 11).
+  thenTheSignInRejectsWithTheInvalidStoredUsername(): void {
+    expect(this.signIn.rejection()).toEqual(
+      new Error(`The users row ${testUserId(1)} holds an invalid username.`),
+    );
   }
 
-  // The store holds this account row and no other.
-  thenTheStoreStillHolds(row: UserRow): void {
-    this.signIn.ran();
-    expect(this.users.all()).toEqual([row]);
+  // The rejected sign-in left the one row of the store as the given step
+  // stored it.
+  thenTheRowWithTheInvalidUsernameIsUnchanged(): void {
+    this.signIn.rejection();
+    expect(this.users.all()).toEqual([rowWithAnInvalidUsername()]);
   }
 
-  // The hasher checked the typed text once, against the dummy hash.
-  thenThePasswordWasCheckedOnceAgainstTheDummyHash(typed: string): void {
+  // ACC-12: the hash work of the sign-in was one check of the typed text, the
+  // work of a wrong password. The check ran against a hash that the hasher
+  // made, so it costs the full work. The sign-in made no hash of its own.
+  thenTheSignInCostOneHashCheckOf(typed: string): void {
     this.signIn.ran();
-    expect(this.verify).toHaveBeenCalledOnce();
-    expect(checksOf(this.verify.mock.calls)).toEqual([[typed, DUMMY_HASH]]);
+    expect(this.hash).not.toHaveBeenCalled();
+    expect(checksOf(this.verify.mock.calls)).toEqual([
+      [typed, expect.stringMatching(MADE_BY_THE_HASHER)],
+    ]);
   }
 
   // The hasher checked the typed text once, against the stored hash of the

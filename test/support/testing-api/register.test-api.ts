@@ -14,7 +14,7 @@ import {
   PrefixPasswordHasher,
   SequenceUserIdGenerator,
 } from '../auth/fakes.js';
-import { type CredentialProblem, registerRequest, registerRequestOf } from '../auth/requests.js';
+import { registerRequest } from '../auth/requests.js';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { UserMother } from '../object-mother/user-mother.js';
 import { testUserId } from '../user-ids.js';
@@ -35,8 +35,7 @@ export interface StoredAccount {
 // given steps sign up the accounts that a scenario needs, the when step
 // signs up, alone or inside LoggingAspect as AppModule wires it, and the then
 // steps check the answer, the stored accounts, the calls of the ports and the
-// log entries. A credential that breaks its rule stops before the use case,
-// as at the border. A then step fails when no when step ran.
+// log entries. A then step fails when no when step ran.
 export class RegisterTestApi {
   private readonly users = new InMemoryUserRepository();
   private readonly hasher = new PrefixPasswordHasher();
@@ -50,7 +49,7 @@ export class RegisterTestApi {
   );
   private readonly logger = new RecordingLogger();
   private readonly arrangements = new Arrangements();
-  private readonly outcome = new WhenOutcome<Result<UserId, RegisterProblem | CredentialProblem>>();
+  private readonly outcome = new WhenOutcome<Result<UserId, RegisterProblem>>();
   private request: RegisterUserRequest | undefined;
   private lookupMisses = false;
 
@@ -74,7 +73,7 @@ export class RegisterTestApi {
   }
 
   // Signs up with the username and the password, as AuthDtoMapper builds
-  // them. A value that breaks its rule never reaches the use case.
+  // them. A value that breaks its rule builds no request, so the step throws.
   async whenRegistering(username: string, password: string): Promise<this> {
     return this.when(this.register, username, password);
   }
@@ -95,12 +94,6 @@ export class RegisterTestApi {
 
   thenTheRegistrationFailsWithUsernameTaken(): void {
     expect(this.outcome.value()).toEqual({ ok: false, error: { kind: 'username-taken' } });
-  }
-
-  // The value of the request broke the rule of this code, so the use case
-  // did not run.
-  thenTheRegistrationIsRefusedWith(problem: CredentialProblem): void {
-    expect(this.outcome.value()).toEqual({ ok: false, error: problem });
   }
 
   // An unexpected failure is not a RegisterProblem. HttpErrorFilter turns it into a 500.
@@ -156,8 +149,7 @@ export class RegisterTestApi {
     expect(JSON.stringify(this.logger.entries)).not.toContain(text);
   }
 
-  // The request of the last when step. A value that breaks its rule builds no
-  // request.
+  // The request of the last when step.
   private requestOfTheWhenStep(): RegisterUserRequest {
     if (this.request === undefined) {
       throw new Error('The when step built no request.');
@@ -174,11 +166,9 @@ export class RegisterTestApi {
     if (this.lookupMisses) {
       this.taken.mockResolvedValueOnce(false);
     }
-    const built = registerRequestOf(username, password);
-    this.request = built.ok ? built.value : undefined;
-    await this.outcome.record(() =>
-      built.ok ? register.execute(built.value) : Promise.resolve(built),
-    );
+    const request = registerRequest(username, password);
+    this.request = request;
+    await this.outcome.record(() => register.execute(request));
     return this;
   }
 }
