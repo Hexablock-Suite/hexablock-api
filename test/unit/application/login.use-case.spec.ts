@@ -1,5 +1,4 @@
 import { LoginTestApi } from '../../support/testing-api/login.test-api.js';
-import { testUserId } from '../../support/user-ids.js';
 
 // One code point, two UTF-16 units.
 const EMOJI = '\u{1F600}';
@@ -45,25 +44,23 @@ describe('LoginUseCase', () => {
     login.thenTheSignInFailsWithInvalidCredentials();
   });
 
-  // The security rule of the dummy hash: an unknown username costs the
-  // same one hash check as a wrong password, so the answer time does not
+  // The security rule of the dummy hash (ACC-12): an unknown username costs
+  // the same one hash check as a wrong password, so the answer time does not
   // tell which usernames exist.
-  it('should_verify_password_once_against_dummy_hash_when_username_is_unknown', async () => {
+  it('should_cost_one_hash_check_when_the_username_is_unknown', async () => {
     await login.whenSigningIn('grace', 'correct horse');
 
     login.thenTheSignInFailsWithInvalidCredentials();
-    login.thenThePasswordWasCheckedOnceAgainstTheDummyHash('correct horse');
+    login.thenTheSignInCostOneHashCheckOf('correct horse');
   });
 
   // The typed text can be shorter than any Password. The unknown username
-  // still costs one check against the dummy hash.
-  it('should_verify_the_short_typed_text_once_against_the_dummy_hash_when_username_is_unknown', async () => {
-    const empty = new LoginTestApi();
+  // still costs one hash check (ACC-12).
+  it('should_cost_one_hash_check_when_the_username_is_unknown_and_the_typed_text_is_shorter_than_any_password', async () => {
+    await login.whenSigningIn('nobody', 'short');
 
-    await empty.whenSigningIn('nobody', 'short');
-
-    empty.thenTheSignInFailsWithInvalidCredentials();
-    empty.thenThePasswordWasCheckedOnceAgainstTheDummyHash('short');
+    login.thenTheSignInFailsWithInvalidCredentials();
+    login.thenTheSignInCostOneHashCheckOf('short');
   });
 
   // Failure mode: the constructor starts the dummy hash. Without its catch,
@@ -87,23 +84,23 @@ describe('LoginUseCase', () => {
     early.thenTheSignInRejectsWithTheHasherFailure();
   });
 
-  // ACC-17: a stored account that breaks a value rule is a server fault, and
-  // the row stays as it is (decision 11). The name holds a space, which the
-  // rule of Username refuses, and its key is the key of the typed name, so
-  // the lookup finds the row.
-  it('should_reject_the_sign_in_and_keep_the_row_when_the_stored_username_breaks_its_rule', async () => {
-    const row = {
-      id: testUserId(1),
-      username: 'ada lovelace',
-      usernameKey: 'ada',
-      passwordHash: 'hashed:correct horse',
-    };
-    const faulty = new LoginTestApi().givenTheStoredAccountRow(row);
+  // ACC-17: a stored account that breaks a value rule is a server fault, not
+  // invalid credentials (decision 11).
+  it('should_reject_the_sign_in_when_the_stored_username_breaks_its_rule', async () => {
+    const faulty = new LoginTestApi().givenAStoredAccountWhoseUsernameBreaksItsRule();
 
     await faulty.whenSigningIn('ada', 'correct horse');
 
-    faulty.thenTheSignInRejectsWith(`The users row ${testUserId(1)} holds an invalid username.`);
-    faulty.thenTheStoreStillHolds(row);
+    faulty.thenTheSignInRejectsWithTheInvalidStoredUsername();
+  });
+
+  // ACC-17: the failed read changes nothing, so the row stays as it is.
+  it('should_keep_the_account_row_when_the_stored_username_breaks_its_rule', async () => {
+    const faulty = new LoginTestApi().givenAStoredAccountWhoseUsernameBreaksItsRule();
+
+    await faulty.whenSigningIn('ada', 'correct horse');
+
+    faulty.thenTheRowWithTheInvalidUsernameIsUnchanged();
   });
 
   // The maximum bounds the hash work of one request (#60).

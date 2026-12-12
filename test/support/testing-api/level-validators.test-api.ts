@@ -1,8 +1,9 @@
-import { receiveJsonOf, type Json } from '../../../src/adapters/received.js';
+import { receiveJsonOf, receiveValueOf, type Json } from '../../../src/adapters/received.js';
 import type { IncomingLevel } from '../../../src/application/levels/update-levels.use-case.js';
 import { FitLevelValidator } from '../../../src/domain/level/fit/fit-level-validator.js';
+import type { FitSection } from '../../../src/domain/level/fit/fit-section.js';
 import { HexTopology } from '../../../src/domain/level/hex-topology.js';
-import { LevelDefinition } from '../../../src/domain/level/level-definition.js';
+import type { LevelDefinition } from '../../../src/domain/level/level-definition.js';
 import { LevelOrder } from '../../../src/domain/level/level-order.js';
 import type { LevelProblem } from '../../../src/domain/level/level-problem.js';
 import {
@@ -48,6 +49,7 @@ type Checked = Result<LevelDefinition, LevelProblem>;
 // step fails when no when step ran.
 export class LevelValidatorsTestApi {
   private readonly entries: LevelValidatorEntry[] = [];
+  private fitLevel: Checked | undefined;
   private readonly built = new WhenOutcome<LevelValidators>();
   private readonly checked = new WhenOutcome<Checked>();
   private readonly batch = new WhenOutcome<readonly Checked[]>();
@@ -68,6 +70,12 @@ export class LevelValidatorsTestApi {
   // and Sort for hexa-sort.
   givenTheFitAndTheSortLevelValidators(): this {
     return this.givenAFitLevelValidatorFor('hexa-fit').givenASortLevelValidatorFor('hexa-sort');
+  }
+
+  // The service built this Fit level before the when step.
+  givenTheFitLevelBuiltFrom(level: IncomingLevel): this {
+    this.fitLevel = this.checkedBy(LevelValidators.of(this.entries), level);
+    return this;
   }
 
   async whenBuildingTheRegistry(): Promise<this> {
@@ -119,18 +127,26 @@ export class LevelValidatorsTestApi {
   async whenCheckingTheLevels(levels: readonly IncomingLevel[]): Promise<this> {
     await this.batch.record(() => {
       const registry = LevelValidators.of(this.entries);
-      return Promise.resolve(
-        levels.map((level) =>
-          registry.check(
-            level.gameId,
-            level.levelId,
-            level.order,
-            level.version,
-            level.topology,
-            level.section,
-          ),
-        ),
-      );
+      return Promise.resolve(levels.map((level) => this.checkedBy(registry, level)));
+    });
+    return this;
+  }
+
+  // The border changes the figure that the Fit level delivered: it writes
+  // into the values of the first cell, and then it empties the list. A then
+  // step reads a new delivery of the level. The step changes the lists that
+  // the domain gave, because receiveJsonOf() gives a copy of each list.
+  async whenTheBorderChangesTheFigureItReceived(): Promise<this> {
+    const fitLevel = this.fitLevel;
+    if (fitLevel === undefined) {
+      throw new Error('Give the Fit level before this when step.');
+    }
+    await this.batch.record(() => {
+      const { section } = receiveValueOf(this.levelOf(fitLevel));
+      const { figure } = receiveValueOf(section as FitSection);
+      (receiveValueOf(figure[0]) as number[])[1] = 9;
+      (figure as unknown[]).splice(0);
+      return Promise.resolve([fitLevel]);
     });
     return this;
   }
@@ -173,12 +189,15 @@ export class LevelValidatorsTestApi {
     );
   }
 
-  // The level keeps its own copy of each cell: a change to a delivered list
-  // does not change the level that the service built.
-  thenTheDeliveredLevelKeepsItsCells(json: unknown): void {
-    const [delivered] = this.deliveredLevels();
-    (delivered as { section: { figure: number[][] } }).section.figure[0][1] = 9;
-    expect(this.deliveredLevels()).toEqual([json]);
+  private checkedBy(registry: LevelValidators, level: IncomingLevel): Checked {
+    return registry.check(
+      level.gameId,
+      level.levelId,
+      level.order,
+      level.version,
+      level.topology,
+      level.section,
+    );
   }
 
   // The level that the service built for one answer of the batch. A failed

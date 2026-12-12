@@ -42,19 +42,41 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
 
   // The whole batch passes its check before the first save. So a broken
   // level leaves every stored level as it was, also the levels of the
-  // batch that pass their check. Each broken level gives one problem.
-  it('should_save_no_level_and_report_each_broken_level_when_a_fit_level_of_the_batch_fails_a5', async () => {
+  // batch that pass their check.
+  it('should_save_no_level_and_report_the_broken_level_when_a_fit_level_of_the_batch_fails_a5', async () => {
+    update.givenTheStoredLevels([levelJson('hexa-sort')]);
+
+    await update.whenUpdating([levelJson('hexa-sort', 'sort-01', 2), a5FailingFitJson()]);
+
+    update.thenTheUpdateFailsWith([['hexa-fit', 'fit-01', 'inexact-witness']]);
+    update.thenNoLevelWasSaved();
+    update.thenTheStoredLevelsAre([levelJson('hexa-sort')]);
+  });
+
+  // Hexa Lines has no level files, so no LevelValidator builds its level. The
+  // other level of the batch is not saved.
+  it('should_save_no_level_and_report_the_level_when_the_game_of_a_level_of_the_batch_has_no_levels', async () => {
     const lines = { ...levelJson('hexa-sort', 'lines-01'), gameId: 'hexa-lines' };
     update.givenTheStoredLevels([levelJson('hexa-sort')]);
 
-    await update.whenUpdating([levelJson('hexa-sort', 'sort-01', 2), a5FailingFitJson(), lines]);
+    await update.whenUpdating([levelJson('hexa-sort', 'sort-01', 2), lines]);
+
+    update.thenTheUpdateFailsWith([['hexa-lines', 'lines-01', 'game-without-levels']]);
+    update.thenNoLevelWasSaved();
+    update.thenTheStoredLevelsAre([levelJson('hexa-sort')]);
+  });
+
+  // The check does not stop at the first broken level: each broken level gives
+  // one problem, in the order of the batch (LVL-32).
+  it('should_report_each_broken_level_when_two_levels_of_the_batch_break_a_rule', async () => {
+    const lines = { ...levelJson('hexa-sort', 'lines-01'), gameId: 'hexa-lines' };
+
+    await update.whenUpdating([a5FailingFitJson(), lines]);
 
     update.thenTheUpdateFailsWith([
       ['hexa-fit', 'fit-01', 'inexact-witness'],
       ['hexa-lines', 'lines-01', 'game-without-levels'],
     ]);
-    update.thenNoLevelWasSaved();
-    update.thenTheStoredLevelsAre([levelJson('hexa-sort')]);
   });
 
   // A key that comes twice in the batch is a rule of the batch itself: the
@@ -111,29 +133,25 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
 
   // An equal version with other content would overwrite the stored content
   // without raising the version, so the level problem changed-content stops
-  // that level. Each level is its own aggregate, so the other levels of the
-  // batch are saved: the untouched copy of fit-02, a level of no stored
-  // key. One problem comes from the order and one from the section, each
-  // through the content comparison of its own level.
-  it('should_reject_the_level_with_changed_content_and_save_the_other_levels_when_a_level_keeps_the_stored_version_with_other_content', async () => {
-    const changedOrder = { ...levelJson('hexa-sort', 'sort-01'), order: 2 };
-    update.givenTheStoredLevels([levelJson('hexa-sort', 'sort-01'), levelJson('hexa-fit')]);
+  // that level. Each level is its own aggregate, so the other level of the
+  // batch is saved. Here the order of the level changes.
+  it('should_reject_the_level_with_changed_content_and_save_the_other_level_when_a_level_keeps_the_stored_version_with_another_order', async () => {
+    update.givenTheStoredLevels([levelJson('hexa-sort')]);
 
-    await update.whenUpdating([
-      changedOrder,
-      changedStarsFitJson(),
-      levelJson('hexa-fit', 'fit-02'),
-    ]);
+    await update.whenUpdating([{ ...levelJson('hexa-sort'), order: 2 }, levelJson('hexa-fit')]);
 
-    update.thenTheUpdateFailsWith([
-      ['hexa-sort', 'sort-01', 'changed-content'],
-      ['hexa-fit', 'fit-01', 'changed-content'],
-    ]);
-    update.thenTheStoredLevelsAre([
-      levelJson('hexa-fit'),
-      levelJson('hexa-fit', 'fit-02'),
-      levelJson('hexa-sort', 'sort-01'),
-    ]);
+    update.thenTheUpdateFailsWith([['hexa-sort', 'sort-01', 'changed-content']]);
+    update.thenTheStoredLevelsAre([levelJson('hexa-fit'), levelJson('hexa-sort')]);
+  });
+
+  // The section is content too: here one star threshold of it changes.
+  it('should_reject_the_level_with_changed_content_and_save_the_other_level_when_a_level_keeps_the_stored_version_with_another_section', async () => {
+    update.givenTheStoredLevels([levelJson('hexa-fit')]);
+
+    await update.whenUpdating([changedStarsFitJson(), levelJson('hexa-fit', 'fit-02')]);
+
+    update.thenTheUpdateFailsWith([['hexa-fit', 'fit-01', 'changed-content']]);
+    update.thenTheStoredLevelsAre([levelJson('hexa-fit'), levelJson('hexa-fit', 'fit-02')]);
   });
 
   // #147: a stored row that breaks a rule has no level, but its version

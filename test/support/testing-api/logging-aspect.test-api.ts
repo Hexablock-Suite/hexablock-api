@@ -8,6 +8,7 @@ import type { Logger, UseCaseLogEntry } from '../../../src/application/ports/log
 import type { UseCase } from '../../../src/application/use-case.js';
 import { err, ok, type Result } from '../../../src/domain/shared/result.js';
 import { FakeStopwatch } from '../fake-stopwatch.js';
+import { Arrangements } from './arrangements.js';
 import { RecordingLogger } from './recording-logger.js';
 import { WhenOutcome } from './when-outcome.js';
 
@@ -64,6 +65,7 @@ export class LoggingAspectTestApi {
   private readonly requests: string[] = [];
   private extraEntries: ExtraLogEntries<string> | undefined;
   private readonly askedValues: string[] = [];
+  private readonly arrangements = new Arrangements();
   private aspect: UseCase<string, EchoResult> | undefined;
   private readonly outcome = new WhenOutcome<EchoResult>();
 
@@ -92,6 +94,13 @@ export class LoggingAspectTestApi {
   // Each call of Echo takes the next duration of the list, in milliseconds.
   givenTheInnerCallsTake(durations: readonly number[]): this {
     this.durations = [...durations];
+    return this;
+  }
+
+  // The same aspect ran one call before the when step. That call takes the
+  // first duration of the list, and the log keeps its entry.
+  givenAnEarlierCallWith(request: string): this {
+    this.arrangements.add(() => this.builtOnce().execute(request));
     return this;
   }
 
@@ -146,7 +155,8 @@ export class LoggingAspectTestApi {
   // Calls the aspect, named Echo, with the request. The aspect is built once,
   // before the first call.
   async whenCallingTheAspectWith(request: string): Promise<this> {
-    const aspect = (this.aspect ??= this.built());
+    await this.arrangements.run();
+    const aspect = this.builtOnce();
     await this.outcome.record(() => aspect.execute(request));
     return this;
   }
@@ -169,6 +179,13 @@ export class LoggingAspectTestApi {
   // The entries that the Logger wrote, in order.
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {
     this.outcome.ran();
+    expect(this.written.entries).toEqual(entries);
+  }
+
+  // The entries that the Logger wrote, in order, for a call that rejected. It
+  // fails when the call resolved. It does not check the thrown value.
+  thenTheLogEntriesOfTheRejectedCallAre(entries: readonly UseCaseLogEntry[]): void {
+    this.outcome.rejection();
     expect(this.written.entries).toEqual(entries);
   }
 
@@ -223,6 +240,11 @@ export class LoggingAspectTestApi {
     expect(
       JSON.stringify([this.nestLines.log, this.nestLines.warn, this.nestLines.error]),
     ).not.toContain(text);
+  }
+
+  private builtOnce(): UseCase<string, EchoResult> {
+    this.aspect ??= this.built();
+    return this.aspect;
   }
 
   private built(): UseCase<string, EchoResult> {

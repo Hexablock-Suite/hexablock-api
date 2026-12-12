@@ -2093,10 +2093,10 @@ describe('LevelValidators.check() and the level that it builds', () => {
   // The level keeps its own copy of each cell, so a change to a delivered
   // list does not change the level that the service built.
   it('should_keep_its_cells_when_a_delivered_section_changes', async () => {
-    const { section } = LevelMother.fitParts();
+    validators.givenTheFitLevelBuiltFrom(LevelMother.fitLevel());
 
-    await validators.whenCheckingTheLevels([LevelMother.fitLevel(section)]);
+    await validators.whenTheBorderChangesTheFigureItReceived();
 
-    validators.thenTheDeliveredLevelKeepsItsCells(levelExample('hexa-fit'));
+    validators.thenTheDeliveredLevelIs(levelExample('hexa-fit'));
   });
 });

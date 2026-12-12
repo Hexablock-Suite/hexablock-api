@@ -18,8 +18,6 @@ import { TEST_JWT_SECRET } from '../auth/test-jwt-secret.js';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { TestStores } from './test-stores.js';
 
-export { TEST_JWT_SECRET };
-
 // AppModule still builds its pool, and a pool connects only on the first
 // query. The tests replace the user, progress and level repositories and the
 // board readers, so no query runs. The address refuses every connection, so

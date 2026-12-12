@@ -6,6 +6,14 @@ import { Username } from '../../../src/domain/shared/username.js';
 import { valueOf } from '../result.js';
 import { testUserId } from '../user-ids.js';
 
+// The plain texts of one account, as a test names them. The default id is
+// testUserId(1), the default name is ada, and no test checks the default hash.
+export interface AccountTexts {
+  readonly id?: string;
+  readonly username?: string;
+  readonly hash?: string;
+}
+
 // Object Mother of the user data of the tests. It builds domain values with
 // the public factories only: the constructor of User is private. It knows no
 // test double.
@@ -30,6 +38,20 @@ export class UserMother {
       UserMother.id(n),
       valueOf(Username.create(`player-${n}`)),
       valueOf(PasswordHash.from('scrypt$hash')),
+    );
+  }
+
+  // A new account with the texts that a test names. A text that breaks its
+  // rule throws here.
+  static registered({
+    id = testUserId(1),
+    username = 'ada',
+    hash = 'scrypt$hash',
+  }: AccountTexts = {}): User {
+    return User.register(
+      valueOf(UserId.from(id)),
+      valueOf(Username.create(username)),
+      valueOf(PasswordHash.from(hash)),
     );
   }
 

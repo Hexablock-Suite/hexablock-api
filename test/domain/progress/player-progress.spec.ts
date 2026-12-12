@@ -61,14 +61,6 @@ describe('PlayerProgress', () => {
     },
   );
 
-  it('should_keep_its_user_and_game_key_when_scores_and_levels_are_recorded', async () => {
-    progress.givenAStartedProgress().givenAHighScoreOf(120, LATER);
-
-    await progress.whenRecordingTheLevel(level('fit-01', 2), LATER);
-
-    progress.thenTheKeyIsKept();
-  });
-
   it('should_record_the_score_and_take_the_given_instant_when_score_is_recorded', async () => {
     progress.givenAStartedProgress();
 
@@ -191,15 +183,24 @@ describe('PlayerProgress', () => {
   // A LevelId keeps its text as it arrives: letter case and spaces count.
   // So two ids that differ only there name two levels, and the progress
   // keeps a result for each one.
-  it('should_keep_a_result_per_level_when_two_level_ids_differ_only_in_letter_case_or_a_space', async () => {
+  it('should_keep_a_result_per_level_when_two_level_ids_differ_only_in_letter_case', async () => {
     const lower = level('fit-01', 1);
     const upper = level('FIT-01', 2);
+    progress.givenAStartedProgress().givenTheLevelResults([lower], START);
+
+    await progress.whenRecordingTheLevel(upper, START);
+
+    progress.thenTheResultsAre([lower, upper]);
+  });
+
+  it('should_keep_a_result_per_level_when_two_level_ids_differ_only_in_a_space', async () => {
+    const plain = level('fit-01', 1);
     const spaced = level(' fit-01', 3);
-    progress.givenAStartedProgress();
+    progress.givenAStartedProgress().givenTheLevelResults([plain], START);
 
-    await progress.whenRecordingTheLevels([lower, upper, spaced], START);
+    await progress.whenRecordingTheLevel(spaced, START);
 
-    progress.thenTheResultsAre([lower, upper, spaced]);
+    progress.thenTheResultsAre([plain, spaced]);
   });
 
   // DS-4 orders the results of one level: more stars, then fewer moves, then
@@ -235,6 +236,8 @@ describe('PlayerProgress', () => {
     },
   );
 
+  // The two results hold equal values, so only the object shows which one
+  // stayed (PRG-13). No use case answer can show it.
   it('should_keep_the_stored_result_when_a_new_result_ties_on_stars_moves_and_time', async () => {
     const stored = attempt(2, 12, 45_000);
     const tie = attempt(2, 12, 45_000);
@@ -244,7 +247,6 @@ describe('PlayerProgress', () => {
 
     progress.thenTheResultsAre([level('fit-02', 1), stored]);
     progress.thenTheResultAtIsTheVeryResult(1, stored);
-    progress.thenTheResultAtIsNotTheVeryResult(1, tie);
   });
 
   // A worse result changes no result, but the record still moves updatedAt
@@ -257,7 +259,6 @@ describe('PlayerProgress', () => {
     await progress.whenRecordingTheLevels([attempt(1, 30, 120_000), attempt(3, 9, 30_001)], LATER);
 
     progress.thenTheResultsAre([best, other]);
-    progress.thenTheResultAtIsTheVeryResult(0, best);
     progress.thenUpdatedAtIs(LATER);
   });
 

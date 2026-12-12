@@ -232,14 +232,25 @@ export class UpdateLevelsTestApi {
     expect(JSON.stringify(this.logger.entries)).not.toContain(text);
   }
 
-  thenTheLogEntryHoldsTheIdOfUser(n: number): void {
+  // The log holds one entry: the rejected attempt of user n, with the kind
+  // and the id of the account (#295). It compares the id that the UserId
+  // delivers.
+  thenTheOnlyLogEntryIsTheRejectionOfUser(n: number): void {
     this.outcome.ran();
-    const failure = this.logger.entries.find((entry) => entry.outcome === 'failure');
-    expect(
-      failure !== undefined && 'userId' in failure && failure.userId !== undefined
-        ? receiveValueOf(failure.userId)
-        : undefined,
-    ).toBe(testUserId(n));
+    const entries = this.logger.entries.map((entry) =>
+      'userId' in entry && entry.userId !== undefined
+        ? { ...entry, userId: receiveValueOf(entry.userId) }
+        : entry,
+    );
+    expect(entries).toEqual([
+      {
+        useCase: 'UpdateLevels',
+        outcome: 'failure',
+        kind: 'not-a-level-editor',
+        userId: testUserId(n),
+        elapsedMs: 0,
+      },
+    ]);
   }
 
   // Runs the given steps, then sends the request. The calls of the level

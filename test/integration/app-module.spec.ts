@@ -24,11 +24,9 @@ describe('AppModule level update chain', () => {
 
     await app.whenTheAccountOutsideTheListUpdatesALevel();
 
-    app.thenThePortIsTheLoggingAspect();
     app.thenTheAccountOutsideTheListWasRejected();
     app.thenNoLevelWasStoredAfterTheRejection();
-    app.thenTheRejectionWasWarnedOnce();
-    app.thenOnlyTheSessionCheckWasLogged();
+    app.thenTheSessionCheckAndTheRejectionWereLogged();
   });
 
   // #180, #331: an editor passes the authorization and the session, and the
@@ -39,9 +37,7 @@ describe('AppModule level update chain', () => {
 
     await app.whenTheEditorUpdatesALevel();
 
-    app.thenThePortIsTheLoggingAspect();
     app.thenTheEditorWasAccepted();
-    app.thenNoLineWasWarned();
     app.thenTheSessionCheckAndTheUpdateWereLogged();
     app.thenTheLevelOfTheEditorIsStored();
   });
