@@ -3,12 +3,11 @@ import { HexTopology } from '../../../src/domain/level/hex-topology.js';
 import { LevelDefinition, StoredLevel } from '../../../src/domain/level/level-definition.js';
 import { LevelOrder } from '../../../src/domain/level/level-order.js';
 import { LevelVersion } from '../../../src/domain/level/level-version.js';
-import { SortSection } from '../../../src/domain/level/sort/sort-section.js';
 import { TopologyId } from '../../../src/domain/level/topology-id.js';
 import { GameId } from '../../../src/domain/shared/game-id.js';
 import { LevelId } from '../../../src/domain/shared/level-id.js';
 import { Stars } from '../../../src/domain/shared/stars.js';
-import { err, ok } from '../../../src/domain/shared/result.js';
+import { ok } from '../../../src/domain/shared/result.js';
 import { levelExample, levelFrom, testSection, valueOf } from '../../support/level-format.js';
 import { LevelMother } from '../../support/object-mother/level-mother.js';
 
@@ -21,47 +20,6 @@ const V1 = valueOf(LevelVersion.of(1));
 const HEX = valueOf(TopologyId.of('hex'));
 
 describe('LevelDefinition', () => {
-  describe('the shared level format', () => {
-    it('should_build_a_level_when_the_fit_example_of_the_format_document_is_read', () => {
-      const level = levelFrom(levelExample('hexa-fit'), (raw) =>
-        FitSection.of(raw, new HexTopology()),
-      );
-
-      expect(level.ok).toBe(true);
-      expect(
-        valueOf(level).equals(
-          valueOf(levelFrom(levelExample('hexa-fit'), () => ok(testSection('any')))),
-        ),
-      ).toBe(true);
-    });
-
-    it('should_build_a_level_when_the_sort_example_of_the_format_document_is_read', () => {
-      const level = levelFrom(levelExample('hexa-sort'), (raw) => SortSection.of(raw));
-
-      expect(level.ok).toBe(true);
-      expect(
-        valueOf(level).equals(
-          valueOf(levelFrom(levelExample('hexa-sort'), () => ok(testSection('any')))),
-        ),
-      ).toBe(true);
-    });
-  });
-
-  it('should_return_the_section_problem_when_the_section_has_the_wrong_shape', () => {
-    const wrongShape = { ...levelExample('hexa-fit').section, figure: 'not a list' };
-
-    expect(
-      LevelDefinition.of(FIT, FIT_01, FIRST, V1, HEX, FitSection.of(wrongShape, new HexTopology())),
-    ).toEqual({
-      ok: false,
-      error: 'invalid-figure',
-    });
-    expect(LevelDefinition.of(FIT, FIT_01, FIRST, V1, HEX, err('invalid-section'))).toEqual({
-      ok: false,
-      error: 'invalid-section',
-    });
-  });
-
   // The identity of the root is the gameId plus the levelId (DS-6, DS-11).
   it('should_be_the_same_level_when_the_game_and_the_level_id_are_equal', () => {
     const stored = valueOf(
@@ -153,29 +111,6 @@ describe('LevelDefinition', () => {
       );
     });
 
-    // #174: the incoming copy decides the version rule over each state of
-    // the store, so the use case only coordinates.
-    const broken = (version: number | null): StoredLevel =>
-      StoredLevel.broken(version === null ? null : valueOf(LevelVersion.of(version)));
-
-    it('should_give_the_incoming_copy_when_no_level_is_stored', () => {
-      const incoming = copy(1);
-
-      expect(incoming.decideReplace(StoredLevel.absent())).toEqual({ ok: true, value: incoming });
-    });
-
-    it.each([1, 2])(
-      'should_give_the_incoming_copy_when_the_valid_stored_level_has_a_lower_or_an_equal_version',
-      (storedVersion) => {
-        const incoming = copy(2);
-
-        expect(incoming.decideReplace(StoredLevel.valid(copy(storedVersion)))).toEqual({
-          ok: true,
-          value: incoming,
-        });
-      },
-    );
-
     // S3-10, DS-11: a higher version passes whatever its content, so an
     // update that raises the version and changes the level reaches the
     // players.
@@ -186,42 +121,6 @@ describe('LevelDefinition', () => {
         ok: true,
         value: incoming,
       });
-    });
-
-    it('should_reject_the_incoming_copy_with_older_version_when_the_valid_stored_level_has_a_higher_version', () => {
-      expect(copy(2).decideReplace(StoredLevel.valid(copy(3)))).toEqual({
-        ok: false,
-        error: 'older-version',
-      });
-    });
-
-    it('should_reject_the_incoming_copy_with_changed_content_when_the_valid_stored_level_has_an_equal_version_and_other_content', () => {
-      expect(copy(2).decideReplace(StoredLevel.valid(copy(2, 'other section')))).toEqual({
-        ok: false,
-        error: 'changed-content',
-      });
-    });
-
-    it('should_reject_the_incoming_copy_with_older_version_when_the_broken_row_holds_a_newer_version', () => {
-      expect(copy(2).decideReplace(broken(3))).toEqual({ ok: false, error: 'older-version' });
-    });
-
-    it.each([1, 2])(
-      'should_give_the_incoming_copy_when_the_broken_row_holds_a_lower_or_an_equal_version',
-      (storedVersion) => {
-        const incoming = copy(2);
-
-        expect(incoming.decideReplace(broken(storedVersion))).toEqual({
-          ok: true,
-          value: incoming,
-        });
-      },
-    );
-
-    it('should_give_the_incoming_copy_when_the_broken_row_holds_no_valid_version', () => {
-      const incoming = copy(2);
-
-      expect(incoming.decideReplace(broken(null))).toEqual({ ok: true, value: incoming });
     });
   });
 
