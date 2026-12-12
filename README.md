@@ -614,13 +614,12 @@ route with an HTTP client, filter a leaderboard by `gameId`, save and load the p
 variant, and hold the rules of the HTTP border. `test/integration/app-module.spec.ts` checks the
 aspect chain that `AppModule` builds for the level update. No test connects to a database, not even
 in memory: see [How the tests use doubles](#how-the-tests-use-doubles). There are no unit tests of
-infrastructure, of repositories alone or of value objects alone. The only unit tests of an adapter
-are two cases of `progress-dto.mapper.spec.ts`, for the incoming rules of the moves and of the time.
+infrastructure, of adapters alone, of repositories alone or of value objects alone.
 
-One run on 2026-12-12, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 590 behavior
-and gate cases in 26 files; `pnpm exec vitest run test/gates` passed 62 of them in 7 files, the gate
-cases, which check texts and code, not behavior, so 528 cases check behavior; and `pnpm test:e2e`
-passed 59 e2e cases in 11 files.
+One run on 2026-12-12, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 581 behavior
+and gate cases in 25 files; `pnpm exec vitest run test/gates` passed 62 of them in 7 files, the gate
+cases, which check texts and code, not behavior, so 519 cases check behavior; and `pnpm test:e2e`
+passed 90 e2e cases in 11 files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
 
@@ -639,9 +638,11 @@ tests of the aspects included, and so has the test of the domain
 service `LevelValidators` in `test/domain/level/`: its `when…` steps are `async` too, although
 `check()` is synchronous. So has the spec of the aggregate root `PlayerProgress` in
 `test/domain/progress/` (`PlayerProgressTestApi`, #404): the Testing API builds the root and reads it
-through its delivery, and it holds no double. The specs of `LevelDefinition` and `User` do not
-enter through a Testing API, because their cases take values and return values, with no state
-between the steps. `User` uses `UserTestApi` for the password check only, which needs a double.
+through its delivery, and it holds no double. The specs of the roots `LevelDefinition` and `User`
+enter through `LevelDefinitionTestApi` and `UserTestApi` too (#503). The endpoint specs enter
+through the Testing APIs of `test/support/testing-api/http/`: each one sends the requests to the
+app, so an endpoint case names no route and no token. The body that a case expects stays in the case
+when it is the contract that the case checks.
 
 The review demo (#257) shows that the tests hold the behavior, not the shape of the code. Run it on a
 scratch branch and never push that branch: a push starts CI and leaves a branch that nobody merges.
@@ -654,7 +655,7 @@ Make two changes, one at a time, undo each one before the next, and run
    `src/application/auth/login.use-case.ts`, `src/infrastructure/app.module.ts` and
    `test/support/testing-api/login.test-api.ts`. No test case changes, because only the Testing API
    builds the use case: without its `FixedClock`, `pnpm typecheck` fails on one line of `test/`,
-   `test/support/testing-api/login.test-api.ts:239`. On 2026-12-12 both changes of the demo ran as
+   `test/support/testing-api/login.test-api.ts:259`. On 2026-12-12 both changes of the demo ran as
    written here.
 2. A change of behavior. In `Standing.isBetterThan()` (`src/domain/progress/standing.ts`), compare
    the time before the moves. `pnpm test` fails on one named test, in the row of its table where
