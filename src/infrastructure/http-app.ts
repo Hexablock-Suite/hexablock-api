@@ -12,7 +12,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('HexaBlock API')
     .setDescription('Users, progress, leaderboards and level definitions.')
-    .setVersion('0.0.1')
+    .setVersion('1.0.0')
     .addBearerAuth()
     .build();
   // ErrorDto is in the document even before an endpoint names it, so the

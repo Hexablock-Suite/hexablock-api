@@ -1,6 +1,6 @@
 {
   "name": "hexablock-api",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "REST backend of HexaBlock Suite: users, progress, leaderboards and level definitions.",
   "license": "MIT",
