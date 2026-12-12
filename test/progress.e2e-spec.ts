@@ -1,87 +1,67 @@
-import request from 'supertest';
-import { signIn as signInTo } from './support/http/sign-in.js';
-import { storeLevels } from './support/http/stored-levels.js';
-import { createTestApp, type TestApp } from './support/http/test-app.js';
 import { levelJson } from './support/level-format.js';
+import { ProgressEndpointTestApi } from './support/testing-api/http/progress-endpoint.test-api.js';
 
 // API-FR-02: the rules of the HTTP border for the values of a sync (PRG-28
-// and PRG-29 of docs/architecture/classes.md). A value that breaks its rule
+// to PRG-31 of docs/architecture/classes.md). A value that breaks its rule
 // gets 400 with the ErrorDto body of API-FR-06, and the API stores nothing of
 // it. The use case tests hold the rules of the progress.
 const FIT_LEVEL = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
 
 describe('progress endpoints (API-FR-02, API-FR-06)', () => {
-  let testApp: TestApp;
+  let progress: ProgressEndpointTestApi;
 
-  beforeEach(async () => {
-    testApp = await createTestApp();
-    // A result needs its stored level (#135).
-    await storeLevels(testApp, levelJson('hexa-fit', 'fit-01'), levelJson('hexa-fit', 'fit-02'));
+  // A result needs its stored level (#135).
+  beforeEach(() => {
+    progress = new ProgressEndpointTestApi()
+      .givenASignedInPlayer('ada')
+      .givenTheStoredLevels(levelJson('hexa-fit', 'fit-01'), levelJson('hexa-fit', 'fit-02'));
   });
-
-  afterEach(async () => {
-    await testApp.close();
-  });
-
-  const server = () => testApp.app.getHttpServer();
-
-  const signIn = (username: string) => signInTo(server(), username);
-
-  const sync = (token: string, body: object) =>
-    request(server()).post('/v1/progress').set('Authorization', `Bearer ${token}`).send(body);
-  const read = (token: string, gameId: string) =>
-    request(server()).get(`/v1/progress/${gameId}`).set('Authorization', `Bearer ${token}`);
 
   it('should_return_bad_request_error_body_and_keep_entry_when_score_breaks_its_rule', async () => {
-    const { token } = await signIn('ada');
-    await sync(token, { gameId: 'hexa-lines', score: 120 });
+    progress.givenASync('ada', { gameId: 'hexa-lines', score: 120 });
 
-    const response = await sync(token, { gameId: 'hexa-lines', score: -1 });
-    const readBack = await read(token, 'hexa-lines');
+    await progress.whenSyncing('ada', { gameId: 'hexa-lines', score: -1 });
 
-    expect(response.status).toBe(400);
-    expect(response.body).toEqual({
-      statusCode: 400,
-      error: 'Bad Request',
-      message: 'Request validation failed',
-      details: ['score must be a non-negative integer, got -1.'],
-      path: '/v1/progress',
-    });
-    expect(readBack.body.highScore).toBe(120);
+    progress.thenTheAnswerIsBadRequest('score must be a non-negative integer, got -1.');
+    progress.thenTheStoredHighScoreIs('ada', 'hexa-lines', 120);
   });
 
   it('should_return_a_body_without_user_id_when_a_progress_is_synced_and_read', async () => {
-    const { token } = await signIn('ada');
+    await progress.whenSyncingAndReadingBack('ada', { gameId: 'hexa-fit', results: [FIT_LEVEL] });
 
-    const synced = await sync(token, { gameId: 'hexa-fit', results: [FIT_LEVEL] });
-    const readBack = await read(token, 'hexa-fit');
-
-    const fields = ['gameId', 'highScore', 'results', 'updatedAt'];
-    expect(Object.keys(synced.body).sort()).toEqual(fields);
-    expect(Object.keys(readBack.body).sort()).toEqual(fields);
-    expect(readBack.body).toEqual(synced.body);
+    progress.thenEachBodyHoldsOnlyTheFields(['gameId', 'highScore', 'results', 'updatedAt']);
+    progress.thenTheReadGivesTheBodyOfTheSync();
   });
 
-  const storedRows = (userId: string) =>
-    testApp.stores.progress.all().filter(({ progress }) => progress.userId === userId);
+  // The rows are PRG-29, PRG-30 and PRG-31. The other values of each sync
+  // follow their rules.
+  it.each([
+    [{ stars: -2 }, 'stars must be a non-negative integer of at most 2147483647, got -2.'],
+    [{ moves: -2 }, 'moves must be a non-negative integer of at most 2147483647, got -2.'],
+    [{ elapsedMs: -3 }, 'elapsedMs must be a non-negative integer of at most 2147483647, got -3.'],
+  ])(
+    'should_return_bad_request_error_body_and_save_nothing_when_a_level_result_breaks_its_rule',
+    async (broken, problem) => {
+      await progress.whenSyncing('ada', {
+        gameId: 'hexa-fit',
+        score: 120,
+        results: [FIT_LEVEL, { ...FIT_LEVEL, levelId: 'fit-02', ...broken }],
+      });
 
-  it('should_return_bad_request_error_body_and_save_nothing_when_a_level_result_breaks_its_rule', async () => {
-    const { token, userId } = await signIn('ada');
+      progress.thenTheAnswerIsBadRequest(problem);
+      progress.thenNoProgressIsStored();
+    },
+  );
 
-    const response = await sync(token, {
+  // The first broken rule of a result gives the one problem of the answer.
+  it('should_name_only_the_first_broken_field_when_several_fields_of_a_result_break_their_rules', async () => {
+    await progress.whenSyncing('ada', {
       gameId: 'hexa-fit',
-      score: 120,
-      results: [FIT_LEVEL, { ...FIT_LEVEL, levelId: 'fit-02', stars: -2 }],
+      results: [{ ...FIT_LEVEL, moves: -2, elapsedMs: -3 }],
     });
 
-    expect(response.status).toBe(400);
-    expect(response.body).toEqual({
-      statusCode: 400,
-      error: 'Bad Request',
-      message: 'Request validation failed',
-      details: ['stars must be a non-negative integer of at most 2147483647, got -2.'],
-      path: '/v1/progress',
-    });
-    expect(storedRows(userId)).toEqual([]);
+    progress.thenTheAnswerIsBadRequest(
+      'moves must be a non-negative integer of at most 2147483647, got -2.',
+    );
   });
 });

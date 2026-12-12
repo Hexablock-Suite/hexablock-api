@@ -1,57 +1,34 @@
-import request from 'supertest';
-import { signIn as signInTo } from './support/http/sign-in.js';
-import { createTestApp, type TestApp } from './support/http/test-app.js';
+import { ProgressEndpointTestApi } from './support/testing-api/http/progress-endpoint.test-api.js';
 
 // #135: a value that a client sends must fit its column and the bounds of
 // its value object, so it stops at the border with 400 and the text of its
 // rule.
 const FIT_LEVEL = { levelId: 'fit-01', stars: 3, moves: 12, elapsedMs: 45000 };
 const COLUMN_MAX = 2_147_483_647;
+const LONG_GAME_ID = 'a'.repeat(200);
+const LONG_LEVEL_ID = 'f'.repeat(10_000);
+const LEVEL_ID_PROBLEM =
+  'levelId must be a non-blank string of 1 to 64 characters with no control character.';
 
 describe('progress value bounds (#135, API-FR-02, API-FR-06)', () => {
-  let testApp: TestApp;
+  let progress: ProgressEndpointTestApi;
 
-  beforeEach(async () => {
-    testApp = await createTestApp();
+  beforeEach(() => {
+    progress = new ProgressEndpointTestApi();
   });
-
-  afterEach(async () => {
-    await testApp.close();
-  });
-
-  const server = () => testApp.app.getHttpServer();
-  // The rows of a progress hold its level results too.
-  const storedRows = (userId: string) =>
-    testApp.stores.progress.all().filter(({ progress }) => progress.userId === userId);
-
-  const sync = (token: string, body: object) =>
-    request(server()).post('/v1/progress').set('Authorization', `Bearer ${token}`).send(body);
-
-  const badRequest = (detail: string) => ({
-    statusCode: 400,
-    error: 'Bad Request',
-    message: 'Request validation failed',
-    details: [detail],
-    path: '/v1/progress',
-  });
-
-  const longGameId = 'a'.repeat(200);
-  const longLevelId = 'f'.repeat(10_000);
-  const levelIdProblem =
-    'levelId must be a non-blank string of 1 to 64 characters with no control character.';
 
   // The five requests of the table of #135. Each one answered 200 or 500
   // before the bounds.
   it.each([
     [
       'a gameId of 200 characters with stars 9',
-      { gameId: longGameId, results: [{ ...FIT_LEVEL, stars: 9 }] },
-      `gameId must be a lowercase slug of 1 to 64 characters, got "${longGameId}".`,
+      { gameId: LONG_GAME_ID, results: [{ ...FIT_LEVEL, stars: 9 }] },
+      `gameId must be a lowercase slug of 1 to 64 characters, got "${LONG_GAME_ID}".`,
     ],
     [
       'a levelId of 10000 characters',
-      { gameId: 'hexa-fit', results: [{ ...FIT_LEVEL, levelId: longLevelId }] },
-      levelIdProblem,
+      { gameId: 'hexa-fit', results: [{ ...FIT_LEVEL, levelId: LONG_LEVEL_ID }] },
+      LEVEL_ID_PROBLEM,
     ],
     [
       'stars over the integer column',
@@ -71,18 +48,17 @@ describe('progress value bounds (#135, API-FR-02, API-FR-06)', () => {
     [
       'a levelId with a NUL character',
       { gameId: 'hexa-fit', results: [{ ...FIT_LEVEL, levelId: 'fi\u0000t' }] },
-      levelIdProblem,
+      LEVEL_ID_PROBLEM,
     ],
   ])(
     'should_answer_bad_request_with_the_rule_and_store_nothing_when_a_sync_sends_a_value_over_its_bound',
     async (_case, body, problem) => {
-      const { token, userId } = await signInTo(server(), 'ada');
+      progress.givenASignedInPlayer('ada');
 
-      const response = await sync(token, body);
+      await progress.whenSyncing('ada', body);
 
-      expect(response.status).toBe(400);
-      expect(response.body).toEqual(badRequest(problem));
-      expect(storedRows(userId)).toEqual([]);
+      progress.thenTheAnswerIsBadRequest(problem);
+      progress.thenNoProgressIsStored();
     },
   );
 });
