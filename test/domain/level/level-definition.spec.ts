@@ -1,185 +1,169 @@
-import { FitSection } from '../../../src/domain/level/fit/fit-section.js';
-import { HexTopology } from '../../../src/domain/level/hex-topology.js';
-import { LevelDefinition, StoredLevel } from '../../../src/domain/level/level-definition.js';
-import { LevelOrder } from '../../../src/domain/level/level-order.js';
-import { LevelVersion } from '../../../src/domain/level/level-version.js';
-import { TopologyId } from '../../../src/domain/level/topology-id.js';
-import { GameId } from '../../../src/domain/shared/game-id.js';
-import { LevelId } from '../../../src/domain/shared/level-id.js';
-import { Stars } from '../../../src/domain/shared/stars.js';
-import { ok } from '../../../src/domain/shared/result.js';
-import { levelExample, levelFrom, testSection, valueOf } from '../../support/level-format.js';
+import { levelJson } from '../../support/level-format.js';
+import { changedStarsFitJson } from '../../support/level-update.js';
 import { LevelMother } from '../../support/object-mother/level-mother.js';
+import { LevelDefinitionTestApi } from '../../support/testing-api/level-definition.test-api.js';
 
-// A level is born valid (#77): LevelDefinition.of() builds a level only from
-// a section that its section type accepted.
-const FIT = valueOf(GameId.of('hexa-fit'));
-const FIT_01 = valueOf(LevelId.of('fit-01'));
-const FIRST = valueOf(LevelOrder.of(1));
-const V1 = valueOf(LevelVersion.of(1));
-const HEX = valueOf(TopologyId.of('hex'));
+// The aggregate root LevelDefinition is tested through its Testing API, with
+// the real levels of docs/level-format.md (#503). The specs of LevelValidators
+// hold the rules of a section, and update-levels.use-case.spec.ts holds the
+// rest of the version rule: the absent level, the older version, the repeated
+// content and the broken row.
+let level: LevelDefinitionTestApi;
 
-describe('LevelDefinition', () => {
-  // The identity of the root is the gameId plus the levelId (DS-6, DS-11).
-  it('should_be_the_same_level_when_the_game_and_the_level_id_are_equal', () => {
-    const stored = valueOf(
-      LevelDefinition.of(FIT, FIT_01, FIRST, V1, HEX, ok(testSection('stored'))),
-    );
-    const newer = valueOf(
-      LevelDefinition.of(
-        valueOf(GameId.of('hexa-fit')),
-        valueOf(LevelId.of('fit-01')),
-        valueOf(LevelOrder.of(2)),
-        valueOf(LevelVersion.of(2)),
-        valueOf(TopologyId.of('square')),
-        ok(testSection('newer')),
-      ),
-    );
+beforeEach(() => {
+  level = new LevelDefinitionTestApi();
+});
 
-    expect(stored.equals(newer)).toBe(true);
-    expect(newer.equals(stored)).toBe(true);
+// The identity of the root is the gameId plus the levelId (DS-6, DS-11).
+describe('LevelDefinition identity', () => {
+  it('should_be_the_same_level_when_the_game_and_the_level_id_are_equal', async () => {
+    level.givenALevel(levelJson('hexa-sort', 'sort-01', 1));
+
+    await level.whenComparingWithTheLevel({
+      ...levelJson('hexa-sort', 'sort-01', 2),
+      order: 2,
+      topology: 'square',
+      section: { ...LevelMother.sortSection(), stars: [{ maxMoves: 50 }] },
+    });
+
+    level.thenTheyAreTheSameLevel();
   });
 
-  // S3-10: the stored copy accepts a copy of the same level with a higher
-  // version, and with an equal version only when it repeats the stored
-  // content. It rejects a lower version with older-version, and an equal
-  // version with other content with changed-content. The rule lives in the
-  // root, and LevelRepository.update() runs it again under its lock (#80).
-  // #293: the rule answers through decideReplace() alone, and no case of
-  // this describe calls accepts() or isOlderThan() directly.
-  describe('the version rule of S3-10', () => {
-    const copy = (version: number, sectionName = 'copy', topology = HEX) =>
-      valueOf(
-        LevelDefinition.of(
-          FIT,
-          FIT_01,
-          FIRST,
-          valueOf(LevelVersion.of(version)),
-          topology,
-          ok(testSection(sectionName)),
-        ),
-      );
+  it('should_be_another_level_when_the_level_id_differs', async () => {
+    level.givenALevel(levelJson('hexa-fit', 'fit-01'));
 
-    // The content of the rule is the order, the topology and the section, so
-    // an equal version with another topology is other content too.
-    it('should_reject_the_incoming_copy_with_changed_content_when_the_valid_stored_level_has_an_equal_version_and_another_topology', () => {
-      expect(
-        copy(2).decideReplace(StoredLevel.valid(copy(2, 'copy', valueOf(TopologyId.of('square'))))),
-      ).toEqual({ ok: false, error: 'changed-content' });
-    });
+    await level.whenComparingWithTheLevel(levelJson('hexa-fit', 'fit-02'));
 
-    // The section comparison holds each list of the section in order, so the
-    // witness entries of the stored content in another order are other
-    // content too.
-    it('should_reject_the_incoming_copy_with_changed_content_when_the_valid_stored_level_lists_the_witness_placements_in_another_order', () => {
-      const { section, placeA, placeB, placeC } = LevelMother.fitParts();
-      const fitCopy = (witness: readonly unknown[]) =>
-        valueOf(
-          LevelDefinition.of(
-            FIT,
-            FIT_01,
-            FIRST,
-            V1,
-            HEX,
-            FitSection.of({ ...section, witness }, new HexTopology()),
-          ),
-        );
-      const incoming = fitCopy([placeC, placeB, placeA]);
+    level.thenTheyAreNotTheSameLevel();
+  });
 
-      expect(incoming.decideReplace(StoredLevel.valid(fitCopy([placeA, placeB, placeC])))).toEqual({
-        ok: false,
-        error: 'changed-content',
-      });
-    });
+  it('should_be_another_level_when_the_game_differs', async () => {
+    level.givenALevel(levelJson('hexa-fit', 'level-01'));
 
-    // The rule compares two copies of one level. Another level is a defect
-    // of the caller, not a datum of a level, so this guard throws.
-    it('should_throw_when_the_valid_stored_level_holds_another_level', () => {
-      const otherLevel = valueOf(
-        LevelDefinition.of(
-          FIT,
-          valueOf(LevelId.of('fit-02')),
-          FIRST,
-          V1,
-          HEX,
-          ok(testSection('copy')),
-        ),
-      );
+    await level.whenComparingWithTheLevel(levelJson('hexa-sort', 'level-01'));
 
-      expect(() => copy(1).decideReplace(StoredLevel.valid(otherLevel))).toThrow(
-        'The version rule compares two copies of one level.',
-      );
-    });
-
-    // S3-10, DS-11: a higher version passes whatever its content, so an
-    // update that raises the version and changes the level reaches the
-    // players.
-    it('should_give_the_incoming_copy_when_the_valid_stored_level_has_a_lower_version_and_other_content', () => {
-      const incoming = copy(3, 'other section');
-
-      expect(incoming.decideReplace(StoredLevel.valid(copy(2)))).toEqual({
-        ok: true,
-        value: incoming,
-      });
-    });
+    level.thenTheyAreNotTheSameLevel();
   });
 
   // The repository saves a level only under its own key (#80).
-  it('should_tell_its_identity_when_asked_with_a_game_and_a_level_id', () => {
-    const level = valueOf(
-      LevelDefinition.of(FIT, FIT_01, FIRST, V1, HEX, ok(testSection('section'))),
-    );
+  it('should_confirm_its_identity_when_asked_with_its_own_game_and_level_id', async () => {
+    level.givenALevel(levelJson('hexa-fit', 'fit-01'));
 
-    expect(
-      level.isIdentifiedBy(valueOf(GameId.of('hexa-fit')), valueOf(LevelId.of('fit-01'))),
-    ).toBe(true);
-    expect(level.isIdentifiedBy(FIT, valueOf(LevelId.of('fit-02')))).toBe(false);
-    expect(level.isIdentifiedBy(valueOf(GameId.of('hexa-sort')), FIT_01)).toBe(false);
+    await level.whenAskedIfItIsIdentifiedBy('hexa-fit', 'fit-01');
+
+    level.thenItConfirmsTheIdentity();
   });
 
-  it('should_be_another_level_when_the_game_or_the_level_id_differs', () => {
-    const level = valueOf(
-      LevelDefinition.of(FIT, FIT_01, FIRST, V1, HEX, ok(testSection('section'))),
-    );
-    const otherLevel = valueOf(
-      LevelDefinition.of(
-        FIT,
-        valueOf(LevelId.of('fit-02')),
-        FIRST,
-        V1,
-        HEX,
-        ok(testSection('section')),
-      ),
-    );
-    const otherGame = valueOf(
-      LevelDefinition.of(
-        valueOf(GameId.of('hexa-sort')),
-        FIT_01,
-        FIRST,
-        V1,
-        HEX,
-        ok(testSection('section')),
-      ),
-    );
+  it('should_deny_the_identity_when_asked_with_another_level_id', async () => {
+    level.givenALevel(levelJson('hexa-fit', 'fit-01'));
 
-    expect(level.equals(otherLevel)).toBe(false);
-    expect(level.equals(otherGame)).toBe(false);
+    await level.whenAskedIfItIsIdentifiedBy('hexa-fit', 'fit-02');
+
+    level.thenItDeniesTheIdentity();
+  });
+
+  it('should_deny_the_identity_when_asked_with_another_game', async () => {
+    level.givenALevel(levelJson('hexa-fit', 'fit-01'));
+
+    await level.whenAskedIfItIsIdentifiedBy('hexa-sort', 'fit-01');
+
+    level.thenItDeniesTheIdentity();
+  });
+});
+
+// S3-10: the stored copy accepts a copy of the same level with a higher
+// version, and with an equal version only when it repeats the stored
+// content. It rejects a lower version with older-version, and an equal
+// version with other content with changed-content. The rule lives in the
+// root, and LevelRepository.update() runs it again under its lock (#80).
+// #293: the rule answers through decideReplace() alone, and no case of
+// this describe calls accepts() or isOlderThan() directly.
+describe('LevelDefinition and the version rule of S3-10', () => {
+  // The content of the rule is the order, the topology and the section, so
+  // an equal version with another topology is other content too. A Sort level
+  // takes any topology, so the two copies differ in nothing else.
+  it('should_reject_the_incoming_copy_with_changed_content_when_the_valid_stored_level_has_an_equal_version_and_another_topology', async () => {
+    level
+      .givenALevel(levelJson('hexa-sort', 'sort-01', 2))
+      .givenTheStoredLevel({ ...levelJson('hexa-sort', 'sort-01', 2), topology: 'square' });
+
+    await level.whenDecidingToReplaceTheStoredLevel();
+
+    level.thenTheDecisionFailsWith('changed-content');
+  });
+
+  // The section comparison holds each list of the section in order, so the
+  // witness entries of the stored content in another order are other
+  // content too.
+  it('should_reject_the_incoming_copy_with_changed_content_when_the_valid_stored_level_lists_the_witness_placements_in_another_order', async () => {
+    const { section, placeA, placeB, placeC } = LevelMother.fitParts();
+    level
+      .givenALevel({
+        ...levelJson('hexa-fit'),
+        section: { ...section, witness: [placeC, placeB, placeA] },
+      })
+      .givenTheStoredLevel({
+        ...levelJson('hexa-fit'),
+        section: { ...section, witness: [placeA, placeB, placeC] },
+      });
+
+    await level.whenDecidingToReplaceTheStoredLevel();
+
+    level.thenTheDecisionFailsWith('changed-content');
+  });
+
+  // The rule compares two copies of one level. Another level is a defect
+  // of the caller, not a datum of a level, so this guard throws.
+  it('should_throw_when_the_valid_stored_level_holds_another_level', async () => {
+    level
+      .givenALevel(levelJson('hexa-fit', 'fit-01'))
+      .givenTheStoredLevel(levelJson('hexa-fit', 'fit-02'));
+
+    await level.whenDecidingToReplaceTheStoredLevel();
+
+    level.thenTheDecisionThrows(
+      new RangeError('The version rule compares two copies of one level.'),
+    );
+  });
+
+  // S3-10, DS-11: a higher version passes whatever its content, so an
+  // update that raises the version and changes the level reaches the
+  // players.
+  it('should_give_the_incoming_copy_when_the_valid_stored_level_has_a_lower_version_and_other_content', async () => {
+    level
+      .givenALevel(changedStarsFitJson('fit-01', 3))
+      .givenTheStoredLevel(levelJson('hexa-fit', 'fit-01', 2));
+
+    await level.whenDecidingToReplaceTheStoredLevel();
+
+    level.thenTheDecisionGivesTheLevel(changedStarsFitJson('fit-01', 3));
   });
 });
 
 // DS-6, decided on #134: the most stars that a result can carry is the
-// number of star thresholds of its level (#135).
+// number of star thresholds of its level (#135). The first row is the Fit
+// example, with its three thresholds.
 describe('LevelDefinition and the stars of a play', () => {
-  const fitLevel = () =>
-    valueOf(levelFrom(levelExample('hexa-fit'), (raw) => FitSection.of(raw, new HexTopology())));
-  it('should_give_the_count_of_star_thresholds_when_asked_the_most_stars', () => {
-    const one = valueOf(LevelDefinition.of(FIT, FIT_01, FIRST, V1, HEX, ok(testSection('one', 1))));
+  it.each([
+    [3, levelJson('hexa-fit')],
+    [
+      1,
+      {
+        ...levelJson('hexa-fit'),
+        section: {
+          ...LevelMother.fitParts().section,
+          stars: [{ maxMoves: 12, maxElapsedMs: 120_000 }],
+        },
+      },
+    ],
+  ])(
+    'should_give_the_count_of_star_thresholds_when_asked_the_most_stars',
+    async (thresholds, json) => {
+      level.givenALevel(json);
 
-    expect(
-      fitLevel()
-        .mostStars()
-        .equals(valueOf(Stars.of(3))),
-    ).toBe(true);
-    expect(one.mostStars().equals(valueOf(Stars.of(1)))).toBe(true);
-  });
+      await level.whenAskedForTheMostStars();
+
+      level.thenTheMostStarsAre(thresholds);
+    },
+  );
 });

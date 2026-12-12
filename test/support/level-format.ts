@@ -4,7 +4,6 @@ import { FitLevelValidator } from '../../src/domain/level/fit/fit-level-validato
 import { HexTopology } from '../../src/domain/level/hex-topology.js';
 import { LevelDefinition } from '../../src/domain/level/level-definition.js';
 import { LevelOrder } from '../../src/domain/level/level-order.js';
-import type { LevelProblem } from '../../src/domain/level/level-problem.js';
 import type { LevelSection } from '../../src/domain/level/level-section.js';
 import { LevelValidators } from '../../src/domain/level/level-validators.js';
 import { LevelVersion } from '../../src/domain/level/level-version.js';
@@ -16,7 +15,6 @@ import { TriangleTopology } from '../../src/domain/level/triangle-topology.js';
 import { GameId } from '../../src/domain/shared/game-id.js';
 import { LevelId } from '../../src/domain/shared/level-id.js';
 import { Stars } from '../../src/domain/shared/stars.js';
-import type { Result } from '../../src/domain/shared/result.js';
 import { valueOf } from './result.js';
 
 // The level tests import valueOf from here since #77.
@@ -75,29 +73,6 @@ export function testSection(
     mostStars: () => most,
     equals: (other) => (other as { readonly name?: string }).name === name,
   };
-}
-
-// Builds a level as the border does: the domain values of the common part
-// from the JSON, and the section through `sectionOf`. The first broken value
-// stops the build.
-export function levelFrom<TSection extends LevelSection>(
-  json: LevelJson,
-  sectionOf: (raw: unknown) => Result<TSection, LevelProblem>,
-): Result<LevelDefinition<TSection>, LevelProblem> {
-  const order = LevelOrder.of(json.order);
-  if (!order.ok) return order;
-  const version = LevelVersion.of(json.version);
-  if (!version.ok) return version;
-  const topology = TopologyId.of(json.topology);
-  if (!topology.ok) return topology;
-  return LevelDefinition.of(
-    valueOf(GameId.of(json.gameId)),
-    valueOf(LevelId.of(json.levelId)),
-    order.value,
-    version.value,
-    topology.value,
-    sectionOf(json.section),
-  );
 }
 
 // The LevelValidators as the composition root registers them: Fit on the hex,
