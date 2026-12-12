@@ -142,7 +142,7 @@ describe('LevelDefinition and the version rule of S3-10', () => {
 
 // DS-6, decided on #134: the most stars that a result can carry is the
 // number of star thresholds of its level (#135). The first row is the Fit
-// example, with its three thresholds.
+// example, with its three thresholds, and the last one is a Sort level.
 describe('LevelDefinition and the stars of a play', () => {
   it.each([
     [3, levelJson('hexa-fit')],
@@ -154,6 +154,13 @@ describe('LevelDefinition and the stars of a play', () => {
           ...LevelMother.fitParts().section,
           stars: [{ maxMoves: 12, maxElapsedMs: 120_000 }],
         },
+      },
+    ],
+    [
+      2,
+      {
+        ...levelJson('hexa-sort'),
+        section: { ...LevelMother.sortSection(), stars: [{ maxMoves: 40 }, { maxMoves: 30 }] },
       },
     ],
   ])(

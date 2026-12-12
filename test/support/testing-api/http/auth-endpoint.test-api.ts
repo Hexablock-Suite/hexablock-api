@@ -31,7 +31,10 @@ export class AuthEndpointTestApi extends EndpointTestApi {
     this.givenAnAccount(username);
     return this.given(async () => {
       const { users } = (await this.testApp()).stores;
-      const [stored] = users.all();
+      const stored = users.all().find((row) => row.username === username);
+      if (stored === undefined) {
+        throw new Error(`The store holds no account of ${username}.`);
+      }
       users.storeRow({ ...stored, passwordHash: await hashWithP1(TEST_PASSWORD) });
     });
   }

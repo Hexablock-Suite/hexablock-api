@@ -308,7 +308,7 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
 
     await boards.whenReadingTheBoardsOf('hexa-fit');
 
-    boards.thenTheReadRejects();
+    boards.thenTheReadRefusesTheTotal();
   });
 
   // The largest time that a level result can hold adds up with itself: the

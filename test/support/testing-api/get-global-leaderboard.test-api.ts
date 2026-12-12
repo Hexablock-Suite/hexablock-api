@@ -104,11 +104,11 @@ export class GetGlobalLeaderboardTestApi {
     });
   }
 
-  // The read rejected, so no board came out. The rejection is a defect of the
-  // code, so no caller reads its class or its text. rejection() fails this
-  // step when the read resolved.
-  thenTheReadRejects(): void {
-    expect(this.outcome.rejection()).toBeDefined();
+  // The read rejected, so no board came out. The RangeError tells the refusal
+  // of a total from another failure of the read. No caller reads its text, so
+  // this step does not check it. rejection() fails when the read resolved.
+  thenTheReadRefusesTheTotal(): void {
+    expect(this.outcome.rejection()).toBeInstanceOf(RangeError);
   }
 
   thenTheReaderWasAskedOnceForEachBoardOfTheGame(): void {
