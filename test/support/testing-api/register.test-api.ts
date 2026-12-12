@@ -17,7 +17,6 @@ import {
 import { type CredentialProblem, registerRequest, registerRequestOf } from '../auth/requests.js';
 import { FakeStopwatch } from '../fake-stopwatch.js';
 import { UserMother } from '../object-mother/user-mother.js';
-import { userPartsOf } from '../recording-receiver.js';
 import { testUserId } from '../user-ids.js';
 import { Arrangements } from './arrangements.js';
 import { RecordingLogger } from './recording-logger.js';
@@ -113,36 +112,33 @@ export class RegisterTestApi {
   // password, never the password.
   thenTheStoredAccountsAre(accounts: readonly StoredAccount[]): void {
     this.outcome.ran();
-    expect(this.users.users).toHaveLength(accounts.length);
+    const rows = this.users.all();
+    expect(rows).toHaveLength(accounts.length);
     for (const [index, account] of accounts.entries()) {
-      const parts = userPartsOf(this.users.users[index]);
-      expect(receiveValueOf(parts.id)).toBe(testUserId(account.user));
-      expect(receiveValueOf(parts.username)).toBe(account.username);
-      expect(receiveValueOf(parts.passwordHash)).toBe(`hashed:${account.password}`);
+      expect(rows[index].id).toBe(testUserId(account.user));
+      expect(rows[index].username).toBe(account.username);
+      expect(rows[index].passwordHash).toBe(`hashed:${account.password}`);
     }
   }
 
   thenTheStoredUsernamesAre(usernames: readonly string[]): void {
     this.outcome.ran();
-    expect(this.users.users.map((user) => receiveValueOf(userPartsOf(user).username))).toEqual(
-      usernames,
-    );
+    expect(this.users.all().map((row) => row.username)).toEqual(usernames);
   }
 
   thenTheStoreHoldsAccounts(count: number): void {
     this.outcome.ran();
-    expect(this.users.users).toHaveLength(count);
+    expect(this.users.all()).toHaveLength(count);
   }
 
   // #105: the use case passes the values of the request to its ports and to
-  // the new User. The first lookup is the one of the use case: the fake
-  // add() asks again.
+  // the new User. The store keeps the name of the request as a row value.
   thenThePortsAndTheUserGotTheValuesOfTheRequest(): void {
     this.outcome.ran();
     expect(receiveKeyOf(this.taken.mock.calls[0][0])).toBe('ada');
     expect(this.hash).toHaveBeenCalledOnce();
     expect(receiveValueOf(this.hash.mock.calls[0][0])).toBe('correct horse');
-    expect(userPartsOf(this.users.users[0]).username).toBe(this.request?.username);
+    expect(this.users.all()[0].username).toBe(receiveValueOf(this.requestOfTheWhenStep().username));
   }
 
   thenNoPasswordWasHashed(): void {
@@ -158,6 +154,15 @@ export class RegisterTestApi {
   thenNoLogEntryHolds(text: string): void {
     this.outcome.ran();
     expect(JSON.stringify(this.logger.entries)).not.toContain(text);
+  }
+
+  // The request of the last when step. A value that breaks its rule builds no
+  // request.
+  private requestOfTheWhenStep(): RegisterUserRequest {
+    if (this.request === undefined) {
+      throw new Error('The when step built no request.');
+    }
+    return this.request;
   }
 
   // Runs the given steps, then signs up. The calls of the ports start again

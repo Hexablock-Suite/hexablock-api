@@ -1,6 +1,4 @@
-import { eq } from 'drizzle-orm';
 import request from 'supertest';
-import { progress } from '../src/adapters/persistence/schema.js';
 import { signIn as signInTo } from './support/http/sign-in.js';
 import { storeLevels } from './support/http/stored-levels.js';
 import { createTestApp, type TestApp } from './support/http/test-app.js';
@@ -65,7 +63,7 @@ describe('progress endpoints (API-FR-02, API-FR-06)', () => {
   });
 
   const storedRows = (userId: string) =>
-    testApp.database.db.select().from(progress).where(eq(progress.userId, userId));
+    testApp.stores.progress.all().filter(({ progress }) => progress.userId === userId);
 
   it('should_return_bad_request_error_body_and_save_nothing_when_a_level_result_breaks_its_rule', async () => {
     const { token, userId } = await signIn('ada');
@@ -84,6 +82,6 @@ describe('progress endpoints (API-FR-02, API-FR-06)', () => {
       details: ['stars must be a non-negative integer of at most 2147483647, got -2.'],
       path: '/v1/progress',
     });
-    expect(await storedRows(userId)).toEqual([]);
+    expect(storedRows(userId)).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { receiveProgressKeyOf } from '../../src/adapters/received.js';
+import { type ProgressKeyValues, receiveProgressKeyOf } from '../../src/adapters/received.js';
 import {
   type LevelResultRow,
   ProgressRowMapper,
@@ -10,11 +10,13 @@ import type {
 import type { PlayerProgress } from '../../src/domain/progress/player-progress.js';
 import type { ProgressKey } from '../../src/domain/progress/progress-key.js';
 import { err, ok, type Result } from '../../src/domain/shared/result.js';
+import type { ProgressRows } from './progress-rows.js';
 import { progressPartsOf } from './recording-receiver.js';
 
-// Test double for the ProgressRepository port. It keeps one progress per
-// ProgressKey. It keeps a copy and returns a copy, as the Drizzle
-// adapter keeps rows. It applies no domain rule: the aggregate does.
+// Test double for the ProgressRepository port. It keeps the rows of one
+// progress per ProgressKey, written and read through ProgressRowMapper, as
+// the Drizzle adapter keeps rows. So each progress that it gives is a new
+// copy. It applies no domain rule: the aggregate does.
 //
 // The Drizzle adapter fails with unknown-user when the foreign key to
 // users.id rejects a write (#137). The fake has no users table. It takes
@@ -22,7 +24,7 @@ import { progressPartsOf } from './recording-receiver.js';
 // in the same way. Without ids it knows every user, so a test that needs
 // no user store does not build one.
 export class InMemoryProgressRepository implements ProgressRepository {
-  private readonly progressByKey = new Map<string, PlayerProgress>();
+  private readonly rowsByKey = new Map<string, ProgressRows>();
   private readonly knownUserIds: ReadonlySet<string> | null;
   // The last update of each key. A new update of the key waits for it, as
   // the advisory lock of the Drizzle adapter makes a second sync wait.
@@ -35,16 +37,20 @@ export class InMemoryProgressRepository implements ProgressRepository {
         : new Set(Array.from(knownUserIds, (id) => id.toLowerCase()));
   }
 
-  find(key: ProgressKey): Promise<PlayerProgress | null> {
-    const stored = this.progressByKey.get(textOf(key));
-    return Promise.resolve(stored === undefined ? null : copyOf(stored));
+  // A stored value that breaks its rule rejects the read, as in the Drizzle
+  // adapter.
+  async find(key: ProgressKey): Promise<PlayerProgress | null> {
+    const rows = this.rowsByKey.get(textOf(receiveProgressKeyOf(key)));
+    return rows === undefined
+      ? null
+      : ProgressRowMapper.toAggregate(rows.progress, rows.levelResults);
   }
 
   update(
     key: ProgressKey,
     change: ProgressChange,
   ): Promise<Result<PlayerProgress, 'unknown-user'>> {
-    const text = textOf(key);
+    const text = textOf(receiveProgressKeyOf(key));
     const previous = this.lastUpdateByKey.get(text) ?? Promise.resolve();
     const current = previous
       .catch(() => undefined)
@@ -56,11 +62,35 @@ export class InMemoryProgressRepository implements ProgressRepository {
         if (!this.knows(key)) {
           return err('unknown-user' as const);
         }
-        this.progressByKey.set(text, copyOf(changed));
+        this.storeRows({
+          progress: ProgressRowMapper.toProgressRow(changed),
+          levelResults: ProgressRowMapper.toLevelResultRows(changed),
+        });
         return ok(changed);
       });
     this.lastUpdateByKey.set(text, current);
     return current;
+  }
+
+  // Writes the rows of one progress as they are, with no check, as a manual
+  // change of the database can write them. So a test can store a row that
+  // breaks a rule. The rows take the place of the stored rows of their key.
+  // The level results stay by levelId, as the port promises.
+  storeRows({ progress, levelResults }: ProgressRows): void {
+    this.rowsByKey.set(textOf(progress), {
+      progress,
+      levelResults: levelResults.toSorted(byLevelId),
+    });
+  }
+
+  // The rows of every stored progress, as they are.
+  all(): ProgressRows[] {
+    return [...this.rowsByKey.values()];
+  }
+
+  // Removes every row.
+  clear(): void {
+    this.rowsByKey.clear();
   }
 
   private knows(key: ProgressKey): boolean {
@@ -74,25 +104,14 @@ export class InMemoryProgressRepository implements ProgressRepository {
   }
 }
 
-// The text of a map key. The ProgressKey delivers its two values, and JSON
-// keeps them apart, whatever characters they hold.
-function textOf(key: ProgressKey): string {
-  const { userId, gameId } = receiveProgressKeyOf(key);
+// The text of a map key. JSON keeps the two values apart, whatever
+// characters they hold.
+function textOf({ userId, gameId }: ProgressKeyValues): string {
   return JSON.stringify([userId, gameId]);
 }
 
-// A new aggregate with the same state. The copy goes through the rows of
-// ProgressRowMapper, as the Drizzle adapter keeps and reads the aggregate.
-// The copy holds the results by levelId, as the port promises.
-function copyOf(progress: PlayerProgress): PlayerProgress {
-  return ProgressRowMapper.toAggregate(
-    ProgressRowMapper.toProgressRow(progress),
-    ProgressRowMapper.toLevelResultRows(progress).toSorted(byLevelId),
-  );
-}
-
 // Text order by UTF-16 code unit. For ASCII levelId values it is the order
-// of a Postgres text column with the C collation, which PGlite uses.
+// of a Postgres text column with the C collation.
 function byLevelId(left: LevelResultRow, right: LevelResultRow): number {
   if (left.levelId === right.levelId) {
     return 0;

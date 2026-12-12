@@ -1,6 +1,5 @@
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
-import { levels, progress } from '../src/adapters/persistence/schema.js';
 import { SequenceUserIdGenerator } from './support/auth/fakes.js';
 import { signIn } from './support/http/sign-in.js';
 import { createTestApp, TEST_JWT_SECRET, type TestApp } from './support/http/test-app.js';
@@ -93,7 +92,7 @@ describe('session token check (API-FR-01, API-FR-06)', () => {
     expect(response.body.details).toEqual([
       'stars must be a non-negative integer of at most 2147483647, got a value with no text.',
     ]);
-    expect(await testApp.database.db.select().from(progress)).toHaveLength(0);
+    expect(testApp.stores.progress.all()).toHaveLength(0);
   });
 
   it('should_return_unauthorized_error_body_when_a_level_update_with_no_token_brings_a_game_id_too_deep_for_text', async () => {
@@ -128,6 +127,6 @@ describe('session token check (API-FR-01, API-FR-06)', () => {
     expect(response.body.details).toEqual([
       'levels[0]: gameId must be a lowercase slug of 1 to 64 characters, got a value with no text.',
     ]);
-    expect(await testApp.database.db.select().from(levels)).toHaveLength(0);
+    expect(testApp.stores.levels.all()).toHaveLength(0);
   });
 });

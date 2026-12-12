@@ -1,4 +1,5 @@
 import { JwtTokenIssuer } from '../../../src/adapters/jwt/jwt-token-issuer.js';
+import { UserRowMapper } from '../../../src/adapters/persistence/user-row.mapper.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import {
   type AuthenticateToken,
@@ -38,7 +39,7 @@ export class AuthenticateTokenTestApi {
   private readonly outcome = new WhenOutcome<Result<UserId, TokenProblem>>();
 
   givenAStoredUser(user: User): this {
-    this.users.users.push(user);
+    this.users.storeRow(UserRowMapper.toRow(user));
     return this;
   }
 
@@ -58,7 +59,7 @@ export class AuthenticateTokenTestApi {
   // the first stored user (SES-02).
   async whenAuthenticatingATokenOfTheStoredUserSignedWithAnotherSecret(): Promise<this> {
     const forger = new JwtTokenIssuer(createJwtService(ANOTHER_JWT_SECRET));
-    return this.whenAuthenticating(forger.issue(this.users.users[0]));
+    return this.whenAuthenticating(forger.issue(this.firstStoredUser()));
   }
 
   // Sends a token of user n with no signature: its header names the
@@ -82,7 +83,7 @@ export class AuthenticateTokenTestApi {
   async whenAuthenticatingATokenOfTheStoredUserAged(ageSeconds: number): Promise<this> {
     vi.useFakeTimers({ toFake: ['Date'], now: ISSUE_TIME });
     try {
-      const token = this.tokens.issue(this.users.users[0]);
+      const token = this.tokens.issue(this.firstStoredUser());
       vi.setSystemTime(ISSUE_TIME.getTime() + ageSeconds * 1000);
       await this.outcome.record(() => this.authenticate().execute(token));
     } finally {
@@ -120,6 +121,10 @@ export class AuthenticateTokenTestApi {
   thenNoLogEntryHolds(text: string): void {
     this.outcome.ran();
     expect(JSON.stringify(this.logger.entries)).not.toContain(text);
+  }
+
+  private firstStoredUser(): User {
+    return UserRowMapper.toEntity(this.users.all()[0]);
   }
 
   private authenticate(): AuthenticateToken {

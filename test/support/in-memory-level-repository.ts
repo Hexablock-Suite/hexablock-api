@@ -61,6 +61,16 @@ export class InMemoryLevelRepository implements LevelRepository {
     this.rowsByKey.set(rowKey(row.gameId, row.levelId), row);
   }
 
+  // Every stored row, as it is, also a row that breaks a rule.
+  all(): LevelRow[] {
+    return [...this.rowsByKey.values()];
+  }
+
+  // Removes every row.
+  clear(): void {
+    this.rowsByKey.clear();
+  }
+
   update(
     gameId: GameId,
     levelId: LevelId,
@@ -103,7 +113,7 @@ function rowKey(gameId: string, levelId: string): string {
 
 // Text order by UTF-16 code unit, first by gameId and then by levelId. For
 // ASCII values it is the order of a Postgres text column with the C
-// collation, which PGlite uses.
+// collation.
 function byGameAndLevelId(left: LevelRow, right: LevelRow): number {
   return compareText(left.gameId, right.gameId) || compareText(left.levelId, right.levelId);
 }

@@ -4,26 +4,25 @@ import type { App } from 'supertest/types.js';
 import { readAuthThrottle } from '../../../src/infrastructure/auth/auth-config.js';
 import { configureHttpApp } from '../../../src/infrastructure/http-app.js';
 import { testModuleOf } from '../http/test-app.js';
-import { createTestDatabase } from '../test-database.js';
-import { PROVIDER_DATABASE, ProviderStatesController } from './provider-states.controller.js';
+import { TestStores } from '../http/test-stores.js';
+import { PROVIDER_STORES, ProviderStatesController } from './provider-states.controller.js';
 
 export interface ProviderApp {
   readonly app: INestApplication<App>;
 }
 
-// The provider composition of the contract job (#151): AppModule on an
-// in-memory PGlite database, plus the state-change endpoint. The CI jobs
-// have no Postgres, so the composition needs none. It reads the
-// configuration that AppModule reads: JWT_SECRET, DATABASE_URL (never
-// queried) and LEVEL_EDITOR_IDS. The rate limit of sign-up and sign-in is
-// always off, whatever AUTH_RATE_LIMIT holds, because the contract job signs
-// in for each provider state (#170). The app CI starts this composition too.
-// scripts/contract/start-provider.js starts it.
+// The provider composition of the contract job (#151): AppModule on the
+// doubles of the store ports (#498), plus the state-change endpoint. It
+// connects to no database. It reads the configuration that AppModule reads:
+// JWT_SECRET, DATABASE_URL (never queried) and LEVEL_EDITOR_IDS. The rate
+// limit of sign-up and sign-in is always off, whatever AUTH_RATE_LIMIT holds,
+// because the contract job signs in for each provider state (#170). The app
+// CI starts this composition too. scripts/contract/start-provider.js starts it.
 export async function createProviderApp(logger: false | LogLevel[]): Promise<ProviderApp> {
-  const database = await createTestDatabase();
-  const moduleRef = await testModuleOf(database, {
+  const stores = new TestStores();
+  const moduleRef = await testModuleOf(stores, {
     controllers: [ProviderStatesController],
-    providers: [{ provide: PROVIDER_DATABASE, useValue: database }],
+    providers: [{ provide: PROVIDER_STORES, useValue: stores }],
   })
     .overrideProvider(getOptionsToken())
     .useValue(readAuthThrottle({ AUTH_RATE_LIMIT: 'off' }))

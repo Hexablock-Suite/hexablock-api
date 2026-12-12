@@ -7,21 +7,12 @@ import {
   Inject,
   Post,
 } from '@nestjs/common';
-import { HttpAdapterHost, ModuleRef } from '@nestjs/core';
-import {
-  LEVEL_REPOSITORY,
-  type LevelRepository,
-} from '../../../src/application/ports/level-repository.js';
-import type { TestDatabase } from '../test-database.js';
-import {
-  PROVIDER_STATES,
-  removeEveryRow,
-  type StateParams,
-  type StateValues,
-} from './provider-states.js';
+import { HttpAdapterHost } from '@nestjs/core';
+import { TestStores } from '../http/test-stores.js';
+import { PROVIDER_STATES, type StateParams, type StateValues } from './provider-states.js';
 
-// The token of the database of the provider composition.
-export const PROVIDER_DATABASE = Symbol('ProviderDatabase');
+// The token of the stores of the provider composition.
+export const PROVIDER_STORES = Symbol('ProviderStores');
 
 // The body that the Pact verifier posts before and after each interaction.
 // An interaction with no state gets an empty state name.
@@ -34,20 +25,19 @@ interface StateChangeBody {
 // The state-change endpoint of the contract job (#151). Only the provider
 // composition mounts it, never AppModule: it writes any data for anyone.
 // A setup runs the handler of the state and answers its values. A teardown
-// removes every row, so the next interaction starts on an empty database.
+// removes every row, so the next interaction starts on empty stores.
 @Controller('_pact/provider-states')
 export class ProviderStatesController {
   constructor(
-    @Inject(PROVIDER_DATABASE) private readonly database: TestDatabase,
+    @Inject(PROVIDER_STORES) private readonly stores: TestStores,
     @Inject(HttpAdapterHost) private readonly adapterHost: HttpAdapterHost,
-    @Inject(ModuleRef) private readonly moduleRef: ModuleRef,
   ) {}
 
   @Post()
   @HttpCode(HttpStatus.OK)
   async change(@Body() body: StateChangeBody): Promise<StateValues> {
     if (body.action === 'teardown') {
-      await removeEveryRow(this.database);
+      this.stores.clear();
       return {};
     }
     const state = typeof body.state === 'string' ? body.state : '';
@@ -61,11 +51,7 @@ export class ProviderStatesController {
       );
     }
     return setup(
-      {
-        server: this.adapterHost.httpAdapter.getHttpServer(),
-        levels: this.moduleRef.get<LevelRepository>(LEVEL_REPOSITORY, { strict: false }),
-        database: this.database,
-      },
+      { server: this.adapterHost.httpAdapter.getHttpServer(), stores: this.stores },
       paramsOf(body.params),
     );
   }
