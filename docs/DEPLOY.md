@@ -20,8 +20,9 @@ address to a client only after step 8 of [First publication](#first-publication)
 | `JWT_SECRET`                       | Render generates the value (`generateValue: true`).                                                                       |
 | `DATABASE_URL`, `LEVEL_EDITOR_IDS` | A person enters the values in the Render dashboard (`sync: false`).                                                       |
 
-`AUTH_RATE_LIMIT` stays unset, so the limit is 10. `render.yaml` sets no `TRUST_PROXY` yet: the
-number of proxy hops comes from a measurement on the published service (see
+`AUTH_RATE_LIMIT` stays unset, so the limit is 10. `render.yaml` sets `TRUST_PROXY` to `3`, the
+number of proxy hops measured on the published service
+([#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264); see
 [Limits of the free service](#limits-of-the-free-service)). No secret goes into `render.yaml`, an
 issue or a pull request. The API sets no CORS header: the delivered client is the Android app.
 
@@ -91,11 +92,11 @@ the limit.
 
 - **One instance.** The sign-in throttle counts in the memory of that instance. It assumes that one
   instance runs: a second instance would count alone.
-- **Proxy.** Render puts a proxy in front of the service. `render.yaml` sets no `TRUST_PROXY` yet,
-  so the API counts by the address of the connection. The players that arrive through one address of
-  the proxy share one count: one client can use up the limit, and the others get 429.
-  [#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264) stays open
-  until a person measures the number of proxy hops on the published service.
+- **Proxy.** Render puts proxies in front of the service. `render.yaml` sets `TRUST_PROXY` to `3`,
+  the number of proxy hops measured on the published service on 2026-12-09 and 2026-12-11
+  ([#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264)), so the API counts
+  by the address of the client, not of a proxy. The measurement of 2026-12-11 used a client with a
+  stable address and one whose address changed.
 - **Measure `TRUST_PROXY`.** Start with `1` in the Render dashboard and redeploy. Then, from one
   network and within one minute, send `POST /v1/auth/login` three times with no `X-Forwarded-For`
   header, and three more times with a different invented address in that header each time. Read
@@ -130,7 +131,6 @@ The first deploy must confirm these points:
   Node.js version and native runtime pages do not say that it reads `packageManager` of
   `package.json` (pnpm 11.23.0).
 - That `pg` connects to Neon with its TLS connection string.
-- The number of proxy hops in front of the service, for `TRUST_PROXY`.
 - That the Blueprint form accepts an empty `LEVEL_EDITOR_IDS`. Enter no placeholder: a value that is
   not a user id stops the start.
 
