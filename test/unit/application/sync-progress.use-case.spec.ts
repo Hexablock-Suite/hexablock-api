@@ -456,11 +456,13 @@ describe('SyncProgressUseCase and the stars of a level (DS-6)', () => {
   // A stored row that breaks a rule has no star thresholds (#147), so it
   // holds no level for a result.
   it('should_fail_with_unknown_level_when_the_stored_row_of_the_level_is_broken', async () => {
+    const result = play('fit-01', 1);
     sync.givenTheStoredRowOfTheLevelIsBroken('hexa-fit', 'fit-01');
 
-    await sync.whenSyncing({ gameId: 'hexa-fit', results: [play('fit-01', 1)] });
+    await sync.whenSyncing({ gameId: 'hexa-fit', results: [result] });
 
-    sync.thenTheSyncFailsWithTheKind('unknown-level');
+    sync.thenTheSyncFailsWith({ kind: 'unknown-level', result });
+    sync.thenNoProgressIsStoredFor('hexa-fit');
   });
 
   it('should_fail_with_too_many_stars_and_save_nothing_when_the_stars_exceed_the_star_thresholds', async () => {
