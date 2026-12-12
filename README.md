@@ -616,9 +616,9 @@ aspect chain that `AppModule` builds for the level update. No test connects to a
 in memory: see [How the tests use doubles](#how-the-tests-use-doubles). There are no unit tests of
 infrastructure, of adapters alone, of repositories alone or of value objects alone.
 
-One run on 2026-12-12, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 582 behavior
-and gate cases in 25 files; `pnpm exec vitest run test/gates` passed 62 of them in 7 files, the gate
-cases, which check texts and code, not behavior, so 520 cases check behavior; and `pnpm test:e2e`
+One run on 2026-12-12, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 559 behavior
+and gate cases in 25 files; `pnpm exec vitest run test/gates` passed 59 of them in 7 files, the gate
+cases, which check texts and code, not behavior, so 500 cases check behavior; and `pnpm test:e2e`
 passed 90 e2e cases in 11 files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
@@ -655,7 +655,7 @@ Make two changes, one at a time, undo each one before the next, and run
    `src/application/auth/login.use-case.ts`, `src/infrastructure/app.module.ts` and
    `test/support/testing-api/login.test-api.ts`. No test case changes, because only the Testing API
    builds the use case: without its `FixedClock`, `pnpm typecheck` fails on one line of `test/`,
-   `test/support/testing-api/login.test-api.ts:259`. On 2026-12-12 both changes of the demo ran as
+   `test/support/testing-api/login.test-api.ts:252`. On 2026-12-12 both changes of the demo ran as
    written here.
 2. A change of behavior. In `Standing.isBetterThan()` (`src/domain/progress/standing.ts`), compare
    the time before the moves. `pnpm test` fails on one named test, in the row of its table where
