@@ -61,6 +61,23 @@ describe('session token check (API-FR-01, API-FR-06)', () => {
     expect(response.body).toEqual({ userId });
   });
 
+  // RFC 7235 section 2.1: the scheme has any letter case, and one or more
+  // spaces come before the token (SES-14).
+  it.each([
+    ['two spaces before the token', 'Bearer  '],
+    ['the scheme in lower case', 'bearer '],
+  ])(
+    'should_return_signed_in_user_when_the_bearer_header_has_another_valid_form: %s',
+    async (_form, prefix) => {
+      const { token, userId } = await signIn(server(), USERNAME);
+
+      const response = await callProtected(`${prefix}${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ userId });
+    },
+  );
+
   it('should_return_unauthorized_error_body_when_token_is_missing', async () => {
     const response = await callProtected();
 
