@@ -77,24 +77,24 @@
           a use arrow joins it to the LevelSection interface, which the FitSection and the
           SortSection value objects implement (#224). The LevelValidators domain service holds one
           LevelValidator per gameId in a list of entries, finds it with GameId.equals() and creates
-          each level. A dashed frame labelled FACTORY METHOD groups the LevelValidator interface,
+          each level. A plate labelled PATTERN · FACTORY METHOD groups the LevelValidator interface,
           whose sectionOf() is the factory method, and its creators FitLevelValidator and
           SortLevelValidator. SortLevelValidator only creates a SortSection, which holds its rules.
           FitLevelValidator holds Topologies, finds the Topology of the level and creates a
           FitSection, which checks A5 on that Topology. A dashed frame labelled Aggregate encloses
           LevelDefinition and its section types, FitSection and SortSection; the LevelSection
           interface stays outside it. LevelDefinition.decideReplace(stored), called on the incoming
-          copy, decides the version rule of S3-10 over the stored state (#174). A dashed frame
-          labelled STRATEGY groups the Topology interface, with its three algorithms holds(), turn()
-          and move(), its three implementations HexTopology, SquareTopology and TriangleTopology,
-          and the plain class Topologies, which holds one Topology per topologyId and picks it with
-          TopologyId.equals(). A triangle move keeps the orientation of the cell (#229). A dashed
-          Rotation box in the STRATEGY frame stands for the Rotation value object of
-          src/domain/level/, which view 5 details: Topology turns a cell by it (#221). A band under
-          the frames draws StoredLevel, the stored state of one level, which the three value objects
-          ValidStoredLevel, AbsentStoredLevel and BrokenStoredLevel extend; each one implements
-          replaceWith(), the version rule of S3-10 over the stored state, and ValidStoredLevel holds
-          the LevelDefinition that it asks (#293).
+          copy, decides the version rule of S3-10 over the stored state (#174). A plate labelled
+          PATTERN · STRATEGY groups the Topology interface, with its three algorithms holds(),
+          turn() and move(), its three implementations HexTopology, SquareTopology and
+          TriangleTopology, and the plain class Topologies, which holds one Topology per topologyId
+          and picks it with TopologyId.equals(). A triangle move keeps the orientation of the cell
+          (#229). A Rotation reference box in the STRATEGY plate stands for the Rotation value
+          object of src/domain/level/, which view 5 details: Topology turns a cell by it (#221). A
+          band under the frame and the plates draws StoredLevel, the stored state of one level,
+          which the three value objects ValidStoredLevel, AbsentStoredLevel and BrokenStoredLevel
+          extend; each one implements replaceWith(), the version rule of S3-10 over the stored
+          state, and ValidStoredLevel holds the LevelDefinition that it asks (#293).
         </desc>
         <defs>
           <marker
@@ -132,17 +132,15 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <!-- Pattern and group frames: the FACTORY METHOD frame, and the Aggregate frame of LevelDefinition, which encloses the root and its section types. LevelSection, an interface, stays outside (#224). -->
+        <!-- Pattern plate and Aggregate frame: the FACTORY METHOD plate, and the Aggregate frame of LevelDefinition, which encloses the root and its section types. LevelSection, an interface, stays outside (#224). -->
         <rect
           x="536"
           y="304"
           width="472"
           height="336"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="548"
@@ -151,9 +149,9 @@
           font-size="8"
           font-weight="500"
           font-family="'Young Serif', serif"
-          letter-spacing="0.14em"
+          letter-spacing="0.04em"
         >
-          FACTORY METHOD · DS-6 · decision 8
+          PATTERN · FACTORY METHOD · DS-6 · decision 8
         </text>
         <rect
           x="36"
@@ -177,17 +175,15 @@
         >
           Aggregate · LevelDefinition · decision 4
         </text>
-        <!-- Group frame: the Strategy of the topologies and the plain class that picks one -->
+        <!-- Pattern plate: the Strategy of the topologies and the plain class that picks one -->
         <rect
           x="36"
           y="880"
           width="972"
           height="380"
           rx="8"
-          fill="none"
-          stroke="rgba(106,93,87,0.55)"
-          stroke-width="1"
-          stroke-dasharray="4,4"
+          fill="rgba(106,93,87,0.10)"
+          stroke="none"
         />
         <text
           x="48"
@@ -198,7 +194,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          STRATEGY · TOPOLOGY · §3.3 · D4 · decision 6
+          PATTERN · STRATEGY · TOPOLOGY · §3.3 · D4 · decision 6
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- LevelDefinition holds section: TSection, and TSection extends LevelSection: a use arrow to LevelSection with role and multiplicity (decision 13, #224) -->
@@ -435,7 +431,7 @@
         >
           entries 0..*
         </text>
-        <rect x="672" y="443" width="156" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="672" y="443" width="156" height="12" rx="2" fill="#ebe5cf" />
         <text
           x="676"
           y="452"
@@ -447,7 +443,7 @@
         >
           «bind» TSection → FitSection
         </text>
-        <rect x="726" y="465" width="162" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="726" y="465" width="162" height="12" rx="2" fill="#ebe5cf" />
         <text
           x="884"
           y="474"
@@ -471,7 +467,7 @@
         >
           topologies 1
         </text>
-        <rect x="644" y="945" width="72" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="644" y="945" width="72" height="12" rx="2" fill="#ebe5cf" />
         <text
           x="648"
           y="954"
@@ -495,7 +491,7 @@
         >
           ASKS
         </text>
-        <rect x="147" y="942" width="58" height="12" rx="2" fill="#f9f4dc" />
+        <rect x="147" y="942" width="58" height="12" rx="2" fill="#ebe5cf" />
         <text
           x="176"
           y="951"
@@ -1340,9 +1336,8 @@
           height="48"
           rx="6"
           fill="#ffffff"
-          stroke="#6a5d57"
+          stroke="#a99888"
           stroke-width="1"
-          stroke-dasharray="4,3"
         />
         <text
           x="98"
@@ -1762,12 +1757,11 @@
             height="12"
             rx="2"
             fill="#ffffff"
-            stroke="#6a5d57"
+            stroke="#a99888"
             stroke-width="1"
-            stroke-dasharray="4,3"
           />
           <text x="608" y="1488" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
-            Dashed class · detailed in another view
+            Reference box · detailed in another view
           </text>
           <line
             x1="800"
@@ -1800,13 +1794,11 @@
             width="28"
             height="12"
             rx="2"
-            fill="none"
-            stroke="rgba(106,93,87,0.55)"
-            stroke-width="1"
-            stroke-dasharray="4,4"
+            fill="rgba(106,93,87,0.10)"
+            stroke="none"
           />
           <text x="202" y="1513" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
-            Dashed frame · pattern or group
+            Plate · design pattern
           </text>
           <rect
             x="372"

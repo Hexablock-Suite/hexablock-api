@@ -86,7 +86,7 @@ The scenario [Database engine](architecture/extensibility.md#database-engine) na
 - **Allow:** the new driver in the rule `persistence-adapters-import-only-drizzle` of [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs). The rule rejects the import of any other package in `src/adapters/persistence/`, `@nestjs/*` aside, which another rule rejects. Change rule R-persistence-adapters-only-drizzle of [`AGENTS.md`](../AGENTS.md) with it.
 - **Test:** the new adapters get no integration test, because no test connects to a database (rule R-no-database-in-tests of [`AGENTS.md`](../AGENTS.md), [#498](https://github.com/Hexablock-Suite/hexablock-api/issues/498)). Add the driver and the adapters to the list `NO_DATABASE_IMPORT` of [`vite.config.ts`](../vite.config.ts). The use case and endpoint tests stay on the doubles of `test/support/`, and a person reviews the queries of the new adapters.
 
-In the frame `DATABASE ENGINE · ADAPTER`, the ports keep `«interface»` `«port»`. `«port»` marks a layer, not a role of the pattern (decided on [#139](https://github.com/Hexablock-Suite/hexablock-api/issues/139), «How to read it» of the [class diagram](architecture/classes.md#how-to-read-it)).
+In the plate `DATABASE ENGINE · ADAPTER`, the ports keep `«interface»` `«port»`. `«port»` marks a layer, not a role of the pattern (decided on [#139](https://github.com/Hexablock-Suite/hexablock-api/issues/139), «How to read it» of the [class diagram](architecture/classes.md#how-to-read-it)).
 
 ## A driver
 
@@ -105,7 +105,7 @@ View 1 draws five of the six driver ports. The sixth, `UserIdGenerator`, has no 
 - **Register:** change the provider of its binding in [`app.module.ts`](../src/infrastructure/app.module.ts) to the new class.
 - **Test:** a new clock or stopwatch needs no test of its own: the use case and aspect tests use `FixedClock` and `FakeStopwatch`. The other adapters have no unit test of their own since [#335](https://github.com/Hexablock-Suite/hexablock-api/issues/335): the use case, integration and endpoint tests run them.
 
-In the frame `DRIVERS · ADAPTER`, the ports keep `«interface»` `«port»`, as in the database engine frame.
+In the plate `DRIVERS · ADAPTER`, the ports keep `«interface»` `«port»`, as in the database engine plate.
 
 ## An aspect
 
