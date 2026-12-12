@@ -1,5 +1,7 @@
-import request from 'supertest';
-import { createTestApp, type TestApp } from './support/http/test-app.js';
+import {
+  AuthThrottleTestApi,
+  type RateLimitedAnswer,
+} from './support/testing-api/http/auth-throttle.test-api.js';
 
 // API-FR-01, #170: sign-up and sign-in have a rate limit for each client.
 // AUTH_RATE_LIMIT sets the number of requests of one client to each of the
@@ -7,136 +9,90 @@ import { createTestApp, type TestApp } from './support/http/test-app.js';
 // use case runs, so it costs no hash work and stores nothing.
 // TRUST_PROXY holds the number of proxy hops in front of the API (#264). It
 // decides which address is the client.
-const PASSWORD = 'correct horse battery';
-const REGISTER = '/v1/auth/register';
-const LOGIN = '/v1/auth/login';
-const tooManyRequests = (path: string) => ({
-  statusCode: 429,
-  error: 'Too Many Requests',
-  message: 'Too many requests. Try again later.',
-  details: [],
-  path,
-});
+
+const unauthorizedTimes = (times: number): RateLimitedAnswer[] =>
+  Array<RateLimitedAnswer>(times).fill('unauthorized');
 
 // Each test hashes several passwords with the scrypt cost of production and
-// starts a new app, so one test can pass the default 5 s on a busy CI runner.
-// The setting holds for this file only: Vitest isolates each test file.
-vi.setConfig({ testTimeout: 20_000 });
+// starts a new app, so one test can pass the default 15 s of the e2e tests on
+// a busy CI runner.
+describe('rate limit of sign-up and sign-in (API-FR-01)', { timeout: 20_000 }, () => {
+  let throttle: AuthThrottleTestApi;
 
-describe('rate limit of sign-up and sign-in (API-FR-01)', () => {
-  let testApp: TestApp;
-
-  afterEach(async () => {
-    await testApp.close();
+  beforeEach(() => {
+    throttle = new AuthThrottleTestApi();
   });
-
-  const server = () => testApp.app.getHttpServer();
-  const post = (path: string, body: object) => request(server()).post(path).send(body);
-  const signInForwardedFor = (addresses: string) =>
-    post(LOGIN, { username: 'ada', password: PASSWORD }).set('X-Forwarded-For', addresses);
-  const storedNames = () =>
-    testApp.stores.users
-      .all()
-      .map((row) => row.username)
-      .sort();
-  const expectRetryAfterWithinTheWindow = (header: unknown) => {
-    const seconds = Number(header);
-    expect(Number.isInteger(seconds)).toBe(true);
-    expect(seconds).toBeGreaterThan(0);
-    expect(seconds).toBeLessThanOrEqual(60);
-  };
 
   it('should_answer_429_and_store_no_user_when_a_client_signs_up_more_times_than_the_limit', async () => {
-    testApp = await createTestApp([], { authRateLimit: '2' });
+    throttle.givenTheRateLimit(2).givenAnAccount('ada').givenAnAccount('grace');
 
-    const first = await post(REGISTER, { username: 'ada', password: PASSWORD });
-    const second = await post(REGISTER, { username: 'grace', password: PASSWORD });
-    const third = await post(REGISTER, { username: 'linus', password: PASSWORD });
+    await throttle.whenSigningUp('linus');
 
-    expect([first.status, second.status]).toEqual([201, 201]);
-    expect(first.headers['x-ratelimit-limit']).toBe('2');
-    expect([
-      first.headers['x-ratelimit-remaining'],
-      second.headers['x-ratelimit-remaining'],
-    ]).toEqual(['1', '0']);
-    expectRetryAfterWithinTheWindow(first.headers['x-ratelimit-reset']);
-    expect(third.status).toBe(429);
-    expect(third.body).toEqual(tooManyRequests(REGISTER));
-    expectRetryAfterWithinTheWindow(third.headers['retry-after']);
-    expect(storedNames()).toEqual(['ada', 'grace']);
+    throttle.thenTheAnswerIsTooManyRequests();
+    throttle.thenTheClientMustWaitWithinTheWindow();
+    throttle.thenTheStoredAccountsAre(['ada', 'grace']);
   });
 
+  it('should_name_the_limit_and_the_requests_left_in_the_headers_when_a_client_signs_up_within_the_limit', async () => {
+    throttle.givenTheRateLimit(2);
+
+    await throttle.whenSigningUpEach(['ada', 'grace']);
+
+    throttle.thenTheAnswersAre(['created', 'created']);
+    throttle.thenTheAnswersCountDown(2, [1, 0]);
+    throttle.thenEachAnswerNamesAResetWithinTheWindow();
+  });
+
+  // The two accounts use up the limit of sign-up, and their sign-ins use up
+  // the limit of sign-in. The two limits count apart.
   it('should_answer_429_when_a_client_signs_in_more_times_than_the_limit_after_it_reaches_the_sign_up_limit', async () => {
-    testApp = await createTestApp([], { authRateLimit: '2' });
-    await post(REGISTER, { username: 'ada', password: PASSWORD });
-    await post(REGISTER, { username: 'grace', password: PASSWORD });
+    throttle.givenTheRateLimit(2).givenASignedInPlayer('ada').givenASignedInPlayer('grace');
 
-    const first = await post(LOGIN, { username: 'ada', password: PASSWORD });
-    const second = await post(LOGIN, { username: 'grace', password: PASSWORD });
-    const third = await post(LOGIN, { username: 'ada', password: PASSWORD });
+    await throttle.whenSigningIn('ada');
 
-    expect([first.status, second.status]).toEqual([200, 200]);
-    expect(third.status).toBe(429);
-    expect(third.body).toEqual(tooManyRequests(LOGIN));
-    expectRetryAfterWithinTheWindow(third.headers['retry-after']);
+    throttle.thenTheAnswerIsTooManyRequests();
+    throttle.thenTheClientMustWaitWithinTheWindow();
   });
 
   it('should_answer_the_other_routes_when_the_client_is_over_the_sign_in_limit', async () => {
-    testApp = await createTestApp([], { authRateLimit: '1' });
-    await post(REGISTER, { username: 'ada', password: PASSWORD });
-    const login = await post(LOGIN, { username: 'ada', password: PASSWORD });
-    const blocked = await post(LOGIN, { username: 'ada', password: PASSWORD });
+    throttle.givenTheRateLimit(1).givenASignedInPlayer('ada').givenARefusedSignIn('ada');
 
-    const me = await request(server())
-      .get('/v1/auth/me')
-      .set('Authorization', `Bearer ${String(login.body.accessToken)}`);
-    const health = await request(server()).get('/v1/health');
+    await throttle.whenAskingForTheOtherRoutes('ada');
 
-    expect(blocked.status).toBe(429);
-    expect(me.status).toBe(200);
-    expect(health.status).toBe(200);
+    throttle.thenBothRoutesAnswerOk();
   });
 
   it('should_answer_429_after_10_sign_ins_when_auth_rate_limit_is_not_set', async () => {
-    testApp = await createTestApp([], { authRateLimit: null });
+    throttle.givenNoRateLimitIsSet();
 
-    const statuses: number[] = [];
-    for (let attempt = 0; attempt < 11; attempt += 1) {
-      const response = await post(LOGIN, { username: 'ada', password: PASSWORD });
-      statuses.push(response.status);
-    }
+    await throttle.whenSigningInTimes(11, 'ada');
 
-    expect(statuses).toEqual([...Array<number>(10).fill(401), 429]);
+    throttle.thenTheAnswersAre([...unauthorizedTimes(10), 'too many requests']);
   });
 
   it('should_count_each_forwarded_client_apart_and_not_an_invented_leftmost_address_when_trust_proxy_is_1', async () => {
-    testApp = await createTestApp([], { authRateLimit: '1', trustProxy: '1' });
+    throttle.givenTheRateLimit(1).givenOneTrustedProxy();
 
-    const first = await signInForwardedFor('203.0.113.1');
-    const other = await signInForwardedFor('203.0.113.2');
-    const invented = await signInForwardedFor('198.51.100.9, 203.0.113.1');
+    await throttle.whenSigningInForwardedFor(
+      '203.0.113.1',
+      '203.0.113.2',
+      '198.51.100.9, 203.0.113.1',
+    );
 
-    expect([first.status, other.status, invented.status]).toEqual([401, 401, 429]);
+    throttle.thenTheAnswersAre(['unauthorized', 'unauthorized', 'too many requests']);
   });
 
   it('should_give_no_new_count_to_a_forwarded_address_when_trust_proxy_is_not_set', async () => {
-    testApp = await createTestApp([], { authRateLimit: '1' });
+    throttle.givenTheRateLimit(1);
 
-    const first = await signInForwardedFor('203.0.113.1');
-    const other = await signInForwardedFor('203.0.113.2');
+    await throttle.whenSigningInForwardedFor('203.0.113.1', '203.0.113.2');
 
-    expect([first.status, other.status]).toEqual([401, 429]);
+    throttle.thenTheAnswersAre(['unauthorized', 'too many requests']);
   });
 
   it('should_answer_no_429_when_the_test_harness_signs_in_more_times_than_the_default_limit', async () => {
-    testApp = await createTestApp();
+    await throttle.whenSigningInTimes(12, 'ada');
 
-    const statuses: number[] = [];
-    for (let attempt = 0; attempt < 12; attempt += 1) {
-      const response = await post(LOGIN, { username: 'ada', password: PASSWORD });
-      statuses.push(response.status);
-    }
-
-    expect(statuses).toEqual(Array<number>(12).fill(401));
+    throttle.thenTheAnswersAre(unauthorizedTimes(12));
   });
 });
