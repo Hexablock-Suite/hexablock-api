@@ -73,7 +73,8 @@ try {
       failIfNoPactsFound: true,
       // Pact JS 17 logs that this option is deprecated, but it still applies
       // it. The other way, stateHandlers, runs in this process, and this
-      // process cannot reach the database of the API that the job started.
+      // process cannot reach the stores of the API that the job started: they
+      // are doubles in the memory of that API (#498).
       providerStatesSetupUrl,
     }).verifyProvider();
   } finally {
