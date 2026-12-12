@@ -10,7 +10,6 @@ import { LoginTestApi } from '../../support/testing-api/login.test-api.js';
 import { RegisterTestApi } from '../../support/testing-api/register.test-api.js';
 import { SyncProgressTestApi } from '../../support/testing-api/sync-progress.test-api.js';
 import { UpdateLevelsTestApi } from '../../support/testing-api/update-levels.test-api.js';
-import { UserMother } from '../../support/object-mother/user-mother.js';
 
 // An error class with its own name, as a database driver throws.
 class DriverError extends Error {
@@ -33,14 +32,26 @@ describe('LoggingAspect', () => {
     logging = new LoggingAspectTestApi();
   });
 
-  it('should_log_name_and_success_and_return_inner_result_unchanged_when_inner_use_case_succeeds', async () => {
+  it('should_log_the_name_and_success_when_the_inner_use_case_succeeds', async () => {
+    logging.givenTheInnerUseCaseSucceedsWith('done');
+
+    await logging.whenCallingTheAspectWith('ping');
+
+    logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 0 }]);
+  });
+
+  it('should_return_the_inner_result_unchanged_when_the_inner_use_case_succeeds', async () => {
     logging.givenTheInnerUseCaseSucceedsWith('done');
 
     await logging.whenCallingTheAspectWith('ping');
 
     logging.thenTheAspectGivesTheInnerResultUnchanged();
+  });
+
+  it('should_pass_the_request_to_the_inner_use_case_when_the_aspect_is_called', async () => {
+    await logging.whenCallingTheAspectWith('ping');
+
     logging.thenTheInnerUseCaseGot(['ping']);
-    logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 0 }]);
   });
 
   // #181: the aspect reads the Stopwatch port before and after the inner
@@ -97,11 +108,17 @@ describe('LoggingAspect', () => {
   // The second call also writes one entry, and it carries the duration of
   // that call, not the duration of the first one.
   it('should_write_one_entry_with_its_own_duration_when_the_aspect_runs_the_second_call', async () => {
-    logging.givenTheInnerUseCaseSucceedsWith('done').givenTheInnerCallsTake([12]);
+    logging
+      .givenTheInnerUseCaseSucceedsWith('done')
+      .givenTheInnerCallsTake([30, 12])
+      .givenAnEarlierCallWith('ping');
 
     await logging.whenCallingTheAspectWith('pong');
 
-    logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 12 }]);
+    logging.thenTheLogEntriesAre([
+      { useCase: 'Echo', outcome: 'success', elapsedMs: 30 },
+      { useCase: 'Echo', outcome: 'success', elapsedMs: 12 },
+    ]);
   });
 
   // An extra entry, such as a broken level row, is not a call. Only the
@@ -206,15 +223,22 @@ describe('LoggingAspect', () => {
     logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 0 }]);
   });
 
-  it('should_log_name_failure_and_kind_and_return_inner_result_unchanged_when_inner_use_case_fails', async () => {
+  it('should_log_the_name_the_failure_and_its_kind_when_the_inner_use_case_fails', async () => {
+    logging.givenTheInnerUseCaseFailsWith({ kind: 'progress-not-found' });
+
+    await logging.whenCallingTheAspectWith('ping');
+
+    logging.thenTheLogEntriesAre([
+      { useCase: 'Echo', outcome: 'failure', kind: 'progress-not-found', elapsedMs: 0 },
+    ]);
+  });
+
+  it('should_return_the_inner_result_unchanged_when_the_inner_use_case_fails', async () => {
     logging.givenTheInnerUseCaseFailsWith({ kind: 'progress-not-found' });
 
     await logging.whenCallingTheAspectWith('ping');
 
     logging.thenTheAspectGivesTheInnerResultUnchanged();
-    logging.thenTheLogEntriesAre([
-      { useCase: 'Echo', outcome: 'failure', kind: 'progress-not-found', elapsedMs: 0 },
-    ]);
   });
 
   // A failure can carry a value that the client sent, such as an invalid
@@ -247,14 +271,13 @@ describe('LoggingAspect', () => {
     ]);
   });
 
-  it('should_log_name_error_and_rethrow_same_error_when_inner_use_case_throws', async () => {
+  it('should_log_the_name_and_the_error_when_the_inner_use_case_throws', async () => {
     const failure = new Error('database is down');
     logging.givenTheInnerUseCaseThrows(failure);
 
     await logging.whenCallingTheAspectWith('ping');
 
-    logging.thenTheAspectRethrowsTheThrownValue();
-    logging.thenTheLogEntriesAre([
+    logging.thenTheLogEntriesOfTheRejectedCallAre([
       {
         useCase: 'Echo',
         outcome: 'error',
@@ -264,6 +287,14 @@ describe('LoggingAspect', () => {
         elapsedMs: 0,
       },
     ]);
+  });
+
+  it('should_rethrow_the_same_error_when_the_inner_use_case_throws', async () => {
+    logging.givenTheInnerUseCaseThrows(new Error('database is down'));
+
+    await logging.whenCallingTheAspectWith('ping');
+
+    logging.thenTheAspectRethrowsTheThrownValue();
   });
 
   // A domain error can quote a value that the client sent. The log keeps the
@@ -538,24 +569,23 @@ describe('LoggingAspect', () => {
 
   // #180: AppModule puts LoggingAspect outside AuthorizationAspect, so the
   // log sees each rejected attempt to update the levels. The entry holds the
-  // kind and the id of the rejected account (#295), and the API saves
-  // nothing.
-  it('should_log_one_failure_entry_with_the_rejected_account_id_and_save_nothing_when_logging_aspect_wraps_authorization_aspect_and_the_account_is_not_a_level_editor', async () => {
+  // kind and the id of the rejected account (#295).
+  it('should_log_one_failure_entry_with_the_rejected_account_id_when_logging_aspect_wraps_authorization_aspect_and_the_account_is_not_a_level_editor', async () => {
     const update = new UpdateLevelsTestApi().givenTheLevelEditors([1]);
 
     await update.whenUserUpdatesThroughTheAspects(2, [levelJson('hexa-fit')]);
 
     update.thenTheUpdateFailsWithNotALevelEditor();
-    update.thenTheLogEntriesAre([
-      {
-        useCase: 'UpdateLevels',
-        outcome: 'failure',
-        kind: 'not-a-level-editor',
-        userId: UserMother.id(2),
-        elapsedMs: 0,
-      },
-    ]);
-    update.thenTheLogEntryHoldsTheIdOfUser(2);
+    update.thenTheOnlyLogEntryIsTheRejectionOfUser(2);
+  });
+
+  // The log of a rejected attempt does not let the update through (#180).
+  it('should_save_no_level_when_logging_aspect_wraps_authorization_aspect_and_the_account_is_not_a_level_editor', async () => {
+    const update = new UpdateLevelsTestApi().givenTheLevelEditors([1]);
+
+    await update.whenUserUpdatesThroughTheAspects(2, [levelJson('hexa-fit')]);
+
+    update.thenNoLevelWasSaved();
     update.thenTheStoredLevelsAre([]);
   });
 

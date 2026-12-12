@@ -1,6 +1,5 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import type { MockInstance } from 'vitest';
-import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import type { ProtectedUpdateLevels } from '../../../src/application/aspects/protected-ports.js';
 import { UPDATE_LEVELS } from '../../../src/application/levels/update-levels.use-case.js';
 import { LEVEL_REPOSITORY } from '../../../src/application/ports/level-repository.js';
@@ -27,6 +26,13 @@ import { WhenOutcome } from './when-outcome.js';
 // The editor is user 1, and the account outside the list is user 2.
 const EDITOR = 1;
 const OUTSIDER = 2;
+
+// A log line with this head and a measured duration. The fake stopwatch moves
+// at each reading, so a measured duration is more than 0. The exact duration
+// depends on how many times the chain reads the stopwatch, so no step names it.
+function lineOf(head: string): unknown {
+  return expect.stringMatching(new RegExp(`^${head} elapsedMs=[1-9]\\d*$`));
+}
 
 // What a call of the level update port gave and what the store held after it.
 interface UpdateOutcome {
@@ -89,13 +95,6 @@ export class AppModuleTestApi {
     vi.restoreAllMocks();
   }
 
-  // UPDATE_LEVELS is LoggingAspect over SessionAspect over
-  // AuthorizationAspect over UpdateLevelsUseCase.
-  thenThePortIsTheLoggingAspect(): void {
-    this.outcome.ran();
-    expect(this.updateLevels).toBeInstanceOf(LoggingAspect);
-  }
-
   thenTheAccountOutsideTheListWasRejected(): void {
     expect(this.outcome.value().answer).toEqual({
       ok: false,
@@ -108,40 +107,35 @@ export class AppModuleTestApi {
     expect(this.outcome.value().stored).toEqual([]);
   }
 
-  // The outer layer writes the line of the rejected attempt, once.
-  thenTheRejectionWasWarnedOnce(): void {
-    this.outcome.ran();
-    expect(this.lines?.warn).toHaveBeenCalledExactlyOnceWith(
-      `useCase=UpdateLevels outcome=failure kind=not-a-level-editor userId=${testUserId(OUTSIDER)} elapsedMs=75`,
-    );
-  }
-
-  // An accepted call writes no warning line.
-  thenNoLineWasWarned(): void {
-    this.outcome.ran();
-    expect(this.lines?.warn).not.toHaveBeenCalled();
-  }
-
   thenTheEditorWasAccepted(): void {
     expect(this.outcome.value().answer).toEqual({ ok: true, value: undefined });
   }
 
   // The port checks the session through the AuthenticateToken chain, so the
-  // call adds one line of that name. The stopwatch of the module is fake, so
-  // each duration is known. A rejected call writes its own line as a warning.
-  thenOnlyTheSessionCheckWasLogged(): void {
+  // call adds one line of that name. The outer layer writes the line of the
+  // rejected attempt once, as a warning.
+  thenTheSessionCheckAndTheRejectionWereLogged(): void {
     this.outcome.ran();
     expect(this.lines?.log.mock.calls).toEqual([
-      ['useCase=AuthenticateToken outcome=success elapsedMs=25'],
+      [lineOf('useCase=AuthenticateToken outcome=success')],
+    ]);
+    expect(this.lines?.warn.mock.calls).toEqual([
+      [
+        lineOf(
+          `useCase=UpdateLevels outcome=failure kind=not-a-level-editor userId=${testUserId(OUTSIDER)}`,
+        ),
+      ],
     ]);
   }
 
+  // An accepted call writes no warning line.
   thenTheSessionCheckAndTheUpdateWereLogged(): void {
     this.outcome.ran();
     expect(this.lines?.log.mock.calls).toEqual([
-      ['useCase=AuthenticateToken outcome=success elapsedMs=25'],
-      ['useCase=UpdateLevels outcome=success elapsedMs=75'],
+      [lineOf('useCase=AuthenticateToken outcome=success')],
+      [lineOf('useCase=UpdateLevels outcome=success')],
     ]);
+    expect(this.lines?.warn).not.toHaveBeenCalled();
   }
 
   thenTheLevelOfTheEditorIsStored(): void {
