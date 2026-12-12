@@ -32,3 +32,6 @@ services:
       # The user ids of the accounts that may update the levels.
       - key: LEVEL_EDITOR_IDS
         sync: false
+      # The number of proxy hops in front of the service, measured on the published service (#264).
+      - key: TRUST_PROXY
+        value: '3'

@@ -528,7 +528,9 @@ to it, and the API counts by the address of `X-Forwarded-For` at that position f
 `1`, the rightmost address. Any other value that is not a whole number of 1 or more stops the start.
 Never use `true`: Express then takes the leftmost address, which a client can invent
 ([Express, behind proxies](https://expressjs.com/en/guide/behind-proxies.html)). A number higher than
-the real number of hops also lets a client invent its address.
+the real number of hops also lets a client invent its address. The published service has three
+hops, so `render.yaml` sets `TRUST_PROXY` to `3`, measured on 2026-12-09 and 2026-12-11
+([#264](https://github.com/Hexablock-Suite/hexablock-api/issues/264)).
 
 For database work, start the local Postgres from `compose.yaml` and point `DATABASE_URL` at it:
 
