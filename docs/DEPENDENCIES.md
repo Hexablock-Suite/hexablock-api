@@ -11,7 +11,7 @@ This file explains every entry of the `dependencies` and the `devDependencies` m
 - `@nestjs/throttler` — the rate limit of sign-up and sign-in ([#170](https://github.com/Hexablock-Suite/hexablock-api/issues/170)): `ThrottlerGuard` on the two routes of `AuthController` in `src/adapters/http`, and `ThrottlerModule` in `src/infrastructure/app.module.ts`, which `readAuthThrottle()` of `auth-config.ts` sets from `AUTH_RATE_LIMIT`. The platform cannot do it: Nest, Express 5 and Node have no rate limit of their own. The settings of `node:http`, such as `maxRequestsPerSocket` and the timeouts, bound one connection, not the requests of one client in a time window, so without the package the API would write and test its own counter store and its own `Retry-After` header.
 - `@nestjs/swagger` — `ApiProperty` on every HTTP DTO, plus the OpenAPI document and the Swagger UI built in `src/infrastructure/http-app.ts` with `DocumentBuilder` and `SwaggerModule`.
 - `drizzle-orm` — the ORM of the persistence adapters (`src/adapters/persistence`, the one non-Nest dependency rule R-persistence-no-nest allows there): the schema, the queries and the connection.
-- `pg` — the production PostgreSQL driver that `src/infrastructure/database/connection.ts` opens the pool with; the tests run on PGlite instead (rule R-database-harness).
+- `pg` — the production PostgreSQL driver that `src/infrastructure/database/connection.ts` opens the pool with. No test opens a connection with it (rule R-no-database-in-tests).
 - `reflect-metadata` — decorator metadata that Nest reads at run time (`emitDecoratorMetadata` in `tsconfig.json`); the peer requirement of `@nestjs/*`.
 - `rxjs` — the peer requirement of `@nestjs/*`: the Nest internals run on its Observables and Subjects.
 
@@ -19,7 +19,6 @@ This file explains every entry of the `dependencies` and the `devDependencies` m
 
 - `@commitlint/cli` — the commit-message hook and the CI commitlint run.
 - `@commitlint/config-conventional` — the Conventional Commits preset that `commitlint.config.cjs` extends.
-- `@electric-sql/pglite` — the in-memory Postgres that `test/support/test-database.ts` runs every repository test on, so no test touches a shared Postgres (rule R-database-harness). The provider composition of the contract job runs on it too, because the CI job has no Postgres (#151).
 - `@nestjs/cli` — the `nest build`, `nest start` and `nest start --watch` scripts of `package.json`.
 - `@nestjs/schematics` — the collection that `nest-cli.json` names for `nest generate`.
 - `@nestjs/testing` — the `Test` module that bootstraps the test app in `test/support/http/test-app.ts`.

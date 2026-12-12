@@ -1,11 +1,9 @@
 import type { INestApplication, Provider, Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { App } from 'supertest/types.js';
-import { DrizzleLeaderboardReader } from '../../../src/adapters/persistence/drizzle-leaderboard-reader.js';
-import { DrizzleLevelRepository } from '../../../src/adapters/persistence/drizzle-level-repository.js';
-import { DrizzleProgressRepository } from '../../../src/adapters/persistence/drizzle-progress-repository.js';
-import { DrizzleUserRepository } from '../../../src/adapters/persistence/drizzle-user-repository.js';
 import { CLOCK, type Clock } from '../../../src/application/ports/clock.js';
+import { GLOBAL_BOARD_READER } from '../../../src/application/ports/global-board-reader.js';
+import { LEVEL_BOARD_READER } from '../../../src/application/ports/level-board-reader.js';
 import { LEVEL_REPOSITORY } from '../../../src/application/ports/level-repository.js';
 import { PROGRESS_REPOSITORY } from '../../../src/application/ports/progress-repository.js';
 import { STOPWATCH, type Stopwatch } from '../../../src/application/ports/stopwatch.js';
@@ -14,18 +12,18 @@ import {
   type UserIdGenerator,
 } from '../../../src/application/ports/user-id-generator.js';
 import { USER_REPOSITORY } from '../../../src/application/ports/user-repository.js';
-import type { LevelValidators } from '../../../src/domain/level/level-validators.js';
-import { AppModule, LEVEL_VALIDATORS } from '../../../src/infrastructure/app.module.js';
+import { AppModule } from '../../../src/infrastructure/app.module.js';
 import { configureHttpApp } from '../../../src/infrastructure/http-app.js';
 import { TEST_JWT_SECRET } from '../auth/test-jwt-secret.js';
 import { FakeStopwatch } from '../fake-stopwatch.js';
-import { createTestDatabase, type TestDatabase } from '../test-database.js';
+import { TestStores } from './test-stores.js';
 
 export { TEST_JWT_SECRET };
 
-// The pool connects only on the first query. The tests replace the user,
-// progress and level repositories and the leaderboard reader, so no query
-// reaches this URL.
+// AppModule still builds its pool, and a pool connects only on the first
+// query. The tests replace the user, progress and level repositories and the
+// board readers, so no query runs. The address refuses every connection, so
+// a query by mistake fails the test.
 const UNUSED_DATABASE_URL = 'postgres://test:test@127.0.0.1:1/unused';
 
 // Sets the configuration that AppModule reads. Call vi.unstubAllEnvs() after the test.
@@ -44,7 +42,7 @@ export function stubTestEnvironment(): void {
 
 export interface TestApp {
   readonly app: INestApplication<App>;
-  readonly database: TestDatabase;
+  readonly stores: TestStores;
   close(): Promise<void>;
 }
 
@@ -72,13 +70,13 @@ export interface TestAppOptions extends Pick<TestModuleOptions, 'clock' | 'userI
   readonly trustProxy?: string;
 }
 
-// Builds the module of AppModule on the given database. The user, progress
-// and level repositories and the leaderboard reader run on that database.
-// The level repository keeps the LevelValidators of AppModule. The function
-// stubs no environment, so the provider composition of the contract job
-// calls it outside Vitest too (#151).
+// Builds the module of AppModule on the given stores. The user, progress and
+// level repositories and the board readers are the doubles of those stores,
+// so no test connects to a database (#498). The function stubs no
+// environment, so the provider composition of the contract job calls it
+// outside Vitest too (#151).
 export function testModuleOf(
-  database: TestDatabase,
+  stores: TestStores,
   options: TestModuleOptions = {},
 ): TestingModuleBuilder {
   let builder = Test.createTestingModule({
@@ -87,16 +85,15 @@ export function testModuleOf(
     providers: options.providers ?? [],
   })
     .overrideProvider(USER_REPOSITORY)
-    .useValue(new DrizzleUserRepository(database.db))
+    .useValue(stores.users)
     .overrideProvider(PROGRESS_REPOSITORY)
-    .useValue(new DrizzleProgressRepository(database.db))
+    .useValue(stores.progress)
     .overrideProvider(LEVEL_REPOSITORY)
-    .useFactory({
-      inject: [LEVEL_VALIDATORS],
-      factory: (validators: LevelValidators) => new DrizzleLevelRepository(database.db, validators),
-    })
-    .overrideProvider(DrizzleLeaderboardReader)
-    .useValue(new DrizzleLeaderboardReader(database.db));
+    .useValue(stores.levels)
+    .overrideProvider(GLOBAL_BOARD_READER)
+    .useValue(stores.boards)
+    .overrideProvider(LEVEL_BOARD_READER)
+    .useValue(stores.boards);
   if (options.clock !== undefined) {
     builder = builder.overrideProvider(CLOCK).useValue(options.clock);
   }
@@ -109,9 +106,8 @@ export function testModuleOf(
   return builder;
 }
 
-// Starts AppModule with the test configuration. The user, progress and level
-// repositories and the leaderboard reader run on the in-memory PGlite
-// database, so a test can read the stored rows. A stopwatch that never moves
+// Starts AppModule with the test configuration on new, empty stores. A test
+// can read the rows that the stores hold. A stopwatch that never moves
 // replaces the monotonic clock, so each log line ends with elapsedMs=0 (#181).
 export async function createTestApp(
   controllers: Type<unknown>[] = [],
@@ -127,8 +123,8 @@ export async function createTestApp(
   if (options.trustProxy !== undefined) {
     vi.stubEnv('TRUST_PROXY', options.trustProxy);
   }
-  const database = await createTestDatabase();
-  const moduleRef = await testModuleOf(database, {
+  const stores = new TestStores();
+  const moduleRef = await testModuleOf(stores, {
     controllers,
     clock: options.clock,
     userIds: options.userIds,
@@ -139,10 +135,9 @@ export async function createTestApp(
   await app.init();
   return {
     app,
-    database,
+    stores,
     async close() {
       await app.close();
-      await database.close();
       vi.unstubAllEnvs();
     },
   };

@@ -1,6 +1,4 @@
-import { eq } from 'drizzle-orm';
 import request from 'supertest';
-import { levelResults, progress } from '../src/adapters/persistence/schema.js';
 import { signIn as signInTo } from './support/http/sign-in.js';
 import { createTestApp, type TestApp } from './support/http/test-app.js';
 
@@ -22,7 +20,9 @@ describe('progress value bounds (#135, API-FR-02, API-FR-06)', () => {
   });
 
   const server = () => testApp.app.getHttpServer();
-  const db = () => testApp.database.db;
+  // The rows of a progress hold its level results too.
+  const storedRows = (userId: string) =>
+    testApp.stores.progress.all().filter(({ progress }) => progress.userId === userId);
 
   const sync = (token: string, body: object) =>
     request(server()).post('/v1/progress').set('Authorization', `Bearer ${token}`).send(body);
@@ -82,10 +82,7 @@ describe('progress value bounds (#135, API-FR-02, API-FR-06)', () => {
 
       expect(response.status).toBe(400);
       expect(response.body).toEqual(badRequest(problem));
-      expect(await db().select().from(progress).where(eq(progress.userId, userId))).toEqual([]);
-      expect(await db().select().from(levelResults).where(eq(levelResults.userId, userId))).toEqual(
-        [],
-      );
+      expect(storedRows(userId)).toEqual([]);
     },
   );
 });

@@ -1,8 +1,6 @@
 import { randomBytes, scrypt } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
-import { eq } from 'drizzle-orm';
 import request from 'supertest';
-import { users } from '../src/adapters/persistence/schema.js';
 import { createTestApp, TEST_JWT_SECRET, type TestApp } from './support/http/test-app.js';
 
 // API-FR-01 and statement §3.6: the happy path of sign-up and of sign-in with
@@ -41,7 +39,7 @@ describe('auth endpoints (API-FR-01)', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toEqual({});
-    const rows = await testApp.database.db.select().from(users);
+    const rows = testApp.stores.users.all();
     expect(rows).toHaveLength(1);
     expect(rows[0].username).toBe(USERNAME);
     expect(rows[0].passwordHash).not.toContain(PASSWORD);
@@ -51,17 +49,15 @@ describe('auth endpoints (API-FR-01)', () => {
   it('should_store_a_hash_with_the_owasp_cost_when_user_registers', async () => {
     await post('/v1/auth/register', { username: USERNAME, password: PASSWORD });
 
-    const [stored] = await testApp.database.db.select().from(users);
+    const [stored] = testApp.stores.users.all();
 
     expect(stored.passwordHash).toMatch(/^scrypt\$16384\$8\$5\$/);
   });
 
   it('should_return_jwt_when_the_stored_hash_keeps_the_old_cost_with_p_1', async () => {
     await post('/v1/auth/register', { username: USERNAME, password: PASSWORD });
-    await testApp.database.db
-      .update(users)
-      .set({ passwordHash: await hashWithP1(PASSWORD) })
-      .where(eq(users.username, USERNAME));
+    const [stored] = testApp.stores.users.all();
+    testApp.stores.users.storeRow({ ...stored, passwordHash: await hashWithP1(PASSWORD) });
 
     const accepted = await post('/v1/auth/login', { username: USERNAME, password: PASSWORD });
     const rejected = await post('/v1/auth/login', { username: USERNAME, password: 'wrong horse' });
@@ -73,7 +69,7 @@ describe('auth endpoints (API-FR-01)', () => {
 
   it('should_return_jwt_for_user_when_credentials_are_valid', async () => {
     await post('/v1/auth/register', { username: USERNAME, password: PASSWORD });
-    const [stored] = await testApp.database.db.select().from(users);
+    const [stored] = testApp.stores.users.all();
 
     const response = await post('/v1/auth/login', { username: USERNAME, password: PASSWORD });
 

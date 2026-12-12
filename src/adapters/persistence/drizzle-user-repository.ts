@@ -11,7 +11,7 @@ import { hasSqlState, UNIQUE_VIOLATION } from './sql-state.js';
 import type * as schema from './schema.js';
 import { UserRowMapper } from './user-row.mapper.js';
 
-// Any Postgres driver of Drizzle: pg in production, PGlite in the tests.
+// Any Postgres driver of Drizzle. Production uses pg.
 export type PersistenceDatabase = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 // Adapter of the UserRepository port over the users table (API-FR-01).

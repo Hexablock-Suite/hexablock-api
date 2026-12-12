@@ -1,4 +1,5 @@
 import { LoginTestApi } from '../../support/testing-api/login.test-api.js';
+import { testUserId } from '../../support/user-ids.js';
 
 // One code point, two UTF-16 units.
 const EMOJI = '\u{1F600}';
@@ -84,6 +85,25 @@ describe('LoginUseCase', () => {
     await early.whenSigningIn('grace', 'correct horse');
 
     early.thenTheSignInRejectsWithTheHasherFailure();
+  });
+
+  // ACC-17: a stored account that breaks a value rule is a server fault, and
+  // the row stays as it is (decision 11). The name holds a space, which the
+  // rule of Username refuses, and its key is the key of the typed name, so
+  // the lookup finds the row.
+  it('should_reject_the_sign_in_and_keep_the_row_when_the_stored_username_breaks_its_rule', async () => {
+    const row = {
+      id: testUserId(1),
+      username: 'ada lovelace',
+      usernameKey: 'ada',
+      passwordHash: 'hashed:correct horse',
+    };
+    const faulty = new LoginTestApi().givenTheStoredAccountRow(row);
+
+    await faulty.whenSigningIn('ada', 'correct horse');
+
+    faulty.thenTheSignInRejectsWith(`The users row ${testUserId(1)} holds an invalid username.`);
+    faulty.thenTheStoreStillHolds(row);
   });
 
   // The maximum bounds the hash work of one request (#60).

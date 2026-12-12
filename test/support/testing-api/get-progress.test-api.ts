@@ -1,3 +1,4 @@
+import { receiveProgressOf } from '../../../src/adapters/received.js';
 import {
   type GetProgress,
   GetProgressUseCase,
@@ -9,6 +10,7 @@ import type { Result } from '../../../src/domain/shared/result.js';
 import { InMemoryProgressRepository } from '../in-memory-progress-repository.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
+import type { ProgressRows } from '../progress-rows.js';
 import { progressPartsOf } from '../recording-receiver.js';
 import { Arrangements } from './arrangements.js';
 import { WhenOutcome } from './when-outcome.js';
@@ -27,6 +29,13 @@ export class GetProgressTestApi {
     return this;
   }
 
+  // Stores the rows as they are, with no check, so a row can hold a value that
+  // the API no longer takes from a client.
+  givenTheStoredRows(rows: ProgressRows): this {
+    this.arrangements.add(() => this.progress.storeRows(rows));
+    return this;
+  }
+
   async whenGettingTheProgressOf(user: number, gameId: string): Promise<this> {
     await this.arrangements.run();
     await this.outcome.record(() =>
@@ -42,6 +51,20 @@ export class GetProgressTestApi {
   thenTheProgressIs(progress: PlayerProgress): void {
     const answer = this.outcome.value();
     expect(answer.ok ? progressPartsOf(answer.value) : answer).toEqual(progressPartsOf(progress));
+  }
+
+  // The answer delivers each value of the rows.
+  thenTheProgressHolds({ progress, levelResults }: ProgressRows): void {
+    const answer = this.outcome.value();
+    expect(answer.ok ? receiveProgressOf(answer.value) : answer).toEqual({
+      ...progress,
+      results: levelResults.map(({ levelId, stars, moves, elapsedMs }) => ({
+        levelId,
+        stars,
+        moves,
+        elapsedMs,
+      })),
+    });
   }
 
   thenNoProgressIsFound(): void {

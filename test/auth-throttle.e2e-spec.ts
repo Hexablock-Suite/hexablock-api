@@ -1,5 +1,4 @@
 import request from 'supertest';
-import { users } from '../src/adapters/persistence/schema.js';
 import { createTestApp, type TestApp } from './support/http/test-app.js';
 
 // API-FR-01, #170: sign-up and sign-in have a rate limit for each client.
@@ -35,8 +34,11 @@ describe('rate limit of sign-up and sign-in (API-FR-01)', () => {
   const post = (path: string, body: object) => request(server()).post(path).send(body);
   const signInForwardedFor = (addresses: string) =>
     post(LOGIN, { username: 'ada', password: PASSWORD }).set('X-Forwarded-For', addresses);
-  const storedNames = async () =>
-    (await testApp.database.db.select().from(users)).map((row) => row.username).sort();
+  const storedNames = () =>
+    testApp.stores.users
+      .all()
+      .map((row) => row.username)
+      .sort();
   const expectRetryAfterWithinTheWindow = (header: unknown) => {
     const seconds = Number(header);
     expect(Number.isInteger(seconds)).toBe(true);
@@ -61,7 +63,7 @@ describe('rate limit of sign-up and sign-in (API-FR-01)', () => {
     expect(third.status).toBe(429);
     expect(third.body).toEqual(tooManyRequests(REGISTER));
     expectRetryAfterWithinTheWindow(third.headers['retry-after']);
-    expect(await storedNames()).toEqual(['ada', 'grace']);
+    expect(storedNames()).toEqual(['ada', 'grace']);
   });
 
   it('should_answer_429_when_a_client_signs_in_more_times_than_the_limit_after_it_reaches_the_sign_up_limit', async () => {

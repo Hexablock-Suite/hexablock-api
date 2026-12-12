@@ -140,7 +140,7 @@ export class GetGlobalLeaderboardTestApi {
 // entry, as the border reads them, and valuesOf gives the values of the
 // result. A then step compares these rows with the rows that the test
 // states, so the expected board never comes from RankedBoard.
-export function rowsOf<TResult extends { isBetterThan(other: TResult): boolean }, TValues>(
+function rowsOf<TResult extends { isBetterThan(other: TResult): boolean }, TValues>(
   board: RankedBoard<TResult>,
   valuesOf: (result: TResult) => TValues,
 ): ({ rank: number; userId: string; username: string } & TValues)[] {
@@ -168,7 +168,7 @@ function playerOf(n: number): { userId: string; username: string } {
 }
 
 // The four totals that one delivery of a standing gives.
-export function standingTotalsOf(standing: Standing): StandingTotals {
+function standingTotalsOf(standing: Standing): StandingTotals {
   const received: StandingTotals[] = [];
   standing.deliverTo({
     receive(stars, levels, moves, elapsedTime) {

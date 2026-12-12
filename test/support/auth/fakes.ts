@@ -1,4 +1,5 @@
-import { receiveValueOf } from '../../../src/adapters/received.js';
+import { type UserRow, UserRowMapper } from '../../../src/adapters/persistence/user-row.mapper.js';
+import { receiveKeyOf, receiveValueOf } from '../../../src/adapters/received.js';
 import type { SessionToken } from '../../../src/application/auth/session-token.js';
 import type { PasswordHasher } from '../../../src/application/ports/password-hasher.js';
 import type { TokenIssuer } from '../../../src/application/ports/token-issuer.js';
@@ -20,31 +21,58 @@ import { valueOf } from '../result.js';
 // so a use case test can read the stored state. A double is border code, as
 // an adapter is: it receives the parts that a User delivers.
 
+// Test double for the UserRepository port. It keeps one row per id, written
+// and read through UserRowMapper, as the Drizzle adapter keeps rows. So each
+// user that it gives is a new copy.
 export class InMemoryUserRepository implements UserRepository {
-  readonly users: User[] = [];
+  private readonly rowsById = new Map<string, UserRow>();
 
-  // Finds the user by the rule of isUsernameTaken(), as the Drizzle adapter
-  // compares the key (#144).
+  // Finds the row by the key of the name, as the Drizzle adapter does
+  // (#144). A stored value that breaks its rule rejects the read.
   async findByUsername(username: Username): Promise<User | null> {
-    return this.users.find((user) => userPartsOf(user).username.collidesWith(username)) ?? null;
+    const row = this.rowWithKey(receiveKeyOf(username));
+    return row === undefined ? null : UserRowMapper.toEntity(row);
   }
 
-  // Asks the rule by its business name (#100). No contract suite compares
-  // this fake with the Drizzle adapter.
+  // No contract suite compares this fake with the Drizzle adapter.
   async isUsernameTaken(username: Username): Promise<boolean> {
-    return this.users.some((user) => userPartsOf(user).username.collidesWith(username));
+    return this.rowWithKey(receiveKeyOf(username)) !== undefined;
   }
 
+  // The check and the write run in one step, as the unique index of the
+  // Drizzle adapter refuses the second of two sign-ups that race.
   async add(user: User): Promise<Result<void, 'username-taken'>> {
-    if (await this.isUsernameTaken(userPartsOf(user).username)) {
+    const row = UserRowMapper.toRow(user);
+    if (this.rowWithKey(row.usernameKey) !== undefined) {
       return err('username-taken');
     }
-    this.users.push(user);
+    this.storeRow(row);
     return ok(undefined);
   }
 
   async exists(id: UserId): Promise<boolean> {
-    return this.users.some((user) => userPartsOf(user).id.equals(id));
+    return this.rowsById.has(receiveValueOf(id));
+  }
+
+  // Writes one row as it is, with no check, as a manual change of the
+  // database can write it. So a test can store a row that breaks a rule. The
+  // row takes the place of the stored row of its id.
+  storeRow(row: UserRow): void {
+    this.rowsById.set(row.id, row);
+  }
+
+  // Every stored row, as it is, in the order of the sign-ups.
+  all(): UserRow[] {
+    return [...this.rowsById.values()];
+  }
+
+  // Removes every row.
+  clear(): void {
+    this.rowsById.clear();
+  }
+
+  private rowWithKey(key: string): UserRow | undefined {
+    return this.all().find((row) => row.usernameKey === key);
   }
 }
 

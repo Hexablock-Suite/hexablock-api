@@ -24,7 +24,7 @@ update. Every HTTP error has one body shape, `ErrorDto`.
 
 The stack is TypeScript on Node 26 with pnpm. NestJS serves HTTP, with `@nestjs/jwt` for the session
 tokens and `@nestjs/swagger` for the OpenAPI document at `/docs`. Drizzle ORM talks to PostgreSQL.
-Vitest runs the tests, on in-memory PGlite for the database, and Pact checks the contract with the
+Vitest runs the tests, with doubles in place of the database, and Pact checks the contract with the
 app. Render hosts the API with a Neon database ([docs/DEPLOY.md](docs/DEPLOY.md)).
 
 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) lists the functional requirements of statement §5.2
@@ -373,9 +373,11 @@ is a copy of lines of one linked file.
   use case tests, with no change in the use case.
 
   ```ts
-    find(key: ProgressKey): Promise<PlayerProgress | null> {
-      const stored = this.progressByKey.get(textOf(key));
-      return Promise.resolve(stored === undefined ? null : copyOf(stored));
+    async find(key: ProgressKey): Promise<PlayerProgress | null> {
+      const rows = this.rowsByKey.get(textOf(receiveProgressKeyOf(key)));
+      return rows === undefined
+        ? null
+        : ProgressRowMapper.toAggregate(rows.progress, rows.levelResults);
     }
   ```
 
@@ -607,18 +609,17 @@ pnpm openapi:export # rewrites openapi/openapi.json after an HTTP change
 ```
 
 The tests follow section 3.6 of the course statement. A rule test enters through a use case, an
-application service, an aspect, a domain service or the root of an aggregate. Integration tests in
-`test/integration/` run a use case with its Drizzle repository on in-memory PGlite; the one case of
-`app-module.spec.ts` is the exception, and checks the aspect chain that `AppModule` builds for the
-level update, with doubles of the stores. Endpoint tests call each route with an HTTP client, filter
-a leaderboard by `gameId`, save and load the progress of each variant, and hold the rules of the
-HTTP border. There are no unit tests of infrastructure, of repositories alone or of value objects
-alone. The only unit tests of an adapter are two cases of `progress-dto.mapper.spec.ts`, for the
-incoming rules of the moves and of the time.
+application service, an aspect, a domain service or the root of an aggregate. Endpoint tests call each
+route with an HTTP client, filter a leaderboard by `gameId`, save and load the progress of each
+variant, and hold the rules of the HTTP border. `test/integration/app-module.spec.ts` checks the
+aspect chain that `AppModule` builds for the level update. No test connects to a database, not even
+in memory: see [How the tests use doubles](#how-the-tests-use-doubles). There are no unit tests of
+infrastructure, of repositories alone or of value objects alone. The only unit tests of an adapter
+are two cases of `progress-dto.mapper.spec.ts`, for the incoming rules of the moves and of the time.
 
-One run on 2026-12-12, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 598 behavior
-and gate cases in 33 files; `pnpm exec vitest run test/gates` passed 58 of them in 6 files, the gate
-cases, which check texts and code, not behavior, so 540 cases check behavior; and `pnpm test:e2e`
+One run on 2026-12-12, with Node v26.13.1, gave three counts: `pnpm test:unit` passed 590 behavior
+and gate cases in 26 files; `pnpm exec vitest run test/gates` passed 62 of them in 7 files, the gate
+cases, which check texts and code, not behavior, so 528 cases check behavior; and `pnpm test:e2e`
 passed 59 e2e cases in 11 files.
 
 Name each test `should_<expected_result>_when_<condition>`. `pnpm lint` fails on any other name.
@@ -649,13 +650,12 @@ Make two changes, one at a time, undo each one before the next, and run
 
 1. A refactor that keeps the behavior. Add the `Clock` port to the constructor of `LoginUseCase`,
    inject `CLOCK` in the `LOGIN` factory of `AppModule`, and give `LoginTestApi` a `FixedClock`.
-   `pnpm test` stays green, because it reads no types. `pnpm typecheck` fails on
-   `test/support/testing-api/login-store.test-api.ts:59`, because `LoginStoreTestApi` builds the use
-   case too. Give it a `FixedClock` as well, and `pnpm typecheck` passes. `git diff --stat` then
-   names four files only: `src/application/auth/login.use-case.ts`,
-   `src/infrastructure/app.module.ts`, `test/support/testing-api/login.test-api.ts` and
-   `test/support/testing-api/login-store.test-api.ts`. No test case changes, because only the
-   Testing APIs build the use case. On 2026-12-11 the demo ran as written here.
+   `pnpm typecheck` passes and `pnpm test` stays green. Three files change only:
+   `src/application/auth/login.use-case.ts`, `src/infrastructure/app.module.ts` and
+   `test/support/testing-api/login.test-api.ts`. No test case changes, because only the Testing API
+   builds the use case: without its `FixedClock`, `pnpm typecheck` fails on one line of `test/`,
+   `test/support/testing-api/login.test-api.ts:239`. On 2026-12-12 both changes of the demo ran as
+   written here.
 2. A change of behavior. In `Standing.isBetterThan()` (`src/domain/progress/standing.ts`), compare
    the time before the moves. `pnpm test` fails on one named test, in the row of its table where
    fewer moves win over more time:
@@ -663,18 +663,13 @@ Make two changes, one at a time, undo each one before the next, and run
    of `test/unit/application/get-global-leaderboard.use-case.spec.ts`. The failure shows the expected
    and the received board.
 
-The stores of the integration and e2e tests are Postgres in memory (PGlite), from
-`test/support/test-database.ts`, which applies the `drizzle/` migrations. They need no Docker.
-Never test on a shared Postgres. PGlite runs one session, so no test shows that a second session
-waits on the advisory lock of the progress or the level repository (#301).
-
 After every HTTP change, run `pnpm openapi:export` and commit `openapi/openapi.json`. The client
 generates its API types from it, and `pnpm openapi:check` fails when the file drifts.
 
 Contract tests verify the client pact against a running API. The CI job `contract` runs them on
 every pull request with the pact from the client `main` branch. They run against the provider
-composition of [start-provider.js](scripts/contract/start-provider.js): `AppModule` on an
-in-memory PGlite database, plus the state-change endpoint `POST /v1/_pact/provider-states`.
+composition of [start-provider.js](scripts/contract/start-provider.js): `AppModule` on the doubles
+of the stores, plus the state-change endpoint `POST /v1/_pact/provider-states`.
 Before and after each interaction, the verifier posts the provider state of the interaction to
 that endpoint (#151). Only this composition mounts the endpoint: the production `AppModule` and
 `dist/main.js` never do, because the endpoint writes any data for anyone. So the command listens on
@@ -683,8 +678,8 @@ that endpoint (#151). Only this composition mounts the endpoint: the production 
 Node `fetch` and the Pact verifier try each address of the name. The `contract` job of hexablock-app
 checks out this repository at `main`, starts the same command with `PORT=3001`, and verifies its
 own pact against `http://localhost:3001` with the same state-change endpoint. That job needs only
-`pnpm install` in that checkout and the `.env.example` of the command: the composition runs on PGlite,
-so the job needs no Postgres.
+`pnpm install` in that checkout and the `.env.example` of the command to start the composition, which
+connects to no database.
 
 ```bash
 PORT=3000 node --env-file=.env.example scripts/contract/start-provider.js &   # start the provider composition
@@ -713,18 +708,53 @@ answers 400 with the status of the sign-in, such as `the sign-in of ada answered
 | `several accounts have high scores in a game`          | `gameId` (`hexa-lines`); `ada`, `grace` and `linus` sync the scores 300, 200 and 100 and no level result               | `accessToken` of `ada`, `gameId`                                 | #480       |
 | `a broken level is stored`                             | `gameId` (`hexa-fit` or `hexa-sort`; `hexa-fit`), `levelId` (`fit-01`); the row has a Fit section that breaks its rule | `gameId`, `levelId`, `reason` (`invalid-figure` for a Fit level) | #485       |
 
+### How the tests use doubles
+
+No test connects to a database, not even in memory (rule R-no-database-in-tests of
+[AGENTS.md](AGENTS.md), [#498](https://github.com/Hexablock-Suite/hexablock-api/issues/498)). The use
+case tests, the endpoint tests and the contract check run on doubles of the store ports.
+
+**One line of statement §3.6 is not followed.** It asks for use case tests with real repositories,
+«usando base de datos en memoria». In the class of 2026-11-28, later than the statement, the team
+heard «van a tener prohibido conectarse a bases de datos», and that a test is a bad one when it
+connects, «así sea una base de datos de prueba»: it couples itself to the infrastructure and gives no
+fast feedback. Nobody named an in-memory database in that class, so the team decided that the sentence
+covers it. The other two lines of §3.6, the endpoint tests and the save and read flow of each variant,
+are followed.
+
+Each double implements a port of `src/application/ports`. It keeps or reads rows through the row
+mappers of `src/adapters/persistence`, so the tests run the mappers and no SQL:
+
+| Port                 | Double                                                                      | What the double does not show                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UserRepository`     | [InMemoryUserRepository](test/support/auth/fakes.ts)                        | The SQL lookup by the key of the name, and the unique index                                                                                  |
+| `ProgressRepository` | [InMemoryProgressRepository](test/support/in-memory-progress-repository.ts) | The filters by `userId` and `gameId`, the delete and the insert of the level results, the transaction, the advisory lock and the foreign key |
+| `LevelRepository`    | [InMemoryLevelRepository](test/support/in-memory-level-repository.ts)       | The order of the SQL, the write over a stored level, the advisory lock and the conversion of `jsonb`                                         |
+| `GlobalBoardReader`  | [InMemoryLeaderboardReader](test/support/in-memory-leaderboard-reader.ts)   | The filter by `gameId` and the join that gives each row its username                                                                         |
+| `LevelBoardReader`   | [InMemoryLeaderboardReader](test/support/in-memory-leaderboard-reader.ts)   | The filter by `gameId` and `levelId`, and the same join                                                                                      |
+
+No double shows the migrations of `drizzle/` or the types that the Postgres driver gives back.
+Decision 25 of [classes.md](docs/architecture/classes.md#decisions-to-check-with-the-team) lists by
+name each guarantee with no test, and a person reviews each change of `src/adapters/persistence` and
+`drizzle/`.
+
+A use case test builds its doubles inside its Testing API.
+[TestStores](test/support/http/test-stores.ts) builds them together for the endpoint tests and the
+contract check. `pnpm lint` fails on an import of PGlite, `pg`, `postgres`, Drizzle, a Drizzle adapter
+or the database module in `test/`.
+
 ### Source files with no unit test
 
-On 2026-12-06, this command measured the coverage of `src/` by the unit tests alone, the 509 tests in
+On 2026-12-12, this command measured the coverage of `src/` by the unit tests alone, the 526 tests in
 18 files of `test/unit/` and `test/domain/`:
 
 ```bash
 pnpm exec vitest run --coverage --coverage.include='src/**/*.ts' --coverage.reportsDirectory=<scratch> test/unit test/domain
 ```
 
-`<scratch>` is a directory for the report. The unit tests run 939 of the 1,643 statements of `src/`
-(57.15%). Of the 146 files of `src/`, the unit tests run at least one statement of 81. They run none
-of the 47 files below. Integration and endpoint tests are not part of this measure.
+`<scratch>` is a directory for the report. The unit tests run 935 of the 1,628 statements of `src/`
+(57.43%). Of the 147 files of `src/`, the unit tests run at least one statement of 83. They run none
+of the 45 files below. Integration and endpoint tests are not part of this measure.
 
 | Folder                        | Files                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -732,27 +762,26 @@ of the 47 files below. Integration and endpoint tests are not part of this measu
 | `src/adapters/clock`          | `performance-stopwatch.ts`, `system-clock.ts`                                                                                                                                                                                                                                                                                                                                                                                            |
 | `src/adapters/crypto`         | `random-user-id-generator.ts`, `scrypt-password-hasher.ts`                                                                                                                                                                                                                                                                                                                                                                               |
 | `src/adapters/http`           | `auth-dto.mapper.ts`, `auth.controller.ts`, `bearer-token.ts`, `credentials.dto.ts`, `current-user.dto.ts`, `health.controller.ts`, `health.response.ts`, `http-error.filter.ts`, `leaderboard-dto.mapper.ts`, `leaderboard.controller.ts`, `leaderboard.dto.ts`, `level-dto.mapper.ts`, `level.dto.ts`, `levels.controller.ts`, `login.dto.ts`, `progress.controller.ts`, `progress.dto.ts`, `token.dto.ts`, `unauthorized.response.ts` |
-| `src/adapters/persistence`    | `drizzle-leaderboard-reader.ts`, `drizzle-level-repository.ts`, `drizzle-progress-repository.ts`, `drizzle-user-repository.ts`, `schema.ts`, `sql-state.ts`, `user-row.mapper.ts`                                                                                                                                                                                                                                                        |
+| `src/adapters/persistence`    | `drizzle-leaderboard-reader.ts`, `drizzle-level-repository.ts`, `drizzle-progress-repository.ts`, `drizzle-user-repository.ts`, `schema.ts`, `sql-state.ts`                                                                                                                                                                                                                                                                              |
 | `src/application/ports`       | `clock.ts`, `global-board-reader.ts`, `level-board-reader.ts`, `level-repository.ts`, `logger.ts`, `password-hasher.ts`, `progress-repository.ts`, `stopwatch.ts`, `token-issuer.ts`, `user-id-generator.ts`, `user-repository.ts`                                                                                                                                                                                                       |
-| `src/domain/level`            | `level-problem.ts`                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `src/infrastructure`          | `app.module.ts`, `http-app.ts`                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `src/infrastructure/database` | `connection.ts`, `database.module.ts`                                                                                                                                                                                                                                                                                                                                                                                                    |
 
-The other 18 files declare only types and interfaces, so they have no statement that a test can
+The other 19 files declare only types and interfaces, so they have no statement that a test can
 run:
 
-| Folder                     | Files                                                            |
-| -------------------------- | ---------------------------------------------------------------- |
-| `src/application`          | `use-case.ts`                                                    |
-| `src/application/aspects`  | `protected-ports.ts`                                             |
-| `src/application/auth`     | `credentials.ts`, `session-token.ts`                             |
-| `src/application/levels`   | `invalid-levels.ts`, `listed-levels.ts`, `not-a-level-editor.ts` |
-| `src/application/ports`    | `leaderboard-entry.ts`                                           |
-| `src/application/progress` | `progress-problem.ts`, `progress-view.ts`                        |
-| `src/domain/level`         | `level-validator.ts`, `stored-level.ts`, `topology.ts`           |
-| `src/domain/progress`      | `played-level.ts`                                                |
-| `src/domain/shared`        | `bounds-receiver.ts`, `ordered.ts`, `value-receiver.ts`          |
-| `src/domain/user`          | `password-verifier.ts`                                           |
+| Folder                     | Files                                                                      |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `src/application`          | `use-case.ts`                                                              |
+| `src/application/aspects`  | `protected-ports.ts`                                                       |
+| `src/application/auth`     | `credentials.ts`, `session-token.ts`                                       |
+| `src/application/levels`   | `invalid-levels.ts`, `listed-levels.ts`, `not-a-level-editor.ts`           |
+| `src/application/ports`    | `leaderboard-entry.ts`                                                     |
+| `src/application/progress` | `progress-problem.ts`, `progress-view.ts`                                  |
+| `src/domain/level`         | `level-problem.ts`, `level-validator.ts`, `stored-level.ts`, `topology.ts` |
+| `src/domain/progress`      | `played-level.ts`                                                          |
+| `src/domain/shared`        | `bounds-receiver.ts`, `ordered.ts`, `value-receiver.ts`                    |
+| `src/domain/user`          | `password-verifier.ts`                                                     |
 
 ### CI-only checks of the verify job
 

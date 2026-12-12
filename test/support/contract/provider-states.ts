@@ -1,26 +1,19 @@
 import { BadRequestException } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import {
-  levelResults,
-  levels as levelRows,
-  progress,
-  users,
-} from '../../../src/adapters/persistence/schema.js';
 import type { LevelRepository } from '../../../src/application/ports/level-repository.js';
 import { signIn, TEST_PASSWORD } from '../http/sign-in.js';
+import type { TestStores } from '../http/test-stores.js';
 import { levelJson } from '../level-format.js';
 import { brokenRow, storeLevel } from '../level-store.js';
-import type { TestDatabase } from '../test-database.js';
 
-// What a state setup may use: the HTTP server of the provider, its level
-// store and its database. The routes have no level upload for a test
-// account, so a level goes straight to the store. The store refuses a broken
-// level, so a broken row goes straight to the database.
+// What a state setup may use: the HTTP server of the provider and its
+// stores. The routes have no level upload for a test account, so a level goes
+// straight to the level store. The update of that store refuses a broken
+// level, so storeRow() writes a broken row.
 export interface StateContext {
   readonly server: App;
-  readonly levels: LevelRepository;
-  readonly database: TestDatabase;
+  readonly stores: TestStores;
 }
 
 // The params of a state, as the pact gives them. Each param is optional.
@@ -61,8 +54,8 @@ const SCORE_PLAYERS = [
 export const PROVIDER_STATES: Readonly<Record<string, StateSetup>> = {
   // App #45: a sign-up with a free username. A failed setup gets no
   // teardown, so the state removes the rows that it left (#239).
-  'no account exists': async ({ database }) => {
-    await removeEveryRow(database);
+  'no account exists': async ({ stores }) => {
+    stores.clear();
     return {};
   },
   // App #45: a sign-in, and a sign-up with a taken username.
@@ -78,21 +71,21 @@ export const PROVIDER_STATES: Readonly<Record<string, StateSetup>> = {
     ...(await signedIn(server, params)),
   }),
   // App #48: the stored levels. App #46: a level of a synced result.
-  'a level is stored': async ({ levels }, params) => {
-    const level = await storedLevel(levels, params);
+  'a level is stored': async ({ stores }, params) => {
+    const level = await storedLevel(stores.levels, params);
     return { ...level };
   },
   // App #46: the read of a stored progress.
-  'the signed-in account has progress on a stored level': async ({ server, levels }, params) => {
-    const level = await storedLevel(levels, params);
+  'the signed-in account has progress on a stored level': async ({ server, stores }, params) => {
+    const level = await storedLevel(stores.levels, params);
     const account = await signedIn(server, params);
     await sync(server, account.accessToken, level, 12);
     return { ...account, ...level };
   },
   // App #47: the global board and the board of a level. The token belongs
   // to the first player.
-  'several accounts have results on a stored level': async ({ server, levels }, params) => {
-    const level = await storedLevel(levels, params);
+  'several accounts have results on a stored level': async ({ server, stores }, params) => {
+    const level = await storedLevel(stores.levels, params);
     const tokens = await Promise.all(
       BOARD_PLAYERS.map(async ([username, moves]) => {
         const account = await signedIn(server, { username });
@@ -118,10 +111,10 @@ export const PROVIDER_STATES: Readonly<Record<string, StateSetup>> = {
   // App #485: the unavailable list of the stored levels. The row has a Fit
   // section that breaks its rule. The reason is the code that the store
   // reads from the row.
-  'a broken level is stored': async ({ levels, database }, params) => {
+  'a broken level is stored': async ({ stores }, params) => {
     const { gameId, levelId } = levelKey(params);
-    await database.db.insert(levelRows).values(brokenRow(levelJson(gameId, levelId)));
-    const listed = await levels.list();
+    stores.levels.storeRow(brokenRow(levelJson(gameId, levelId)));
+    const listed = await stores.levels.list();
     const broken = listed.unavailable.find(
       (level) => level.gameId === gameId && level.levelId === levelId,
     );
@@ -141,17 +134,6 @@ interface SignedIn {
 interface StoredLevel {
   readonly gameId: 'hexa-fit' | 'hexa-sort';
   readonly levelId: string;
-}
-
-// Removes every row of the database. The level results go first, because
-// each one belongs to a progress row, and each progress row belongs to a
-// user. The teardown of the endpoint and no account exists use it.
-export async function removeEveryRow(database: TestDatabase): Promise<void> {
-  const { db } = database;
-  await db.delete(levelResults);
-  await db.delete(progress);
-  await db.delete(users);
-  await db.delete(levelRows);
 }
 
 // A failed sign-in answers 400 with its cause, not 500 (#239).

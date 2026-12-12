@@ -25,6 +25,27 @@ const CLEAN_TEST_FILES = [
 ];
 const NO_TEST_DOUBLE =
   'A clean test names no test double. The Testing API of test/support/testing-api/ creates and configures the doubles.';
+// No test connects to a database, not even in memory (#498). A use case
+// test, an endpoint test and the contract check run on the doubles of
+// test/support/. The doubles keep rows through the row mappers of
+// src/adapters/persistence, so the list leaves the mappers out.
+const TEST_FILES = ['test/**'];
+const NO_DATABASE_IMPORT = {
+  group: [
+    '@electric-sql/pglite',
+    '@electric-sql/pglite/**',
+    'pg',
+    'pg/**',
+    'postgres',
+    'postgres/**',
+    'drizzle-orm',
+    'drizzle-orm/**',
+    '**/adapters/persistence/drizzle-*',
+    '**/infrastructure/database/**',
+  ],
+  message:
+    'No test connects to a database, not even in memory. Use the doubles of test/support/, which keep rows through the row mappers of src/adapters/persistence.',
+};
 // A use case test asserts through the then steps of its Testing API (#254,
 // API-NFR-01). The steps assert outside a test block by design.
 const TESTING_API_FILES = ['test/support/testing-api/**'];
@@ -94,6 +115,14 @@ export default defineConfig({
         },
       },
       {
+        files: TEST_FILES,
+        rules: {
+          'no-restricted-imports': ['error', { patterns: [NO_DATABASE_IMPORT] }],
+        },
+      },
+      // The last override that matches a file sets a rule for it. So this one
+      // repeats the database imports of TEST_FILES, and it stays after it.
+      {
         files: CLEAN_TEST_FILES,
         rules: {
           'no-restricted-globals': [
@@ -103,7 +132,10 @@ export default defineConfig({
           ],
           'no-restricted-imports': [
             'error',
-            { paths: [{ name: 'vitest', importNames: ['vi', 'vitest'], message: NO_TEST_DOUBLE }] },
+            {
+              paths: [{ name: 'vitest', importNames: ['vi', 'vitest'], message: NO_TEST_DOUBLE }],
+              patterns: [NO_DATABASE_IMPORT],
+            },
           ],
         },
       },
