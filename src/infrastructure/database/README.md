@@ -7,4 +7,4 @@ Drizzle ORM on Postgres through the `pg` driver.
 
 `AppModule` imports `DatabaseModule` and binds `USER_REPOSITORY` to `DrizzleUserRepository` over `DATABASE`. The app needs `DATABASE_URL` to start, but the pool connects only on the first query. So `/v1/health`, `pnpm openapi:export` and the CI `contract` job start with the example value of `.env.example` and no running database.
 
-Tests run on PGlite in memory through `test/support/test-database.ts`, with the same migrations from `drizzle/`.
+No test connects to a database, not even in memory (#498). The tests and the contract check run on the doubles of `test/support/`, so no test runs a query of `src/adapters/persistence` or a migration of `drizzle/`. A person reviews each change of these two folders.
