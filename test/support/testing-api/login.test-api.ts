@@ -1,3 +1,4 @@
+import type { UserRow } from '../../../src/adapters/persistence/user-row.mapper.js';
 import { receiveUserOf, receiveValueOf } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import {
@@ -65,6 +66,13 @@ export class LoginTestApi {
     return this;
   }
 
+  // Stores the account row as it is, with no check. So a test can store an
+  // account that no sign-up stores.
+  givenTheStoredAccountRow(row: UserRow): this {
+    this.arrangements.add(() => this.users.storeRow(row));
+    return this;
+  }
+
   // Every check of the hasher rejects with a failure of the hasher.
   givenTheHasherFailsEveryCheck(): this {
     this.verify.mockRejectedValue(this.hasherFailure);
@@ -121,6 +129,18 @@ export class LoginTestApi {
 
   thenTheSignInRejectsWithTheHasherFailure(): void {
     expect(this.signIn.rejection()).toBe(this.hasherFailure);
+  }
+
+  // The sign-in rejects with this error, a server fault, and gives no answer
+  // of the client, such as invalid-credentials (decision 11).
+  thenTheSignInRejectsWith(message: string): void {
+    expect(this.signIn.rejection()).toEqual(new Error(message));
+  }
+
+  // The store holds this account row and no other.
+  thenTheStoreStillHolds(row: UserRow): void {
+    this.signIn.ran();
+    expect(this.users.all()).toEqual([row]);
   }
 
   // The hasher checked the typed text once, against the dummy hash.

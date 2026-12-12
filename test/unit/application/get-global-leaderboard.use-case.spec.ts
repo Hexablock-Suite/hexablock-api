@@ -210,6 +210,35 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
     });
   });
 
+  // LDB-22 (S3-03): the standings rank by the totals of the level results
+  // alone. The player with the higher high score has fewer stars, so that
+  // player ranks second in the standings and first on the board of scores.
+  it('should_rank_the_standings_without_the_high_score_when_the_player_with_the_higher_score_has_fewer_stars', async () => {
+    boards.givenTheReaderGives({
+      highScores: [
+        { player: 1, score: 9_000 },
+        { player: 2, score: 10 },
+      ],
+      standings: [
+        { player: 1, stars: 1, levels: 1 },
+        { player: 2, stars: 3, levels: 1 },
+      ],
+    });
+
+    await boards.whenReadingTheBoardsOf('hexa-fit');
+
+    boards.thenTheBoardsAre({
+      highScores: [
+        { rank: 1, player: 1, score: 9_000 },
+        { rank: 2, player: 2, score: 10 },
+      ],
+      standings: [
+        { rank: 1, player: 2, stars: 3, levels: 1 },
+        { rank: 2, player: 1, stars: 1, levels: 1 },
+      ],
+    });
+  });
+
   // The added time of a player is a total. A total outside the safe
   // non-negative integers is a defect of the code, and the read refuses the
   // standings with it, as the position of a row of a board does (#195): two

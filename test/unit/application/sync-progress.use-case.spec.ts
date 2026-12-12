@@ -1,5 +1,7 @@
 import { ProgressMother } from '../../support/object-mother/progress-mother.js';
+import { progressRowsOf } from '../../support/progress-rows.js';
 import { SyncProgressTestApi } from '../../support/testing-api/sync-progress.test-api.js';
+import { testUserId } from '../../support/user-ids.js';
 
 const { START, FIVE_MINUTES_LATER } = ProgressMother;
 
@@ -358,6 +360,53 @@ describe('SyncProgressUseCase (API-FR-02)', () => {
 
     sync.thenTheSyncRejectsWith(new TypeError('A high score must be a Score.'));
     sync.thenTheStoredProgressIs('hexa-lines', { highScore: 120, updatedAt: START });
+  });
+});
+
+// PRG-41: a stored value that breaks its rule is a server fault, and the row
+// stays as it is (decision 11). A manual change of the database can leave
+// such a row, and the API never writes it.
+describe('SyncProgressUseCase on a stored row that breaks a rule (API-FR-02, decision 11)', () => {
+  let sync: SyncProgressTestApi;
+
+  beforeEach(() => {
+    sync = new SyncProgressTestApi();
+  });
+
+  it('should_reject_the_sync_and_keep_the_row_when_a_stored_high_score_breaks_its_rule', async () => {
+    const rows = progressRowsOf(1, {
+      gameId: 'hexa-lines',
+      highScore: -5,
+      updatedAt: new Date('2026-11-06T10:00:00.000Z'),
+      results: [],
+    });
+    sync.givenTheStoredRows(rows);
+
+    await sync.whenSyncing({ gameId: 'hexa-lines', score: 120 });
+
+    sync.thenTheSyncRejectsWithTheFault(
+      `The progress rows of user ${testUserId(1)} and game hexa-lines break the rule invalid-score.`,
+    );
+    sync.thenTheStoreStillHolds(rows);
+  });
+
+  // The store can keep 'infinity' as an instant. It reads as a Date with no
+  // time (#447).
+  it('should_reject_the_sync_and_keep_the_row_when_a_stored_updated_at_breaks_its_rule', async () => {
+    const rows = progressRowsOf(1, {
+      gameId: 'hexa-lines',
+      highScore: 100,
+      updatedAt: new Date('infinity'),
+      results: [],
+    });
+    sync.givenTheStoredRows(rows);
+
+    await sync.whenSyncing({ gameId: 'hexa-lines', score: 120 });
+
+    sync.thenTheSyncRejectsWithTheFault(
+      `The progress rows of user ${testUserId(1)} and game hexa-lines break the rule invalid-sync-instant.`,
+    );
+    sync.thenTheStoreStillHolds(rows);
   });
 });
 

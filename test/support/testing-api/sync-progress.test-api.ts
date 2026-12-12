@@ -1,3 +1,4 @@
+import { ProgressRowMapper } from '../../../src/adapters/persistence/progress-row.mapper.js';
 import type { LevelResultValues } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import type { Clock } from '../../../src/application/ports/clock.js';
@@ -25,8 +26,10 @@ import { InMemoryProgressRepository } from '../in-memory-progress-repository.js'
 import { levelJson, levelValidators } from '../level-format.js';
 import { ProgressMother } from '../object-mother/progress-mother.js';
 import { UserMother } from '../object-mother/user-mother.js';
+import type { ProgressRows } from '../progress-rows.js';
 import { progressPartsOf } from '../recording-receiver.js';
 import { valueOf } from '../result.js';
+import { testUserId } from '../user-ids.js';
 import { Arrangements } from './arrangements.js';
 import { RecordingLogger } from './recording-logger.js';
 import { WhenOutcome } from './when-outcome.js';
@@ -64,8 +67,8 @@ type SyncAnswer = Result<ProgressView, ProgressProblem>;
 // level store (#193) are the ports of the use case. A sync is of user 1
 // unless it names another user.
 // The given steps run their syncs before the next when step, in order. A
-// then step reads the answers of the last when step and the progress that
-// the store held after it. A then step fails when no when step ran.
+// then step reads the answers of the last when step and the rows that the
+// store held after it. A then step fails when no when step ran.
 export class SyncProgressTestApi {
   private progress = new InMemoryProgressRepository();
   private readonly fixedClock = new FixedClock(ProgressMother.START);
@@ -78,10 +81,17 @@ export class SyncProgressTestApi {
   private readonly outcome = new WhenOutcome<readonly SyncAnswer[]>();
   // The user and the gameId of each sync of the scenario, as JSON text.
   private readonly progressKeys = new Set<string>();
-  private stored = new Map<string, PlayerProgress | null>();
+  private stored: readonly ProgressRows[] = [];
 
   givenASync(values: SyncValues = {}): this {
     this.arrangements.add(() => this.useCase().execute(this.requestOf(values)));
+    return this;
+  }
+
+  // Stores the rows as they are, with no check, as a manual change of the
+  // database can leave them. So a row can break a rule.
+  givenTheStoredRows(rows: ProgressRows): this {
+    this.arrangements.add(() => this.progress.storeRows(rows));
     return this;
   }
 
@@ -190,7 +200,7 @@ export class SyncProgressTestApi {
     await this.outcome.record(() =>
       Promise.all([first, second].map((values) => this.useCase().execute(this.requestOf(values)))),
     );
-    await this.readTheStore();
+    this.stored = this.progress.all();
     return this;
   }
 
@@ -216,7 +226,7 @@ export class SyncProgressTestApi {
       openGate();
       return [await staleSync];
     });
-    await this.readTheStore();
+    this.stored = this.progress.all();
     return this;
   }
 
@@ -260,6 +270,19 @@ export class SyncProgressTestApi {
     expect(() => {
       throw rejection;
     }).toThrow(error);
+  }
+
+  // A stored value that breaks its rule is a server fault, so the sync
+  // rejects with an Error and gives no answer (decision 11).
+  thenTheSyncRejectsWithTheFault(message: string): void {
+    expect(this.outcome.rejection()).toEqual(new Error(message));
+  }
+
+  // The store holds these rows and no other, value by value. The step builds
+  // no progress, so it also reads a row that breaks a rule.
+  thenTheStoreStillHolds(rows: ProgressRows): void {
+    this.outcome.ran();
+    expect(this.stored).toEqual([rows]);
   }
 
   thenTheStoredProgressIs(gameId: string, expected: StoredProgress): void {
@@ -338,7 +361,7 @@ export class SyncProgressTestApi {
     this.watchTheLevels();
     this.remember(values);
     await this.outcome.record(async () => [await sync()]);
-    await this.readTheStore();
+    this.stored = this.progress.all();
     return this;
   }
 
@@ -372,24 +395,17 @@ export class SyncProgressTestApi {
     this.findFor ??= vi.spyOn(this.levels, 'findFor');
   }
 
-  // Keeps the progress that the store holds for each user and game of the
-  // scenario.
-  private async readTheStore(): Promise<void> {
-    const entries = await Promise.all(
-      [...this.progressKeys].map(async (text) => {
-        const [user, gameId] = JSON.parse(text) as [number, string];
-        return [text, await this.progress.find(ProgressMother.key(user, gameId))] as const;
-      }),
-    );
-    this.stored = new Map(entries);
-  }
-
+  // The progress that the store held after the when step, or null.
   private storedProgressOf(gameId: string, user = 1): PlayerProgress | null {
-    const stored = this.stored.get(keyTextOf(user, gameId));
-    if (stored === undefined) {
+    if (!this.progressKeys.has(keyTextOf(user, gameId))) {
       throw new Error(`No sync of the scenario names user ${user} and the game ${gameId}.`);
     }
-    return stored;
+    const rows = this.stored.find(
+      ({ progress }) => progress.userId === testUserId(user) && progress.gameId === gameId,
+    );
+    return rows === undefined
+      ? null
+      : ProgressRowMapper.toAggregate(rows.progress, rows.levelResults);
   }
 
   private answer(): SyncAnswer {

@@ -1,3 +1,4 @@
+import type { LevelRow } from '../../../src/adapters/persistence/level-row.mapper.js';
 import { receiveJsonOf } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import {
@@ -46,6 +47,14 @@ export class GetLevelsTestApi {
   // Stores the row of the level with a section that breaks a rule (#147).
   givenABrokenRowOf(json: LevelJson): this {
     this.arrangements.add(() => this.levels.storeRow(brokenRow(json)));
+    return this;
+  }
+
+  // Stores the row of the level with these changes and no check, as a manual
+  // change of the database can write it. So a test sees how the read restores
+  // each value of the common part of a level.
+  givenAStoredRowOf(json: LevelJson, changes: Partial<LevelRow>): this {
+    this.arrangements.add(() => this.levels.storeRow({ ...json, ...changes }));
     return this;
   }
 
