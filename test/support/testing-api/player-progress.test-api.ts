@@ -254,11 +254,6 @@ export class PlayerProgressTestApi {
     expect(this.parts().results[index]).toBe(result);
   }
 
-  // The result at the index is not the object that a test gave.
-  thenTheResultAtIsNotTheVeryResult(index: number, result: LevelResult): void {
-    expect(this.parts().results[index]).not.toBe(result);
-  }
-
   // The last when step rejected with this error, or with an error of this
   // class. The step reads that rejection, so the next when step does not
   // throw it again.
