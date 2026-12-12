@@ -1,80 +1,32 @@
-import request from 'supertest';
-import { signIn as signInTo } from './support/http/sign-in.js';
-import { SequenceUserIdGenerator } from './support/auth/fakes.js';
-import { createTestApp, type TestApp } from './support/http/test-app.js';
 import { levelJson } from './support/level-format.js';
 import { a5FailingFitJson } from './support/level-update.js';
-import { testUserId } from './support/user-ids.js';
+import { LevelEndpointTestApi } from './support/testing-api/http/level-endpoint.test-api.js';
 
 // API-FR-04: read and update the level definitions of Fit and Sort. The read
 // needs no session. The update needs one, which SessionAspect checks, and
 // AuthorizationAspect lets only a level editor reach UpdateLevels (Q4, #145,
 // #180, #331): an idempotent batch that answers 204. API-FR-06: every error has the
 // shared ErrorDto body.
-const LEVELS_PATH = '/v1/levels';
-
-// The user ids come in sign-up order, so the first account, ada, is the
-// only level editor, and the second account, eve, is not one.
-function levelsTestApp(): Promise<TestApp> {
-  return createTestApp([], {
-    userIds: new SequenceUserIdGenerator(),
-    levelEditorIds: [testUserId(1)],
-  });
-}
-
-// The ErrorDto of a 403 for an account outside the list of level editors.
-const FORBIDDEN = {
-  statusCode: 403,
-  error: 'Forbidden',
-  message: 'This account may not update levels',
-  details: [],
-  path: LEVELS_PATH,
-};
-
-// The ErrorDto of a 400 that lists one problem per broken level.
-function badRequest(...details: string[]) {
-  return {
-    statusCode: 400,
-    error: 'Bad Request',
-    message: 'Request validation failed',
-    details,
-    path: LEVELS_PATH,
-  };
-}
-
 describe('level endpoints (API-FR-04, API-FR-06)', () => {
-  let testApp: TestApp;
+  let levels: LevelEndpointTestApi;
 
-  beforeEach(async () => {
-    testApp = await levelsTestApp();
+  // ada is the only level editor of each case.
+  beforeEach(() => {
+    levels = new LevelEndpointTestApi().givenASignedInLevelEditor('ada');
   });
-
-  afterEach(async () => {
-    await testApp.close();
-  });
-
-  const server = () => testApp.app.getHttpServer();
-
-  const tokenOf = async (username: string) => (await signInTo(server(), username)).token;
-
-  const list = () => request(server()).get(LEVELS_PATH);
-  const update = (token: string, body: object) =>
-    request(server()).put(LEVELS_PATH).set('Authorization', `Bearer ${token}`).send(body);
 
   // #145: an account outside the list gets 403, and the API saves nothing.
   it('should_answer_forbidden_and_keep_the_stored_levels_when_the_account_is_not_a_level_editor', async () => {
-    const editor = await tokenOf('ada');
-    const other = await tokenOf('eve');
-    await update(editor, { levels: [levelJson('hexa-fit', 'fit-01', 1)] });
+    levels
+      .givenASignedInPlayer('eve')
+      .givenAnUpdateOfTheLevels('ada', [levelJson('hexa-fit', 'fit-01', 1)]);
 
-    const rejected = await update(other, {
+    await levels.whenUpdatingTheLevels('eve', {
       levels: [levelJson('hexa-fit', 'fit-01', 2), levelJson('hexa-sort')],
     });
-    const read = await list();
 
-    expect(rejected.status).toBe(403);
-    expect(rejected.body).toEqual(FORBIDDEN);
-    expect(read.body).toEqual({ levels: [levelJson('hexa-fit', 'fit-01', 1)] });
+    levels.thenTheAnswerIsForbidden('This account may not update levels');
+    levels.thenTheStoredLevelsAre([levelJson('hexa-fit', 'fit-01', 1)]);
   });
 
   // #180, option A of 2026-11-28: LevelDtoMapper checks the body, and
@@ -90,30 +42,30 @@ describe('level endpoints (API-FR-04, API-FR-06)', () => {
   ])(
     'should_answer_bad_request_with_the_problem_of_the_mapper_and_save_nothing_when_the_account_is_not_a_level_editor_and_the_body_is_malformed',
     async (body, problem) => {
-      await tokenOf('ada');
-      const other = await tokenOf('eve');
+      levels.givenASignedInPlayer('eve');
 
-      const rejected = await update(other, body);
+      await levels.whenUpdatingTheLevels('eve', body);
 
-      expect(rejected.status).toBe(400);
-      expect(rejected.body).toEqual(badRequest(problem));
-      expect((await list()).body).toEqual({ levels: [] });
+      levels.thenTheAnswerIsBadRequest(problem);
+      levels.thenTheStoredLevelsAre([]);
     },
   );
 
-  // The check of #20: the read gives the levels of each gameId.
-  it('should_read_the_levels_of_each_game_id_when_a_signed_in_client_updated_them', async () => {
-    const token = await tokenOf('ada');
-
-    const updated = await update(token, {
+  it('should_answer_no_content_when_a_level_editor_updates_the_levels', async () => {
+    await levels.whenUpdatingTheLevels('ada', {
       levels: [levelJson('hexa-sort'), levelJson('hexa-fit')],
     });
-    const read = await list();
 
-    expect(updated.status).toBe(204);
-    expect(updated.text).toBe('');
-    expect(read.status).toBe(200);
-    expect(read.body).toEqual({ levels: [levelJson('hexa-fit'), levelJson('hexa-sort')] });
+    levels.thenTheUpdateIsAcceptedWithNoBody();
+  });
+
+  // The check of #20: the read gives the levels of each gameId.
+  it('should_read_the_levels_of_each_game_id_when_a_signed_in_client_updated_them', async () => {
+    levels.givenAnUpdateOfTheLevels('ada', [levelJson('hexa-sort'), levelJson('hexa-fit')]);
+
+    await levels.whenReadingTheLevels();
+
+    levels.thenTheReadGivesTheLevels([levelJson('hexa-fit'), levelJson('hexa-sort')]);
   });
 
   // The update checks a batch in two steps. LevelDtoMapper first checks the
@@ -122,21 +74,15 @@ describe('level endpoints (API-FR-04, API-FR-06)', () => {
   // So a wrong field hides the A5 problem of another level, and no level is
   // saved.
   it('should_name_only_the_level_with_an_extra_field_and_save_nothing_when_another_level_of_the_batch_fails_a5', async () => {
-    const token = await tokenOf('ada');
     const extraField = { ...levelJson('hexa-fit', 'fit-02'), extra: true };
 
-    const rejected = await update(token, {
+    await levels.whenUpdatingTheLevels('ada', {
       levels: [levelJson('hexa-sort'), extraField, a5FailingFitJson('fit-03')],
     });
-    const read = await list();
 
-    expect(rejected.status).toBe(400);
-    expect(rejected.body).toEqual(
-      badRequest(
-        'gameId "hexa-fit", levelId "fit-02": a level holds exactly the fields gameId, levelId, order, version, topology and section',
-      ),
+    levels.thenTheAnswerIsBadRequest(
+      'gameId "hexa-fit", levelId "fit-02": a level holds exactly the fields gameId, levelId, order, version, topology and section',
     );
-    expect(JSON.stringify(rejected.body.details)).not.toContain('fit-03');
-    expect(read.body).toEqual({ levels: [] });
+    levels.thenTheStoredLevelsAre([]);
   });
 });
