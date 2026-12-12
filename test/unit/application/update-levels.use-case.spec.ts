@@ -82,6 +82,21 @@ describe('UpdateLevelsUseCase (API-FR-04)', () => {
     update.thenNoLevelWasSaved();
   });
 
+  // The key of a level is its gameId and its levelId together, so two games
+  // can use one levelId. No entry of this batch repeats a key.
+  it('should_save_both_levels_when_two_games_of_the_batch_use_one_level_id', async () => {
+    await update.whenUpdating([
+      levelJson('hexa-fit', 'level-01'),
+      levelJson('hexa-sort', 'level-01'),
+    ]);
+
+    update.thenTheUpdateSucceeds();
+    update.thenTheStoredLevelsAre([
+      levelJson('hexa-fit', 'level-01'),
+      levelJson('hexa-sort', 'level-01'),
+    ]);
+  });
+
   // The version rule runs inside update(), under the lock of the level. A
   // lower version saves nothing for that level. Each level is its own
   // aggregate, so the other levels of the batch are saved.
