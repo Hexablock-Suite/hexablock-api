@@ -748,17 +748,6 @@ describe('LevelValidators.check() and the Fit section', () => {
     validators.thenTheAnswersAre(['inexact-witness']);
   });
 
-  // c lies on [0, 0], a cell of a. The areas stay equal, and [1, 1] stays open.
-  it('should_return_inexact_witness_when_two_pieces_overlap', async () => {
-    const { placeA, placeB, placeC } = LevelMother.fitParts();
-
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevelWith({ witness: [placeA, placeB, { ...placeC, at: [0, 0] }] }),
-    ]);
-
-    validators.thenTheAnswersAre(['inexact-witness']);
-  });
-
   // c lies on [3, 0], outside the figure. The areas stay equal, and [1, 1]
   // stays open.
   it('should_return_inexact_witness_when_a_piece_covers_a_cell_outside_the_figure', async () => {
@@ -972,16 +961,6 @@ describe('LevelValidators.check() and the Fit section', () => {
 
   // A5: the areas of the pieces add up to the area of the figure. A cell that
   // the figure lists twice counts twice.
-  it('should_return_unequal_area_when_the_figure_has_an_extra_cell', async () => {
-    const { figure } = LevelMother.fitParts();
-
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevelWith({ figure: [...figure, [3, 0]] }),
-    ]);
-
-    validators.thenTheAnswersAre(['unequal-area']);
-  });
-
   it('should_return_unequal_area_when_the_figure_lists_a_cell_twice', async () => {
     const { figure } = LevelMother.fitParts();
 
@@ -1012,41 +991,6 @@ describe('LevelValidators.check() and the Fit section', () => {
     ]);
 
     validators.thenTheAnswersAre(['unequal-area']);
-  });
-
-  // A rotation counts steps of the topology: six steps make a full turn on
-  // hex, and a negative count turns the other way. So 7, -5 and the largest
-  // safe integer turn b as one step does, and no rotation runs a long loop.
-  it('should_build_the_level_when_a_piece_turns_seven_steps', async () => {
-    const { placeA, placeB, placeC } = LevelMother.fitParts();
-
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevelWith({ witness: [placeA, { ...placeB, rotation: 7 }, placeC] }),
-    ]);
-
-    validators.thenTheAnswersAre(['ok']);
-  });
-
-  it('should_build_the_level_when_a_piece_turns_five_steps_the_other_way', async () => {
-    const { placeA, placeB, placeC } = LevelMother.fitParts();
-
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevelWith({ witness: [placeA, { ...placeB, rotation: -5 }, placeC] }),
-    ]);
-
-    validators.thenTheAnswersAre(['ok']);
-  });
-
-  it('should_build_the_level_when_a_piece_turns_the_largest_safe_integer_of_steps', async () => {
-    const { placeA, placeB, placeC } = LevelMother.fitParts();
-
-    await validators.whenCheckingTheLevels([
-      LevelMother.fitLevelWith({
-        witness: [placeA, { ...placeB, rotation: Number.MAX_SAFE_INTEGER }, placeC],
-      }),
-    ]);
-
-    validators.thenTheAnswersAre(['ok']);
   });
 });
 

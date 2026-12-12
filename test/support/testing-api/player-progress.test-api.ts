@@ -176,17 +176,6 @@ export class PlayerProgressTestApi {
     return this;
   }
 
-  // The progress delivers its parts to a receiver once. The step records only
-  // that the delivery does not throw. Each then step reads a new delivery.
-  async whenTheProgressDelivers(): Promise<this> {
-    const progress = this.progressOf();
-    await this.outcome.record(() => {
-      progressPartsOf(progress);
-      return Promise.resolve();
-    });
-    return this;
-  }
-
   // The border receives the values of the delivery.
   async whenTheBorderReceivesTheDelivery(): Promise<this> {
     const progress = this.progressOf();

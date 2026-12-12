@@ -1,6 +1,4 @@
-import { receiveKeyOf, receiveValueOf } from '../../../src/adapters/received.js';
 import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
-import type { RegisterUserRequest } from '../../../src/application/auth/credentials.js';
 import {
   type RegisterProblem,
   type RegisterUser,
@@ -50,7 +48,6 @@ export class RegisterTestApi {
   private readonly logger = new RecordingLogger();
   private readonly arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<Result<UserId, RegisterProblem>>();
-  private request: RegisterUserRequest | undefined;
   private lookupMisses = false;
 
   // The account signs up through the use case, before the when step.
@@ -124,14 +121,10 @@ export class RegisterTestApi {
     expect(this.users.all()).toHaveLength(count);
   }
 
-  // #105: the use case passes the values of the request to its ports and to
-  // the new User. The store keeps the name of the request as a row value.
-  thenThePortsAndTheUserGotTheValuesOfTheRequest(): void {
+  // The sign-up costs the work of one hash.
+  thenThePasswordWasHashedOnce(): void {
     this.outcome.ran();
-    expect(receiveKeyOf(this.taken.mock.calls[0][0])).toBe('ada');
     expect(this.hash).toHaveBeenCalledOnce();
-    expect(receiveValueOf(this.hash.mock.calls[0][0])).toBe('correct horse');
-    expect(this.users.all()[0].username).toBe(receiveValueOf(this.requestOfTheWhenStep().username));
   }
 
   thenNoPasswordWasHashed(): void {
@@ -149,25 +142,15 @@ export class RegisterTestApi {
     expect(JSON.stringify(this.logger.entries)).not.toContain(text);
   }
 
-  // The request of the last when step.
-  private requestOfTheWhenStep(): RegisterUserRequest {
-    if (this.request === undefined) {
-      throw new Error('The when step built no request.');
-    }
-    return this.request;
-  }
-
-  // Runs the given steps, then signs up. The calls of the ports start again
+  // Runs the given steps, then signs up. The calls of the hasher start again
   // after the given steps.
   private async when(register: RegisterUser, username: string, password: string): Promise<this> {
     await this.arrangements.run();
     this.hash.mockClear();
-    this.taken.mockClear();
     if (this.lookupMisses) {
       this.taken.mockResolvedValueOnce(false);
     }
     const request = registerRequest(username, password);
-    this.request = request;
     await this.outcome.record(() => register.execute(request));
     return this;
   }

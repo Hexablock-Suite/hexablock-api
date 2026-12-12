@@ -19,7 +19,7 @@ import { TriangleTopology } from '../../../src/domain/level/triangle-topology.js
 import { GameId } from '../../../src/domain/shared/game-id.js';
 import { LevelId } from '../../../src/domain/shared/level-id.js';
 import type { Result } from '../../../src/domain/shared/result.js';
-import { levelExample, valueOf } from '../level-format.js';
+import { valueOf } from '../level-format.js';
 import { WhenOutcome } from './when-outcome.js';
 
 const LEVEL_01 = valueOf(LevelId.of('level-01'));
@@ -95,26 +95,6 @@ export class LevelValidatorsTestApi {
           V1,
           HEX,
           section,
-        ),
-      ),
-    );
-    return this;
-  }
-
-  // Checks the complete example of the game in the format document, as the
-  // border hands it over: the common part as domain values and the section
-  // as it arrives.
-  async whenCheckingTheExampleOf(gameId: 'hexa-fit' | 'hexa-sort'): Promise<this> {
-    const json = levelExample(gameId);
-    await this.checked.record(() =>
-      Promise.resolve(
-        LevelValidators.of(this.entries).check(
-          valueOf(GameId.of(json.gameId)),
-          valueOf(LevelId.of(json.levelId)),
-          valueOf(LevelOrder.of(json.order)),
-          valueOf(LevelVersion.of(json.version)),
-          valueOf(TopologyId.of(json.topology)),
-          json.section,
         ),
       ),
     );

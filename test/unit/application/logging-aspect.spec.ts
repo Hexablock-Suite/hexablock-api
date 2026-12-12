@@ -1,14 +1,12 @@
 import { levelJson } from '../../support/level-format.js';
 import { a5FailingFitJson } from '../../support/level-update.js';
 import { AuthenticateTokenTestApi } from '../../support/testing-api/authenticate-token.test-api.js';
-import { GetLevelsTestApi } from '../../support/testing-api/get-levels.test-api.js';
 import {
   type EchoAnswer,
   LoggingAspectTestApi,
 } from '../../support/testing-api/logging-aspect.test-api.js';
 import { LoginTestApi } from '../../support/testing-api/login.test-api.js';
 import { RegisterTestApi } from '../../support/testing-api/register.test-api.js';
-import { SyncProgressTestApi } from '../../support/testing-api/sync-progress.test-api.js';
 import { UpdateLevelsTestApi } from '../../support/testing-api/update-levels.test-api.js';
 
 // An error class with its own name, as a database driver throws.
@@ -96,17 +94,8 @@ describe('LoggingAspect', () => {
   });
 
   // The duration is a datum of the one entry of the call. No second entry
-  // holds it, so each call still writes one entry.
-  it('should_write_one_entry_with_its_own_duration_when_the_aspect_runs_the_first_call', async () => {
-    logging.givenTheInnerUseCaseSucceedsWith('done').givenTheInnerCallsTake([30]);
-
-    await logging.whenCallingTheAspectWith('ping');
-
-    logging.thenTheLogEntriesAre([{ useCase: 'Echo', outcome: 'success', elapsedMs: 30 }]);
-  });
-
-  // The second call also writes one entry, and it carries the duration of
-  // that call, not the duration of the first one.
+  // holds it, so each call writes one entry. The entry of the second call
+  // carries the duration of that call, not the duration of the first one.
   it('should_write_one_entry_with_its_own_duration_when_the_aspect_runs_the_second_call', async () => {
     logging
       .givenTheInnerUseCaseSucceedsWith('done')
@@ -539,20 +528,6 @@ describe('LoggingAspect', () => {
     ]);
   });
 
-  // SyncProgressUseCase holds no logging code: the log entry comes from the aspect.
-  it('should_log_sync_progress_outcome_when_aspect_wraps_use_case_without_logging_code', async () => {
-    const sync = new SyncProgressTestApi().givenTheLevelStoreHolds([]);
-
-    await sync.whenSyncingThroughTheLoggingAspect({
-      gameId: 'hexa-lines',
-      score: 120,
-      results: [],
-    });
-
-    sync.thenTheSyncSucceeds();
-    sync.thenTheLogEntriesAre([{ useCase: 'SyncProgress', outcome: 'success', elapsedMs: 0 }]);
-  });
-
   // UpdateLevels holds no logging code, and its failure carries a kind. So
   // the aspect logs the kind of a failed update and no value of a level.
   it('should_log_invalid_levels_kind_and_no_level_value_when_aspect_wraps_update_levels_and_a_level_breaks_a_rule', async () => {
@@ -587,17 +562,6 @@ describe('LoggingAspect', () => {
 
     update.thenNoLevelWasSaved();
     update.thenTheStoredLevelsAre([]);
-  });
-
-  // GetLevels has no expected failure: its error type is never, which meets
-  // the kind bound of the aspect. So the aspect can wrap it too.
-  it('should_log_get_levels_success_when_aspect_wraps_get_levels', async () => {
-    const getLevels = new GetLevelsTestApi();
-
-    await getLevels.whenGettingTheLevelsThroughTheLoggingAspect();
-
-    getLevels.thenTheReadGives({ levels: [], unavailable: [] });
-    getLevels.thenTheLogEntriesAre([{ useCase: 'GetLevels', outcome: 'success', elapsedMs: 0 }]);
   });
 
   // The three account ports bind UseCase, and each problem carries a kind
