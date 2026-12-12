@@ -1,6 +1,6 @@
 # Layers (Clean Architecture)
 
-Status: draft for review with the professor, 2026-10-30. Still open until that review: the names of [classes.md](classes.md) that stay provisional and that this page names, `ProgressKey` (decision 2) and `LevelLister`, `LevelHolder`, `LevelFinder` and `LevelUpdater` (decision 23). No placement is open: no label names an open question. Q10 answered in the class of 2026-10-30; the ports moved to the application layer on 2026-10-31. Q12 answered in the session of 2026-11-06; the aspects moved to the application layer on 2026-11-06.
+Status: draft for team review, 2026-10-30. The team confirmed the open names and the team proposals on 2026-12-11 (#362). No placement is open: no label names an open question. Q10 answered in the class of 2026-10-30; the ports moved to the application layer on 2026-10-31. Q12 answered in the session of 2026-11-06; the aspects moved to the application layer on 2026-11-06.
 
 This page shows the four Clean layers of the API (statement §3.4 and §4.2). It places each main component in its layer. The rules in [`.dependency-cruiser.cjs`](../../.dependency-cruiser.cjs) forbid every outward import in `src/` on each `pnpm arch` run. They do not prove that each drawn arrow exists. Question IDs such as Q12 use the numbers of the shared question list in `hexablock-app`, `docs/REQUIREMENTS.md` §11. The classes of each layer are in [classes.md](classes.md). The extension points are in [extensibility.md](extensibility.md).
 
