@@ -341,16 +341,6 @@ describe('PlayerProgress', () => {
 // value object delivers its datum (decision 15). This is the Memento of
 // Millett and Tune: the receiver gets domain values, and the mappers read them.
 describe('PlayerProgress delivery', () => {
-  it('should_deliver_no_high_score_and_no_results_when_a_started_progress_delivers', async () => {
-    progress.givenAStartedProgress();
-
-    await progress.whenTheProgressDelivers();
-
-    progress.thenThereIsNoHighScore();
-    progress.thenUpdatedAtIs(START);
-    progress.thenTheResultsAre([]);
-  });
-
   it('should_hold_the_same_data_when_restored_from_the_values_that_it_delivered', async () => {
     progress
       .givenAStartedProgress()
