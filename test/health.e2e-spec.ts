@@ -1,25 +1,11 @@
-import type { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import type { App } from 'supertest/types.js';
-import { createTestApp, type TestApp } from './support/http/test-app.js';
+import { HttpBorderTestApi } from './support/testing-api/http/http-border.test-api.js';
 
 describe('HTTP entry points', () => {
-  let testApp: TestApp;
-  let app: INestApplication<App>;
-
-  beforeEach(async () => {
-    testApp = await createTestApp();
-    app = testApp.app;
-  });
-
-  afterEach(async () => {
-    await testApp.close();
-  });
-
   it('should_return_ok_status_when_health_is_requested', async () => {
-    const response = await request(app.getHttpServer()).get('/v1/health');
+    const border = new HttpBorderTestApi();
 
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: 'ok' });
+    await border.whenAskingForTheHealth();
+
+    border.thenTheHealthIsOk();
   });
 });
