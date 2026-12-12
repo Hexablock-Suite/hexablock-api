@@ -98,19 +98,19 @@ gives the reasons.
 
 The image of all the classes does not mark the patterns. The three views below do.
 
-![View 1.2, the level schema: a Strategy frame around Topology, its three topologies and Topologies, and a Factory Method frame around LevelValidator, FitLevelValidator and SortLevelValidator](docs/architecture/classes/views/domain-2-levels.png)
+![View 1.2, the level schema: a Strategy plate behind Topology, its three topologies and Topologies, and a Factory Method plate behind LevelValidator, FitLevelValidator and SortLevelValidator](docs/architecture/classes/views/domain-2-levels.png)
 
 [View 1.2](docs/architecture/classes.md#view-12-the-level-schema), the level schema. `Topology` is a
 Strategy: each level topology holds, turns and moves a cell in its own way. `LevelValidator` is a
 Factory Method: each validator creates the section of its game.
 
-![View 2.1, the use case contract: a Decorator frame around UseCaseAspect, LoggingAspect, AuthorizationAspect and SessionAspect, which wrap the UseCase interface](docs/architecture/classes/views/uc-1-contract.png)
+![View 2.1, the use case contract: a Decorator plate behind UseCaseAspect, LoggingAspect, AuthorizationAspect and SessionAspect, which wrap the UseCase interface](docs/architecture/classes/views/uc-1-contract.png)
 
 [View 2.1](docs/architecture/classes.md#view-21-the-use-case-contract-and-its-aspects), the use case
 contract. The aspects are a Decorator over `UseCase`. `SessionAspect` changes the type of the
 request, so it is not a plain Decorator (decision 14 of `classes.md`).
 
-![View 3.4, wiring: AppModule with its bindings, an Adapter frame around SystemClock, ScryptPasswordHasher and JwtTokenIssuer, and a note that names the single-scope injection as the Singleton](docs/architecture/classes/views/ad-4-wiring.png)
+![View 3.4, wiring: AppModule with its bindings, an Adapter plate behind SystemClock, ScryptPasswordHasher and JwtTokenIssuer, and a note that names the single-scope injection as the Singleton](docs/architecture/classes/views/ad-4-wiring.png)
 
 [View 3.4](docs/architecture/classes.md#view-34-wiring), wiring. `SystemClock`,
 `ScryptPasswordHasher` and `JwtTokenIssuer` are Adapters of the ports of layer 2. The note names the
@@ -133,11 +133,11 @@ port is one of them, and it lives in layer 2:
 
 ### Extension axes
 
-![The extension axes of the API, not an engine: UseCase and the use cases with their ports in the center, and around them the frames of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are red: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
+![The extension axes of the API, not an engine: UseCase and the use cases with their ports in the center, and around them the plates of the drivers, the HTTP controllers, the database adapters, the aspects, the level validators and the topologies; the extension points are red: UseCase, the driver ports, the output ports, LevelValidator and Topology](docs/architecture/extensibility/views/ext-1-overview.png)
 
 [View 1 of the extensibility diagram](docs/architecture/extensibility.md#view-1-the-core-and-its-extension-axes)
 shows the extension axes of the API. It does not show an engine: the API has no game engine, so the
-application core is in the center: `UseCase`, the use cases and their ports. Each dashed frame
+application core is in the center: `UseCase`, the use cases and their ports. Each plate
 around it is one extension axis. [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) gives, per axis, the
 class to add and the file that registers it.
 
