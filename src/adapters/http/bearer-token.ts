@@ -19,8 +19,8 @@ export const BearerToken = createParamDecorator(
     bearerTokenOf(context.switchToHttp().getRequest<RequestHeaders>().headers.authorization),
 );
 
-// The token after "Bearer " in any letter case, or undefined when the header
-// has no bearer token.
+// The token after "Bearer" in any letter case and one or more spaces
+// (RFC 7235, section 2.1), or undefined when the header has no bearer token.
 function bearerTokenOf(header: string | string[] | undefined): SessionToken | undefined {
   if (
     typeof header !== 'string' ||
