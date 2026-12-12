@@ -6,7 +6,7 @@ This page shows the four Clean layers of the API (statement §3.4 and §4.2). It
 
 ## Concentric view
 
-[![The four Clean layers as concentric rings: layer 1, the entities, in the orange centre; layer 2, the use cases and their ports, in green; layer 3, the interface adapters, in pink; layer 4, the frameworks and drivers, in blue on the outside; the five output ports of persistence and the six output ports of the system services sit on the border of layer 2, each one with its adapter of layer 3 outside it, and the ten input ports sit on the same border, called by the four controllers of layer 3; arrows point toward the centre](layers/views/layers-1-rings.png)](layers/views/layers-1-rings.png)
+[![The four Clean layers as concentric rings: layer 1, the entities, in the yellow centre; layer 2, the use cases and their ports, in purple; layer 3, the interface adapters, in light blue; layer 4, the frameworks and drivers, in dark blue on the outside; the five output ports of persistence and the six output ports of the system services sit on the border of layer 2, each one with its adapter of layer 3 outside it, and the ten input ports sit on the same border, called by the four controllers of layer 3; arrows point toward the centre](layers/views/layers-1-rings.png)](layers/views/layers-1-rings.png)
 
 Click the image to open it at full size. The section [Where each piece lives](#where-each-piece-lives) lists the same ports and adapters as text.
 
@@ -82,10 +82,10 @@ flowchart TB
 
   subgraph LEGEND["Legend"]
     direction LR
-    KEY4["Layer 4: blue"]
-    KEY3["Layer 3: pink"]
-    KEY2["Layer 2: green"]
-    KEY1["Layer 1: orange"]
+    KEY4["Layer 4: dark blue"]
+    KEY3["Layer 3: light blue"]
+    KEY2["Layer 2: purple"]
+    KEY1["Layer 1: yellow"]
     KEYPORT(["Rounded node: a port"])
     KEYPLANNED["Dashed box: planned"]
     KEYIMPL["Dotted arrow labelled implements:<br/>realization"]
@@ -103,15 +103,15 @@ flowchart TB
   class KEYPORT,KEYIMPL real
   class KEYPLANNED planned
 
-  style INFRA fill:#cbe4f8,stroke:#4c9be0,color:#2b2522
-  style ADAPTERS fill:#f7c3c7,stroke:#e8708a,color:#2b2522
-  style APP fill:#c9eedd,stroke:#36b587,color:#2b2522
-  style DOMAIN fill:#ffd9bc,stroke:#f57a2a,color:#2b2522
+  style INFRA fill:#cfdcf3,stroke:#1e3a8a,color:#2b2522
+  style ADAPTERS fill:#e2ebf8,stroke:#1d4ed8,color:#2b2522
+  style APP fill:#efe7f8,stroke:#7e22ce,color:#2b2522
+  style DOMAIN fill:#f9f4dc,stroke:#b45309,color:#2b2522
   style LEGEND fill:#ffffff,stroke:#a99888,color:#2b2522
-  style KEY4 fill:#cbe4f8,stroke:#4c9be0,color:#2b2522
-  style KEY3 fill:#f7c3c7,stroke:#e8708a,color:#2b2522
-  style KEY2 fill:#c9eedd,stroke:#36b587,color:#2b2522
-  style KEY1 fill:#ffd9bc,stroke:#f57a2a,color:#2b2522
+  style KEY4 fill:#cfdcf3,stroke:#1e3a8a,color:#2b2522
+  style KEY3 fill:#e2ebf8,stroke:#1d4ed8,color:#2b2522
+  style KEY2 fill:#efe7f8,stroke:#7e22ce,color:#2b2522
+  style KEY1 fill:#f9f4dc,stroke:#b45309,color:#2b2522
 ```
 
 How to read it:
@@ -122,7 +122,7 @@ How to read it:
 - A dotted arrow labelled `implements` is a realization: the class implements the port. Mermaid cannot draw the hollow triangle of UML, so the dotted line stands for it, as in the layers page of `hexablock-app`. A solid arrow is any other dependency.
 - A dashed box with the suffix "(planned)" is a component that does not exist yet. A solid box exists in `src/` today.
 - A label that names an open question marks a placement the team has not settled. The box sits where this draft puts it, and the professor's answer can move it. No label names an open question today.
-- Layer colors: the layers take the four world tones of the app, from `theme.ts` of hexablock-app ([Hexablock-Suite/.github#28](https://github.com/Hexablock-Suite/.github/issues/28)). Orange is the domain (layer 1), green is the application (layer 2), pink is the interface adapters (layer 3) and blue is the frameworks and drivers (layer 4). Each zone has the tone as its line and a light wash of the tone as its fill. The legend inside each drawing repeats them, and the class and extensibility views use the same zone colors.
+- Layer colors: yellow is the domain (layer 1), purple is the application (layer 2) and blue is the infrastructure. These are the colors that the course uses for its three layers (class of 2026-10-30). Layers 3 and 4 are both infrastructure, so they take two tones of blue: light blue for the interface adapters (layer 3) and dark blue for the frameworks and drivers (layer 4). The fills and the lines are `#f9f4dc` and `#b45309` for layer 1, `#efe7f8` and `#7e22ce` for layer 2, `#e2ebf8` and `#1d4ed8` for layer 3, and `#cfdcf3` and `#1e3a8a` for layer 4 ([Hexablock-Suite/.github#28](https://github.com/Hexablock-Suite/.github/issues/28), decision of 2026-12-11). The legend inside each drawing repeats them, and the class and extensibility views use the same zone colors.
 - The clock is the real example of a port and its adapter. `Clock` lives in `src/application/ports/clock.ts`. `SystemClock` in `src/adapters/clock` implements it. `AppModule` binds the `CLOCK` token to `SystemClock`. The logger follows the same shape: `NestLogger` implements the `Logger` port, and `AppModule` binds the `LOGGER` token to it.
 - Every port lives in the application layer (Q10). Domain code never imports a port: a use case reads the instant from `Clock` and passes it to the domain as a parameter. One interface of the domain has its implementation outside the domain: `PasswordVerifier` in `src/domain/user`, which `User.passwordMatches()` asks. The port `PasswordHasher` extends it, so the infrastructure implements it through the port. The class of 2026-11-13 allows this exception to Q10: when the domain needs something that the infrastructure gives, the interface lives in the domain and the implementation lives outside. That is dependency inversion, so no dependency rule breaks (decisions 1 and 16 of [classes.md](classes.md)).
 - `AppModule` is the composition root: it binds each port to its adapter. `src/main.ts` is the bootstrap: it creates the Nest app from `AppModule` and starts the HTTP server.
