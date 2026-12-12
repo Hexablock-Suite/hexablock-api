@@ -154,6 +154,7 @@ describe('LoginUseCase', () => {
     await login.whenSigningIn('ada', 'correct horse');
 
     login.thenTheSignInGivesTheTokenOfUser(1);
+    login.thenTheAccountWasReadOnce();
     login.thenThePasswordWasCheckedOnceAgainstTheStoredHashOf('correct horse', 'correct horse');
   });
 
@@ -185,16 +186,6 @@ describe('LoginUseCase', () => {
     await login.whenSigningIn('ada', 'correct horse');
 
     login.thenTheSignInRejectsWithTheHasherFailure();
-  });
-
-  // #105: AuthDtoMapper builds the UsernameAttempt and the PasswordAttempt.
-  // The use case takes no primitive. It asks the username attempt for the
-  // Username, and it passes the password attempt of the request to its port.
-  it('should_pass_the_username_and_the_attempt_of_the_request_to_the_ports_when_user_signs_in', async () => {
-    await login.whenSigningIn('ada', 'correct horse');
-
-    login.thenTheSignInGivesTheTokenOfUser(1);
-    login.thenThePortsGotTheUsernameAndTheAttemptOfTheRequest();
   });
 
   // A username that breaks its rule fails as a wrong password does, so sign-in

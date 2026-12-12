@@ -1,9 +1,7 @@
 import { ProgressRowMapper } from '../../../src/adapters/persistence/progress-row.mapper.js';
 import type { LevelResultValues } from '../../../src/adapters/received.js';
-import { LoggingAspect } from '../../../src/application/aspects/logging-aspect.js';
 import type { Clock } from '../../../src/application/ports/clock.js';
 import type { LevelFinder } from '../../../src/application/ports/level-repository.js';
-import type { UseCaseLogEntry } from '../../../src/application/ports/logger.js';
 import type { ProgressRepository } from '../../../src/application/ports/progress-repository.js';
 import type { ProgressProblem } from '../../../src/application/progress/progress-problem.js';
 import type { ProgressView } from '../../../src/application/progress/progress-view.js';
@@ -18,7 +16,6 @@ import { Stars } from '../../../src/domain/shared/stars.js';
 import type { SyncInstant } from '../../../src/domain/progress/sync-instant.js';
 import type { Result } from '../../../src/domain/shared/result.js';
 import type { MockInstance } from 'vitest';
-import { FakeStopwatch } from '../fake-stopwatch.js';
 import { FixedClock } from '../fixed-clock.js';
 import { type HeldGame, heldLevel, heldLevels } from '../held-levels.js';
 import { InMemoryLevelRepository } from '../in-memory-level-repository.js';
@@ -31,7 +28,6 @@ import { progressPartsOf } from '../recording-receiver.js';
 import { valueOf } from '../result.js';
 import { testUserId } from '../user-ids.js';
 import { Arrangements } from './arrangements.js';
-import { RecordingLogger } from './recording-logger.js';
 import { WhenOutcome } from './when-outcome.js';
 
 // One sync as a test names it: the gameId, the score and the level results,
@@ -76,7 +72,6 @@ export class SyncProgressTestApi {
   // The levels that the tests sync: each one has 3 star thresholds (DS-6).
   private levels: LevelFinder = heldLevels([['hexa-fit', ['fit-01', 'fit-02']]]);
   private findFor: MockInstance<LevelFinder['findFor']> | undefined;
-  private readonly logger = new RecordingLogger();
   private readonly arrangements = new Arrangements();
   private readonly outcome = new WhenOutcome<readonly SyncAnswer[]>();
   // The user and the gameId of each sync of the scenario, as JSON text.
@@ -167,18 +162,6 @@ export class SyncProgressTestApi {
     return this.when(() => this.useCase().execute(this.requestOf(values)), values);
   }
 
-  // SyncProgress binds UseCase, so LoggingAspect wraps it under its own name
-  // (decisions 7 and 10).
-  async whenSyncingThroughTheLoggingAspect(values: SyncValues = {}): Promise<this> {
-    const aspect = new LoggingAspect(
-      this.useCase(),
-      'SyncProgress',
-      this.logger,
-      new FakeStopwatch(),
-    );
-    return this.when(() => aspect.execute(this.requestOf(values)), values);
-  }
-
   // The request types forbid this value. The mapper of the border builds
   // every value, so a value that is not a Score is a defect of the caller.
   async whenSyncingAScoreThatIsNotAScore(score: number): Promise<this> {
@@ -257,11 +240,6 @@ export class SyncProgressTestApi {
 
   thenTheSyncFailsWith(failure: SyncFailure): void {
     expect(this.answer()).toEqual({ ok: false, error: problemOf(failure) });
-  }
-
-  thenTheSyncFailsWithTheKind(kind: ProgressProblem['kind']): void {
-    const answer = this.answer();
-    expect(answer.ok || answer.error.kind).toBe(kind);
   }
 
   // The guard of the aggregate throws, so the client gets a 500 (decision 11).
@@ -349,11 +327,6 @@ export class SyncProgressTestApi {
       ProgressMother.gameId(gameId),
       results.map((values) => ProgressMother.levelResult(values)),
     );
-  }
-
-  thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {
-    this.outcome.ran();
-    expect(this.logger.entries).toEqual(entries);
   }
 
   private async when(sync: () => Promise<SyncAnswer>, values: SyncValues): Promise<this> {

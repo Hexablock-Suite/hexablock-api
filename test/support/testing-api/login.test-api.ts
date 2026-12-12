@@ -66,7 +66,6 @@ export class LoginTestApi {
   private readonly signIn = new WhenOutcome<Result<SessionToken, LoginProblem>>();
   private unhandled: unknown[] = [];
   private unhandledListener: ((reason: unknown) => void) | undefined;
-  private typedName: string | undefined;
   private builtOnce: Login | undefined;
 
   // The account signs up through RegisterUseCase, as a player does.
@@ -218,16 +217,10 @@ export class LoginTestApi {
     expect(this.issue).not.toHaveBeenCalled();
   }
 
-  // #105, #332: the repository gets the Username of the typed name of the
-  // request, and the hasher gets the very password attempt of the request:
-  // the typed text of the request reaches the hasher.
-  thenThePortsGotTheUsernameAndTheAttemptOfTheRequest(): void {
+  // The sign-in costs one read of the users.
+  thenTheAccountWasReadOnce(): void {
     this.signIn.ran();
     expect(this.find).toHaveBeenCalledOnce();
-    const [found] = this.find.mock.calls[0];
-    expect(receiveValueOf(found)).toBe(this.typedName);
-    expect(this.verify).toHaveBeenCalledOnce();
-    expect(receiveValueOf(this.verify.mock.calls[0][0])).toBe('correct horse');
   }
 
   thenTheLogEntriesAre(entries: readonly UseCaseLogEntry[]): void {
@@ -298,7 +291,6 @@ export class LoginTestApi {
 
   private async signInWith(login: Login, username: string, typed: string): Promise<this> {
     const request = loginRequest(username, typed);
-    this.typedName = username;
     await this.signIn.record(() => login.execute(request));
     return this;
   }

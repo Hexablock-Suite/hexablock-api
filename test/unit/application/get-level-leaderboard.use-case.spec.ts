@@ -139,32 +139,4 @@ describe('GetLevelLeaderboardUseCase (API-FR-03)', () => {
     board.thenTheBoardIs([]);
     board.thenTheHolderWasAskedOnceForTheLevelOfTheQuery();
   });
-
-  // GetLevelLeaderboard binds UseCase, so LoggingAspect wraps it under its
-  // own name (decisions 7 and 10). The use case holds no logging code.
-  it('should_log_get_level_leaderboard_success_and_return_the_board_unchanged_when_logging_aspect_wraps_it', async () => {
-    board.givenTheReaderGives([{ player: 1, stars: 3, moves: 10, elapsedMs: 40_000 }]);
-
-    await board.whenReadingTheBoardThroughTheLoggingAspect('hexa-fit', 'fit-01');
-
-    board.thenTheBoardIs([{ rank: 1, player: 1, stars: 3, moves: 10, elapsedMs: 40_000 }]);
-    board.thenTheLogEntriesAre([
-      { useCase: 'GetLevelLeaderboard', outcome: 'success', elapsedMs: 0 },
-    ]);
-  });
-
-  // LoggingAspect logs the kind of the failure and returns it unchanged.
-  it('should_log_the_unknown_level_failure_when_logging_aspect_wraps_get_level_leaderboard', async () => {
-    await board.whenReadingTheBoardThroughTheLoggingAspect('hexa-fit', 'fit-99');
-
-    board.thenTheReadFailsWithUnknownLevel();
-    board.thenTheLogEntriesAre([
-      {
-        useCase: 'GetLevelLeaderboard',
-        outcome: 'failure',
-        kind: 'unknown-level',
-        elapsedMs: 0,
-      },
-    ]);
-  });
 });

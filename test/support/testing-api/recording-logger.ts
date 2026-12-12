@@ -9,10 +9,3 @@ export class RecordingLogger implements Logger {
     this.entries.push(entry);
   }
 }
-
-// Test double for the Logger port whose every write throws.
-export const failingLogger: Logger = {
-  log: () => {
-    throw new Error('the log is full');
-  },
-};

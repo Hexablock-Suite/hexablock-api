@@ -143,7 +143,9 @@ describe('domain surface gate', () => {
     });
 
     it('should_report_nothing_else_when_a_fixture_class_mixes_wrong_and_right_methods', () => {
-      // The type alias that the module does not export reports no field.
+      // The type alias that the module does not export reports no field. No
+      // method of Tally is in the list: a method that returns a boolean, that
+      // builds a new value, or that is private or static passes.
       expect(sitesIn('stored-part-read.ts')).toEqual([
         'Scoreboard.best field-read',
         'Scoreboard.sealed field-read',
@@ -164,12 +166,6 @@ describe('domain surface gate', () => {
       ]);
     });
 
-    it('should_accept_the_method_when_it_returns_a_boolean', () => {
-      // A written boolean and a boolean that the checker resolves.
-      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.hasSeen field-read');
-      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.isSeen field-read');
-    });
-
     it('should_report_the_method_when_it_returns_a_promise_or_an_optional_boolean', () => {
       expect(sitesIn('stored-part-read.ts')).toEqual(
         expect.arrayContaining(['Scoreboard.pending field-read', 'Scoreboard.perhaps field-read']),
@@ -180,17 +176,6 @@ describe('domain surface gate', () => {
       expect(sitesIn('stored-part-read.ts')).toEqual(
         expect.arrayContaining(['Shelf.entry field-read']),
       );
-    });
-
-    it('should_accept_the_method_when_it_builds_a_new_value', () => {
-      // A new Tally, a call of an operation, and a body with another return.
-      const sites = sitesIn('stored-part-read.ts').filter((site) => site.startsWith('Tally.'));
-      expect(sites).toEqual([]);
-    });
-
-    it('should_accept_the_method_when_it_is_private_or_static', () => {
-      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.stored field-read');
-      expect(sitesIn('stored-part-read.ts')).not.toContain('Tally.none field-read');
     });
 
     it('should_report_each_site_when_a_class_nested_in_a_namespace_breaks_the_rule', () => {

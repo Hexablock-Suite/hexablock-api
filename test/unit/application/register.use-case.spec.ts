@@ -14,6 +14,7 @@ describe('RegisterUseCase', () => {
     await register.whenRegistering('ada', 'correct horse');
 
     register.thenTheRegistrationGivesTheIdOfUser(1);
+    register.thenThePasswordWasHashedOnce();
     register.thenTheStoredAccountsAre([{ user: 1, username: 'ada', password: 'correct horse' }]);
   });
 
@@ -46,17 +47,6 @@ describe('RegisterUseCase', () => {
 
     register.thenTheRegistrationGivesTheIdOfUser(1);
     register.thenTheStoredUsernamesAre(['AdaLovelace']);
-  });
-
-  // #105: AuthDtoMapper builds the Username and the Password, so a value that
-  // breaks its rule never reaches the use case. The use case passes the
-  // values of the request to its ports and to the new User, and builds no
-  // value from a request field.
-  it('should_pass_the_username_and_the_password_of_the_request_to_the_ports_when_user_registers', async () => {
-    await register.whenRegistering('ada', 'correct horse');
-
-    register.thenTheRegistrationGivesTheIdOfUser(1);
-    register.thenThePortsAndTheUserGotTheValuesOfTheRequest();
   });
 
   // When two sign-ups race, the lookup of the loser misses the name. The

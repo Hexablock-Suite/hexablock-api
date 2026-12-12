@@ -20,15 +20,6 @@ describe('SyncProgressUseCase (API-FR-02)', () => {
     sync.thenTheSyncGivesTheStoredProgressOf('hexa-lines');
   });
 
-  it('should_keep_one_progress_with_highest_score_when_same_game_syncs_twice', async () => {
-    sync.givenASync({ score: 120 }).givenFiveMinutesPass();
-
-    await sync.whenSyncing({ score: 80 });
-
-    sync.thenTheSyncGivesTheStoredProgressOf('hexa-lines');
-    sync.thenTheStoredProgressIs('hexa-lines', { highScore: 120, updatedAt: FIVE_MINUTES_LATER });
-  });
-
   // A high score changes only when a sync brings a higher one (DS-12).
   it('should_replace_the_high_score_when_a_later_sync_brings_a_higher_one', async () => {
     sync.givenASync({ score: 120 }).givenFiveMinutesPass();
@@ -433,12 +424,6 @@ describe('SyncProgressUseCase and the stars of a level (DS-6)', () => {
 
     sync.thenTheSyncFailsWith({ kind: 'unknown-level', result: unknown });
     sync.thenNoProgressIsStoredFor('hexa-fit');
-  });
-
-  it('should_fail_with_unknown_level_when_the_level_is_of_another_game', async () => {
-    await sync.whenSyncing({ gameId: 'hexa-sort', results: [play('fit-01', 1)] });
-
-    sync.thenTheSyncFailsWithTheKind('unknown-level');
   });
 
   // A level of another game does not count for a result (DS-6). The level

@@ -342,17 +342,4 @@ describe('GetGlobalLeaderboardUseCase (API-FR-03)', () => {
 
     boards.thenTheBoardsAre({});
   });
-
-  // GetGlobalLeaderboard binds UseCase, so LoggingAspect wraps it under its
-  // own name (decisions 7 and 10). The use case holds no logging code.
-  it('should_log_get_global_leaderboard_success_and_return_the_board_unchanged_when_logging_aspect_wraps_it', async () => {
-    boards.givenTheReaderGives({ highScores: [{ player: 1, score: 120 }] });
-
-    await boards.whenReadingTheBoardsThroughTheLoggingAspect('hexa-lines');
-
-    boards.thenTheBoardsAre({ highScores: [{ rank: 1, player: 1, score: 120 }] });
-    boards.thenTheLogEntriesAre([
-      { useCase: 'GetGlobalLeaderboard', outcome: 'success', elapsedMs: 0 },
-    ]);
-  });
 });

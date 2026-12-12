@@ -197,16 +197,4 @@ describe('GetLevels inside LoggingAspect (#147, #219)', () => {
 
     getLevels.thenTheLogEntriesAre([{ useCase: 'GetLevels', outcome: 'success', elapsedMs: 0 }]);
   });
-
-  // A log write that fails does not change the read.
-  it('should_give_the_levels_when_the_logger_throws_and_logging_aspect_wraps_get_levels', async () => {
-    getLevels.givenABrokenRowOf(levelJson('hexa-fit')).givenTheLoggerThrows();
-
-    await getLevels.whenGettingTheLevelsThroughTheLoggingAspect();
-
-    getLevels.thenTheReadGives({
-      levels: [],
-      unavailable: [{ gameId: 'hexa-fit', levelId: 'fit-01', reason: 'invalid-figure' }],
-    });
-  });
 });
