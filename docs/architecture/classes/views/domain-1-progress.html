@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 1 of 5</p>
       <h1>Progress: one aggregate per user and gameId, and the values that rank a leaderboard</h1>
       <svg
-        viewBox="0 0 1040 2130"
+        viewBox="0 0 1040 1789"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain1progress-title domain1progress-desc"
@@ -97,15 +97,15 @@
           private, takes them built in of(), and delivers all four to a LevelResultReceiver with
           deliverTo(). A dashed frame labelled Aggregate encloses PlayerProgress and the value
           objects that it holds: ProgressKey, UserId, GameId, LevelResult, Score and SyncInstant. A
-          footnote gives the port signatures find(key: ProgressKey) and update(key: ProgressKey,
-          change: ProgressChange) of ProgressRepository. A band under the Aggregate frame draws
-          BoardEntry, a value object of the domain with private fields, of(), isBetterThan(),
-          comesBeforeByUser() and deliverTo(), which gives its values to the BoardEntryReceiver
-          interface; BoardEntry holds a UserId and a Username (#293). Rankable, an interface of
-          layer 1 with the one operation isBetterThan(other: T), is the bound of the value of a
-          BoardEntry, and the view draws the line from BoardEntry to it. The view draws no line from
-          LevelResult, Score or Standing, which satisfy it by their shape with no implements clause
-          (#409).
+          note of view-notes.md gives the port signatures find(key: ProgressKey) and update(key:
+          ProgressKey, change: ProgressChange) of ProgressRepository. A band under the Aggregate
+          frame draws BoardEntry, a value object of the domain with private fields, of(),
+          isBetterThan(), comesBeforeByUser() and deliverTo(), which gives its values to the
+          BoardEntryReceiver interface; BoardEntry holds a UserId and a Username (#293). Rankable,
+          an interface of layer 1 with the one operation isBetterThan(other: T), is the bound of the
+          value of a BoardEntry, and the view draws the line from BoardEntry to it. The view draws
+          no line from LevelResult, Score or Standing, which satisfy it by their shape with no
+          implements clause (#409).
         </desc>
         <defs>
           <marker
@@ -170,7 +170,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          Aggregate · PlayerProgress · decision 2
+          Aggregate · PlayerProgress
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- PlayerProgress holds levelResults: LevelResult[]: use with role and multiplicity, no diamond, because LevelResult is a value object (decision 13) -->
@@ -539,8 +539,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-03 · response type"
         >
-          API-FR-03 · response type
+          response type
         </text>
         <line x1="400" y1="112" x2="680" y2="112" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="416" y="132" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -629,7 +630,7 @@
         />
         <text
           x="540"
-          y="566"
+          y="572"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -640,26 +641,17 @@
         </text>
         <text
           x="540"
-          y="584"
+          y="590"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · DS-5 · order: DS-4"
         >
           LevelResult
         </text>
-        <text
-          x="540"
-          y="598"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · DS-5 · order: DS-4
-        </text>
+
         <line x1="400" y1="608" x2="680" y2="608" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="416" y="624" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levelId: LevelId
@@ -732,7 +724,7 @@
         />
         <text
           x="868"
-          y="566"
+          y="572"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -743,26 +735,17 @@
         </text>
         <text
           x="868"
-          y="584"
+          y="590"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · order: S3-03"
         >
           Standing
         </text>
-        <text
-          x="868"
-          y="598"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · order: S3-03
-        </text>
+
         <line x1="744" y1="608" x2="992" y2="608" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="760" y="624" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - stars: Stars
@@ -845,7 +828,7 @@
         />
         <text
           x="868"
-          y="250"
+          y="256"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -856,26 +839,17 @@
         </text>
         <text
           x="868"
-          y="268"
+          y="274"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · S3-03"
         >
           LevelsCompleted
         </text>
-        <text
-          x="868"
-          y="282"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · S3-03
-        </text>
+
         <line x1="744" y1="292" x2="992" y2="292" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="760" y="308" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - value: number
@@ -964,7 +938,7 @@
         <rect x="400" y="904" width="280" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="540"
-          y="870"
+          y="876"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -975,26 +949,17 @@
         </text>
         <text
           x="540"
-          y="888"
+          y="894"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-02 · DS-5"
         >
           PlayerProgress
         </text>
-        <text
-          x="540"
-          y="902"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-02 · DS-5
-        </text>
+
         <line x1="400" y1="912" x2="680" y2="912" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="416" y="928" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - key: ProgressKey
@@ -1404,7 +1369,7 @@
         />
         <text
           x="272"
-          y="1366"
+          y="1372"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1415,26 +1380,17 @@
         </text>
         <text
           x="272"
-          y="1384"
+          y="1390"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · #213 · #293"
         >
           BoardEntry
         </text>
-        <text
-          x="272"
-          y="1398"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · #213 · #293
-        </text>
+
         <line x1="112" y1="1408" x2="432" y2="1408" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="128" y="1424" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - userId: UserId
@@ -1671,110 +1627,20 @@
         >
           TResult
         </text>
-        <g transform="translate(0,640)">
-          <!-- Footnote -->
-          <text x="24" y="1064" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            PlayerProgress is the aggregate root, one per ProgressKey: a userId and a gameId. It
-            keeps the level results of its game, and recordLevel() is the only way to add one.
-          </text>
-          <text x="24" y="1080" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            ProgressRepository saves the whole aggregate; its adapter splits it into the progress
-            and level_results tables (DS-5). recordLevel() keeps the best result of a level (DS-4).
-          </text>
-          <text x="24" y="1096" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            recordScore() keeps the highest Score, as Score.isHigherThan() tells. GameId is an open
-            value: hexa-lines, hexa-fit, hexa-sort and hexa-merge.
-          </text>
-          <text x="24" y="1112" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            updatedAt is the SyncInstant of the last sync: the use case passes it from the Clock
-            port, each record takes it, and isLaterThan() keeps updatedAt from moving back (decision
-            3).
-          </text>
-          <text x="24" y="1128" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            PlayerProgress refers to User by id: its ProgressKey holds a UserId, not a User. View 3
-            draws User and its values, and view 4 draws the values of LevelResult.
-          </text>
-          <text x="24" y="1144" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            PlayerProgress has no getter: deliverTo() gives its parts to a PlayerProgressReceiver of
-            the border, and restore() builds it again from those parts. Part 3, view 1, draws the
-            receiver.
-          </text>
-          <text x="24" y="1160" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            GameId, Score, SyncInstant and UserId keep their value private (decision 15):
-            deliverTo() delivers it to layers 3 and 4. Each factory returns a Result with the code
-            of a broken rule.
-          </text>
-          <text x="24" y="1176" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            ProgressKey holds the UserId and the GameId of a progress (#107). of() takes both built
-            and returns the key itself (#148); deliverTo() gives both to a ProgressKeyReceiver.
-          </text>
-          <text x="24" y="1192" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelResult keeps its four values private: of() takes the four value objects built by
-            layer 3, and deliverTo() gives all four to a LevelResultReceiver in one call.
-          </text>
-          <text x="24" y="1208" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelResult.standing() builds the Standing of its one level from its own parts with
-            Standing.ofLevel(), so no part leaves the result and no read of a part exists (#396).
-          </text>
-          <text x="24" y="1224" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Standing holds the totals of a player in one game. isBetterThan() ranks more stars, then
-            more levels completed, then fewer moves, then less time (S3-03).
-          </text>
-          <text x="24" y="1240" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Standing.of() takes CompletedLevel values and folds the standing() of each with plus(),
-            which adds the four totals of two standings (#330, #396).
-          </text>
-          <text x="24" y="1256" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelResult fits CompletedLevel with no declaration, so standing.ts imports no
-            LevelResult and the imports have no cycle. LevelsCompleted adds with one() and plus().
-          </text>
-          <text x="24" y="1272" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LeaderboardEntry is a response type of layer 2 with no rule of its own. TResult is
-            LevelResult on a level board, Score for Lines and Merge, and Standing for Fit and Sort.
-          </text>
-          <text x="24" y="1288" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            GlobalBoardReader and LevelBoardReader only filter. Standing.of() adds the results of
-            each player up, and the two leaderboard use cases order the entries (decision 2, #218,
-            #330).
-          </text>
-          <text x="24" y="1304" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            It is an alias of BoardEntry&lt;TResult&gt; of the domain (#213), which holds the
-            UserId, the Username (#230) and the result, so no line starts at the alias (#224).
-          </text>
-          <text x="24" y="1320" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            ProgressRepository finds the aggregate with find(key: ProgressKey) and changes it with
-            update(key: ProgressKey, change: ProgressChange) (#107).
-          </text>
-          <text x="24" y="1336" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            BoardEntry is the entry of a board: it keeps the player, the name of the account and the
-            value in private fields. of() takes the three built, isBetterThan()
-          </text>
-          <text x="24" y="1352" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            and comesBeforeByUser() give the order of the board, and deliverTo() gives the three
-            values to a BoardEntryReceiver of the border (#293).
-          </text>
-          <text x="24" y="1368" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Rankable&lt;T&gt; is the one operation that a board asks of a value: isBetterThan().
-            BoardEntry and RankedBoard bound T by it, and the alias bounds TResult by it (#409).
-          </text>
-          <text x="24" y="1384" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelResult, Score and Standing satisfy it by their shape, with no implements clause, so
-            the view draws no line from them.
-          </text>
-        </g>
+
         <g transform="translate(0,752)">
           <!-- Legend -->
           <line
             x1="24"
-            y1="1296"
+            y1="955"
             x2="1016"
-            y2="1296"
+            y2="955"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1314"
+            y="973"
             fill="#6a5d57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -1784,22 +1650,22 @@
           </text>
           <line
             x1="24"
-            y1="1332"
+            y1="991"
             x2="52"
-            y2="1332"
+            y2="991"
             stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#domain1progress-open)"
           />
-          <text x="60" y="1336" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="995" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
-          <text x="299" y="1336" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="299" y="995" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Underlined member · static
           </text>
           <rect
             x="460"
-            y="1324"
+            y="983"
             width="28"
             height="12"
             rx="2"
@@ -1807,12 +1673,12 @@
             stroke="#a99888"
             stroke-width="1"
           />
-          <text x="496" y="1336" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="496" y="995" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view
           </text>
           <rect
             x="24"
-            y="1352"
+            y="1011"
             width="20"
             height="12"
             rx="2"
@@ -1822,7 +1688,7 @@
           />
           <rect
             x="48"
-            y="1352"
+            y="1011"
             width="20"
             height="12"
             rx="2"
@@ -1830,12 +1696,12 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="80" y="1361" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="80" y="1020" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zones · Clean layers, outer on top
           </text>
           <rect
             x="240"
-            y="1352"
+            y="1011"
             width="28"
             height="12"
             rx="2"
@@ -1844,12 +1710,12 @@
             stroke-width="1.25"
             stroke-dasharray="9,4"
           />
-          <text x="276" y="1361" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="276" y="1020" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Aggregate frame · root and its members
           </text>
           <rect
             x="446"
-            y="1352"
+            y="1011"
             width="28"
             height="12"
             rx="2"
@@ -1857,12 +1723,12 @@
             stroke="#b03a24"
             stroke-width="1"
           />
-          <text x="482" y="1361" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="482" y="1020" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
           <rect
             x="592"
-            y="1352"
+            y="1011"
             width="28"
             height="12"
             rx="2"
@@ -1871,7 +1737,7 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="628" y="1361" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="628" y="1020" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
         </g>

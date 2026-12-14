@@ -65,7 +65,7 @@
       <p class="eyebrow">Extensibility diagram · View 1 of 2</p>
       <h1>The application core and its extension axes</h1>
       <svg
-        viewBox="0 0 1040 1912"
+        viewBox="0 0 1040 1547"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ext1overview-title ext1overview-desc"
@@ -90,18 +90,18 @@
           a use arrow levels 1, and LevelRepository extends LevelUpdater (#193), and LevelValidators
           holds LevelValidator through a use arrow entries 0..*. A dashed frame labelled Aggregate
           encloses the LevelDefinition root alone. The NEW TOPOLOGY plate holds Topologies, which
-          holds Topology through a use arrow entries 0..*. The footnote says that every input port
-          binds UseCase, that LevelDefinition keeps its fields private, that FitSection and
-          SortSection are value objects, that LeaderboardEntry is a response type of layer 2 and
+          holds Topology through a use arrow entries 0..*. A note of view-notes.md says that every
+          input port binds UseCase, that LevelDefinition keeps its fields private, that FitSection
+          and SortSection are value objects, that LeaderboardEntry is a response type of layer 2 and
           that Standing is a value object of layer 1, that a new variant with level files adds a
           section DTO and leaves the use cases, the aggregate and the ports unchanged, that a
           section rule of its own adds a code to LevelProblem and LevelsController, and it names the
           DTO mappers and the four roles of LevelRepository with their operations, which other views
           draw. Red boxes mark the extension points: UseCase, five of the six driver ports, the five
           output ports, LevelValidator and Topology. The sixth driver port, UserIdGenerator, has no
-          box in this view, and the footnote says so. The footnote also says that a new topology
-          implements Topology and adds one entry of Topologies, that Fit and Sort have level files
-          and that Lines and Merge have none.
+          box in this view, and a note of view-notes.md says so. A note of view-notes.md also says
+          that a new topology implements Topology and adds one entry of Topologies, that Fit and
+          Sort have level files and that Lines and Merge have none.
         </desc>
         <defs>
           <marker
@@ -206,7 +206,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          DRIVERS · ADAPTER · §3.3 · API-NFR-11
+          DRIVERS · ADAPTER
         </text>
         <rect
           x="404"
@@ -226,7 +226,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          ASPECTS · DECORATOR · §3.5 · Q12
+          ASPECTS · DECORATOR
         </text>
         <rect
           x="392"
@@ -246,7 +246,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          INPUT ADAPTERS · HTTP · API-FR-05
+          INPUT ADAPTERS · HTTP
         </text>
         <rect
           x="744"
@@ -266,7 +266,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          DATABASE ENGINE · ADAPTER · §8
+          DATABASE ENGINE · ADAPTER
         </text>
         <rect
           x="48"
@@ -286,7 +286,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          NEW VARIANT · FACTORY METHOD · DS-6 · API-FR-04
+          NEW VARIANT · FACTORY METHOD
         </text>
         <!-- Extension axis: a new topology. Topologies holds one Topology per topologyId. -->
         <rect
@@ -307,7 +307,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          NEW TOPOLOGY · STRATEGY · §8 · D4 · decision 6
+          NEW TOPOLOGY · STRATEGY
         </text>
         <!-- Aggregate frame of LevelDefinition. This view draws the root alone; views 1.2 and 1.5 of classes.md draw its members. -->
         <rect
@@ -330,7 +330,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          Aggregate · LevelDefinition · decision 4
+          Aggregate · LevelDefinition
         </text>
         <!-- Relationships (drawn before boxes). No line starts or ends on a plate or a frame. -->
         <!-- Each driver implements its own driver port: realization, one line per class (Part 3, view 4) -->
@@ -1000,7 +1000,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          «interface» · §3.5 · DECISION 7
+          «interface»
         </text>
         <text
           x="560"
@@ -1537,7 +1537,7 @@
           text-anchor="middle"
           letter-spacing="0.14em"
         >
-          EXTENSION · §3.1
+          EXTENSION
         </text>
         <text
           x="428"
@@ -1836,115 +1836,20 @@
         >
           TSection extends LevelSection
         </text>
-        <g transform="translate(0 112)">
-          <!-- Footnote -->
-          <text x="24" y="1320" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            The application core sits in the center: UseCase, the ten use cases and the ports they
-            own (Q10). Each plate is one extension axis, and a new
-          </text>
-          <text x="24" y="1336" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            member of an axis is one more class in its plate. No line starts or ends on a plate.
-            Every arrow from layer 3 points to the core, so a new class of layer 3 leaves the core
-            unchanged.
-          </text>
-          <text x="24" y="1352" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Each driver and each Drizzle adapter has one line for each port that it implements
-            (#218). A box with a plural name lists classes that all have its relation:
-          </text>
-          <text x="24" y="1368" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            every listed controller holds 2 or 3 input ports, and every listed use case implements
-            its input port, which binds UseCase. Views 2.2 to 2.4 draw the other ports.
-          </text>
-          <text x="24" y="1384" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            UseCase is the contract that every input port binds. UpdateLevelsUseCase holds
-            LevelUpdater as levels, the role of LevelRepository that it calls (#193).
-          </text>
-          <text x="24" y="1400" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            The core points inward to layer 1 only through LevelValidators, which
-            UpdateLevelsUseCase holds. A new variant with level files adds its section, its
-            validator,
-          </text>
-          <text x="24" y="1416" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            one levelValidators() entry and one section DTO in level.dto.ts. The use cases, the
-            aggregate and the ports do not change; a section rule of its own adds a code to
-          </text>
-          <text x="24" y="1432" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelProblem and LevelsController. Grey box: the Fill validator, an extension (§3.1).
-            The scenario images add the declared MongoDB adapters and a second transport.
-          </text>
-          <text x="24" y="1448" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LeaderboardController calls GetGlobalLeaderboard and GetLevelLeaderboard, one for each
-            route, and LeaderboardDtoMapper builds each request and answer (decision 12, #83, #218).
-          </text>
-          <text x="24" y="1464" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelDtoMapper translates the level bodies of LevelsController (view 3.5).
-          </text>
-          <text x="24" y="1480" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelRepository extends LevelLister, LevelHolder, LevelFinder and LevelUpdater, one role
-            per use case, with list(), holds(), findFor() and update() (view 2.3, #193).
-          </text>
-          <text x="24" y="1496" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            The dashed Aggregate frame marks the boundary of LevelDefinition. LevelDefinition keeps
-            its fields private, and views 1.2 and 1.5 draw its members.
-          </text>
-          <text x="24" y="1512" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            LevelDefinition holds a LevelOrder, a LevelVersion and a section. FitSection and
-            SortSection are value objects, and FitSection holds Coordinate values.
-          </text>
-          <text x="24" y="1528" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            GlobalBoardReader and LevelBoardReader give LeaderboardEntry rows. LeaderboardEntry is a
-            response type of layer 2, with no tactical stereotype (views 1.1 and 2.2).
-          </text>
-          <text x="24" y="1544" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            The global board of Fit and Sort ranks the Standing of each player. Standing is a value
-            object of layer 1.
-          </text>
-          <text x="24" y="1560" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Each protected port is UseCase over a SessionRequest, and SessionAspect implements all
-            six: it checks the session, then calls the use case that it
-          </text>
-          <text x="24" y="1576" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            wraps (#331, view 2.1). HealthController holds no input port, so the box of the
-            controllers leaves it out.
-          </text>
-          <text x="24" y="1592" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Red boxes are the extension points: the interfaces that a new adapter, a new variant, a
-            new topology or a new use case implements. They are UseCase,
-          </text>
-          <text x="24" y="1608" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            the five driver ports that the view draws, the five output ports, LevelValidator and
-            Topology. A new adapter implements a port, and a new variant implements LevelValidator.
-          </text>
-          <text x="24" y="1624" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            The sixth driver port, UserIdGenerator, has no box here: the ring view of the layers
-            draws it, and the table of extension points in extensibility.md lists it.
-          </text>
-          <text x="24" y="1640" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            A new topology implements Topology and adds one entry of Topologies, which holds one
-            Topology for each topologyId (entries 0..*). FitLevelValidator finds it there (view 2).
-          </text>
-          <text x="24" y="1656" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            Fit and Sort have level files, so each has a section type and a validator (API-FR-04).
-            Lines and Merge have none: a game like them adds no class,
-          </text>
-          <text x="24" y="1672" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-            because GameId is an open value object, and LevelValidators.check() gives
-            game-without-levels for a game with no entry.
-          </text>
-        </g>
+
         <g transform="translate(0 144)">
           <!-- Legend -->
           <line
             x1="24"
-            y1="1652"
+            y1="1287"
             x2="1016"
-            y2="1652"
+            y2="1287"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1670"
+            y="1305"
             fill="#6a5d57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -1954,33 +1859,33 @@
           </text>
           <line
             x1="24"
-            y1="1688"
+            y1="1323"
             x2="52"
-            y2="1688"
+            y2="1323"
             stroke="#2b2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#ext1overview-triangle)"
           />
-          <text x="60" y="1692" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1327" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
             x1="128"
-            y1="1688"
+            y1="1323"
             x2="156"
-            y2="1688"
+            y2="1323"
             stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#ext1overview-open)"
           />
-          <text x="164" y="1692" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="164" y="1327" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute, parameter, return, local or new
           </text>
 
           <rect
             x="24"
-            y="1704"
+            y="1339"
             width="12"
             height="12"
             rx="2"
@@ -1990,7 +1895,7 @@
           />
           <rect
             x="40"
-            y="1704"
+            y="1339"
             width="12"
             height="12"
             rx="2"
@@ -2000,7 +1905,7 @@
           />
           <rect
             x="56"
-            y="1704"
+            y="1339"
             width="12"
             height="12"
             rx="2"
@@ -2008,24 +1913,24 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="76" y="1714" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="76" y="1349" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zones · Clean layers, outer on top
           </text>
           <rect
             x="272"
-            y="1704"
+            y="1339"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="308" y="1714" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="308" y="1349" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · extension axis
           </text>
           <rect
             x="520"
-            y="1704"
+            y="1339"
             width="28"
             height="12"
             rx="2"
@@ -2033,12 +1938,12 @@
             stroke="#b03a24"
             stroke-width="1"
           />
-          <text x="556" y="1714" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="556" y="1349" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Red · extension point
           </text>
           <rect
             x="768"
-            y="1704"
+            y="1339"
             width="28"
             height="12"
             rx="2"
@@ -2047,12 +1952,12 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="804" y="1714" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="804" y="1349" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
             x="24"
-            y="1726"
+            y="1361"
             width="28"
             height="12"
             rx="2"
@@ -2060,12 +1965,12 @@
             stroke="rgba(43,37,34,0.35)"
             stroke-width="1"
           />
-          <text x="60" y="1736" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="1371" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Grey box · extension, placeholder name
           </text>
           <rect
             x="272"
-            y="1726"
+            y="1361"
             width="28"
             height="12"
             rx="2"
@@ -2074,20 +1979,20 @@
             stroke-width="1.25"
             stroke-dasharray="9,4"
           />
-          <text x="308" y="1736" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="308" y="1371" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Aggregate frame · root and its members
           </text>
           <!-- Legend: generalization (#193) -->
           <line
             x1="400"
-            y1="1688"
+            y1="1323"
             x2="432"
-            y2="1688"
+            y2="1323"
             stroke="#2b2522"
             stroke-width="1"
             marker-end="url(#ext1overview-triangle)"
           />
-          <text x="440" y="1691" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="440" y="1326" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Generalization · a port extends a role
           </text>
         </g>

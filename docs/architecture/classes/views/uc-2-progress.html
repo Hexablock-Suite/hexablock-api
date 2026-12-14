@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 2 · View 2 of 4</p>
       <h1>Progress and leaderboard: use cases over output ports</h1>
       <svg
-        viewBox="0 0 1040 1218"
+        viewBox="0 0 1040 1037"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uc2progress-title uc2progress-desc"
@@ -87,9 +87,9 @@
           ProgressKey, and ProgressRepository finds and updates one progress by that key. Both
           return the progress behind ProgressView, an interface of layer 2 with the one operation
           deliverTo(), which a use case never reads and only the border receives (#299, #396). A
-          footnote names LeaderboardController and LeaderboardDtoMapper of layer 3, which call each
-          port from its own route and translate its request and answer, and says that
-          LeaderboardEntry is a response type of layer 2 with no tactical stereotype.
+          note of view-notes.md names LeaderboardController and LeaderboardDtoMapper of layer 3,
+          which call each port from its own route and translate its request and answer, and says
+          that LeaderboardEntry is a response type of layer 2 with no tactical stereotype.
         </desc>
         <defs>
           <marker
@@ -173,7 +173,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OUTPUT PORTS · §3.4 · Q10
+          OUTPUT PORTS
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- SyncProgressUseCase holds ProgressRepository: use -->
@@ -363,7 +363,7 @@
         <rect x="64" y="172" width="384" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="256"
-          y="138"
+          y="144"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -374,26 +374,17 @@
         </text>
         <text
           x="256"
-          y="156"
+          y="162"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-02 · DS-5"
         >
           SyncProgressUseCase
         </text>
-        <text
-          x="256"
-          y="170"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-02 · DS-5
-        </text>
+
         <line x1="64" y1="180" x2="448" y2="180" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="80" y="196" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - progress: ProgressRepository
@@ -463,7 +454,7 @@
         />
         <text
           x="256"
-          y="614"
+          y="620"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -474,26 +465,17 @@
         </text>
         <text
           x="256"
-          y="632"
+          y="638"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · #146 · #218"
         >
           GetLevelLeaderboardUseCase
         </text>
-        <text
-          x="256"
-          y="646"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · #146 · #218
-        </text>
+
         <line x1="64" y1="656" x2="448" y2="656" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="80" y="672" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levels: LevelHolder
@@ -521,7 +503,7 @@
         />
         <text
           x="256"
-          y="806"
+          y="812"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -532,26 +514,17 @@
         </text>
         <text
           x="256"
-          y="824"
+          y="830"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · S3-03 · #218"
         >
           GetGlobalLeaderboardUseCase
         </text>
-        <text
-          x="256"
-          y="838"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · S3-03 · #218
-        </text>
+
         <line x1="64" y1="848" x2="448" y2="848" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="80" y="864" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - boards: GlobalBoardReader
@@ -763,8 +736,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-03 · DS-5 · filters"
         >
-          API-FR-03 · DS-5 · filters
+          filters
         </text>
         <line x1="568" y1="672" x2="984" y2="672" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="584" y="688" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -814,8 +788,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-03 · DS-5 · S3-03 · filters"
         >
-          API-FR-03 · DS-5 · S3-03 · filters
+          filters
         </text>
         <line x1="568" y1="848" x2="984" y2="848" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="584" y="864" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -837,7 +812,7 @@
         />
         <text
           x="256"
-          y="330"
+          y="336"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -848,26 +823,17 @@
         </text>
         <text
           x="256"
-          y="348"
+          y="354"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-02"
         >
           GetProgressUseCase
         </text>
-        <text
-          x="256"
-          y="362"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-02
-        </text>
+
         <line x1="64" y1="372" x2="448" y2="372" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="80" y="388" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - progress: ProgressRepository
@@ -900,65 +866,20 @@
         <text x="91" y="770" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           GetGlobalLeaderboard
         </text>
-        <!-- Footnote -->
-        <text x="24" y="952" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The ports live in src/application (Q10, class of 2026-10-30). Part 3, views 1 and 4,
-          implements them. One sync loads the PlayerProgress aggregate, records the score and each
-          level
-        </text>
-        <text x="24" y="968" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          result, and saves the whole aggregate (DS-5). The use case reads the Clock instant inside
-          ProgressRepository.update(), under a lock per ProgressKey, and passes it to the domain.
-        </text>
-        <text x="24" y="984" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          GlobalBoardReader and LevelBoardReader only filter: Standing.of() adds the results of each
-          player up, and RankedBoard of the domain ranks the entries with the comparisons of the
-        </text>
-        <text x="24" y="1000" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          domain: LevelResult.isBetterThan() (DS-4), Score.isHigherThan() and
-          Standing.isBetterThan() (S3-03). The use cases build no order, and the adapter adds none.
-          Each row gets a
-        </text>
-        <text x="24" y="1016" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          rank: 1 plus the entries that are strictly better. A full tie shares the rank, and the
-          next rank skips: 1, 1, 3 (#83). Each progress use case joins the userId and the gameId of
-          its request
-        </text>
-        <text x="24" y="1032" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          in a ProgressKey value object of layer 1 (#107), the key of find() and update(). Both
-          progress use cases return the progress behind ProgressView (decision 12, #396). It has
-          deliverTo()
-        </text>
-        <text x="24" y="1048" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          and no field, so only the border receives the parts of a progress. Each board has its own
-          input port and its own reader port (#218). Only GetLevelLeaderboard fails: UnknownLevel,
-        </text>
-        <text x="24" y="1064" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          when the definitions do not hold the level (#146). In layer 3, LeaderboardController calls
-          each port from its own route, and LeaderboardDtoMapper builds each request and each DTO
-        </text>
-        <text x="24" y="1080" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          (Part 3, views 3 and 5). LeaderboardEntry is a response type of layer 2 in
-          src/application/ports/, with no tactical stereotype (Part 1, view 1). LevelFinder and
-          LevelHolder are two of
-        </text>
-        <text x="24" y="1096" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          the four roles of LevelRepository, the one repository of the LevelDefinition aggregate,
-          which view 2.3 draws (decision 23, #193).
-        </text>
-        <!-- Legend: moved down 16 for the footnote line of #193 -->
+
+        <!-- Legend -->
         <g transform="translate(0,140)">
           <line
             x1="24"
-            y1="996"
+            y1="815"
             x2="1016"
-            y2="996"
+            y2="815"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1014"
+            y="833"
             fill="#6a5d57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -968,19 +889,19 @@
           </text>
           <line
             x1="24"
-            y1="1032"
+            y1="851"
             x2="52"
-            y2="1032"
+            y2="851"
             stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#uc2progress-open)"
           />
-          <text x="60" y="1036" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="855" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute across layers, parameter, return, local or new
           </text>
           <rect
             x="24"
-            y="1052"
+            y="871"
             width="20"
             height="12"
             rx="2"
@@ -988,24 +909,24 @@
             stroke="rgba(126,34,206,0.40)"
             stroke-width="1"
           />
-          <text x="56" y="1061" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="56" y="880" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zone · Clean layer
           </text>
           <rect
             x="166"
-            y="1052"
+            y="871"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="202" y="1061" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="202" y="880" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · group
           </text>
           <rect
             x="372"
-            y="1052"
+            y="871"
             width="28"
             height="12"
             rx="2"
@@ -1013,12 +934,12 @@
             stroke="#b03a24"
             stroke-width="1"
           />
-          <text x="408" y="1061" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="408" y="880" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
-          <line x1="518" y1="1058" x2="534" y2="1058" stroke="#2b2522" stroke-width="1" />
-          <circle cx="539" cy="1058" r="5" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
-          <text x="554" y="1061" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <line x1="518" y1="877" x2="534" y2="877" stroke="#2b2522" stroke-width="1" />
+          <circle cx="539" cy="877" r="5" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+          <text x="554" y="880" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Lollipop · input port
           </text>
         </g>

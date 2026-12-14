@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 4 of 5</p>
       <h1>Level result: one value object and its four values</h1>
       <svg
-        viewBox="0 0 1040 1022"
+        viewBox="0 0 1040 873"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain4levelresult-title domain4levelresult-desc"
@@ -753,45 +753,12 @@
         <text x="446" y="716" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;string&gt;): void
         </text>
-        <!-- Footnote -->
-        <text x="24" y="788" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelResult is the result of one level. Its four attributes are private value objects:
-          each one checks its own rule in its factory method, which returns a Result, and is equal
-          by value.
-        </text>
-        <text x="24" y="804" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          An adapter of layer 3 builds the four values, so a failed Result stops there, and
-          LevelResult.of() takes them built. LevelId is a non-blank text.
-        </text>
-        <text x="24" y="820" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Stars, Moves and ElapsedTime are non-negative whole numbers, and ElapsedTime counts
-          milliseconds. isBetterThan() holds the order of DS-4: it asks Stars.isMoreThan(), then
-        </text>
-        <text x="24" y="836" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Moves.isFewerThan(), then ElapsedTime.isShorterThan(). A full tie is not better.
-          PlayerProgress finds the stored result of a level with isForSameLevelAs(), which
-        </text>
-        <text x="24" y="852" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          compares the two LevelId values. Each value is private (decision 15): deliverTo() delivers
-          it to a receiver, and no operation returns it. LevelResult.deliverTo() gives its
-        </text>
-        <text x="24" y="868" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          four values to a LevelResultReceiver in one call. Only the adapters of layer 3 receive a
-          value: the rows and the JSON bodies keep text and numbers.
-        </text>
-        <text x="24" y="884" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          isPlayOf() asks a PlayedLevel isIdentifiedBy() with the GameId of the sync and the LevelId
-          of the result, and isWithinStarsOf() asks it mostStars() (DS-6, #290).
-        </text>
-        <text x="24" y="900" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PlayedLevel is an interface of the progress that LevelDefinition fits with no import, so
-          the level reads no LevelResult. The view draws no line for its LevelId and Stars.
-        </text>
+
         <!-- Legend -->
-        <line x1="24" y1="940" x2="1016" y2="940" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="791" x2="1016" y2="791" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="958"
+          y="809"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -801,22 +768,22 @@
         </text>
         <line
           x1="24"
-          y1="976"
+          y1="827"
           x2="52"
-          y2="976"
+          y2="827"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain4levelresult-open)"
         />
-        <text x="60" y="980" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="831" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
-        <text x="300" y="980" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="300" y="831" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Underlined member · static
         </text>
         <rect
           x="24"
-          y="996"
+          y="847"
           width="20"
           height="12"
           rx="2"
@@ -824,12 +791,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="56" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="56" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="166"
-          y="996"
+          y="847"
           width="28"
           height="12"
           rx="2"
@@ -837,7 +804,7 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="202" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="202" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
       </svg>

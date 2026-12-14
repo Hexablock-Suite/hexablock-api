@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 2 · View 1 of 4</p>
       <h1>The use case contract and the aspects that wrap it</h1>
       <svg
-        viewBox="0 0 1040 1116"
+        viewBox="0 0 1040 887"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uc1contract-title uc1contract-desc"
@@ -85,9 +85,9 @@
           Stopwatch port before and after each call, so the one entry of the call carries its
           duration (#181); an optional function gives it extra entries from a success, such as the
           broken level rows of GetLevels (#219). Its TError type parameter extends { readonly kind:
-          string }, and every problem type of an input port has a kind. A footnote names
-          LevelsController, LeaderboardController, LevelDtoMapper and LeaderboardDtoMapper of layer
-          3, which call and translate the level and leaderboard input ports.
+          string }, and every problem type of an input port has a kind. A note of view-notes.md
+          names LevelsController, LeaderboardController, LevelDtoMapper and LeaderboardDtoMapper of
+          layer 3, which call and translate the level and leaderboard input ports.
         </desc>
         <defs>
           <marker
@@ -171,7 +171,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · DECORATOR · §3.5 · API-NFR-07 · Q12
+          PATTERN · DECORATOR
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- LoggingAspect extends UseCaseAspect: inheritance -->
@@ -498,7 +498,7 @@
         />
         <text
           x="712"
-          y="650"
+          y="656"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -509,26 +509,17 @@
         </text>
         <text
           x="712"
-          y="668"
+          y="674"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-02"
         >
           SyncProgress
         </text>
-        <text
-          x="712"
-          y="682"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-02
-        </text>
+
         <line x1="520" y1="692" x2="904" y2="692" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="536" y="708" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + execute(request: SyncProgressRequest):
@@ -823,70 +814,12 @@
         >
           TRequest, TResponse
         </text>
-        <!-- Footnote -->
-        <text x="24" y="780" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Each input port of layers.md binds UseCase, so one aspect class wraps any use case (§3.5,
-          A2). The aspects sit in layer 2 (Q12). SyncProgress stands for the ten input ports:
-        </text>
-        <text x="24" y="796" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          RegisterUser, Login, AuthenticateToken, GetCurrentUser (#471), SyncProgress, GetProgress,
-          GetGlobalLeaderboard, GetLevelLeaderboard, GetLevels and UpdateLevels.
-        </text>
-        <text x="24" y="812" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LoggingAspect writes a typed entry to the Logger port, and NestLogger in layer 3
-          implements it and writes the text (decision 10). LoggingAspect reads the Stopwatch port
-          before and
-        </text>
-        <text x="24" y="828" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          after each call, and the one entry of the call carries elapsedMs, its duration (#181).
-          SyncProgress returns a Result with the ProgressView, which only delivers the progress, and
-        </text>
-        <text x="24" y="844" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          ProgressDtoMapper in layer 3 turns it into the response DTO (Part 3, view 5). GetLevels
-          returns Result&lt;ListedLevels, never&gt; and UpdateLevels Result&lt;void,
-          UpdateLevelsError&gt;;
-        </text>
-        <text x="24" y="860" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AppModule wraps both in LoggingAspect (#81, #219). GetGlobalLeaderboard binds UseCase with
-          TRequest → GameId and TResponse → Result&lt;GlobalLeaderboard, never&gt;.
-        </text>
-        <text x="24" y="876" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          GetLevelLeaderboard binds it with TRequest → LevelBoardQuery and TResponse →
-          Result&lt;LevelLeaderboard, UnknownLevel&gt;. AppModule wraps both in LoggingAspect (#83,
-        </text>
-        <text x="24" y="892" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          #218). LevelsController and LeaderboardController call these four ports, three through
-          SessionAspect, and LevelDtoMapper and LeaderboardDtoMapper translate their DTOs (Part
-        </text>
-        <text x="24" y="908" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          3, views 3 and 5). LoggingAspect asks TError for a kind, and every problem type has one:
-          LoginProblem is { kind: 'invalid-credentials' } and TokenProblem { kind: 'invalid-token' }
-        </text>
-        <text x="24" y="924" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          (#104). UseCase is the contract that every input port binds. The aspects of the Decorator
-          plate wrap it. AuthorizationAspect (Part 2, view 3) lets only a level editor reach
-        </text>
-        <text x="24" y="940" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          UpdateLevels. AppModule puts it inside SessionAspect, which LoggingAspect wraps (#180).
-          SessionAspect lets only a call with an active session reach SyncProgress, GetProgress,
-        </text>
-        <text x="24" y="956" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          both leaderboards and UpdateLevels (SES-06, #331). It changes the type of the request, so
-          it extends no aspect class. LoggingAspect wraps it and logs each rejected call (decision
-          14).
-        </text>
+
         <!-- Legend -->
-        <line
-          x1="24"
-          y1="1012"
-          x2="1016"
-          y2="1012"
-          stroke="rgba(43,37,34,0.10)"
-          stroke-width="0.8"
-        />
+        <line x1="24" y1="783" x2="1016" y2="783" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="1030"
+          y="801"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -896,56 +829,56 @@
         </text>
         <line
           x1="24"
-          y1="1048"
+          y1="819"
           x2="52"
-          y2="1048"
+          y2="819"
           stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#uc1contract-triangle)"
         />
-        <text x="60" y="1052" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="823" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Inheritance
         </text>
         <line
           x1="128"
-          y1="1048"
+          y1="819"
           x2="156"
-          y2="1048"
+          y2="819"
           stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#uc1contract-triangle)"
         />
-        <text x="164" y="1052" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="164" y="823" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
           x1="232"
-          y1="1048"
+          y1="819"
           x2="260"
-          y2="1048"
+          y2="819"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#uc1contract-open)"
         />
-        <text x="268" y="1052" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="268" y="823" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute across layers, parameter, return, local or new
         </text>
         <line
           x1="536"
-          y1="1048"
+          y1="819"
           x2="564"
-          y2="1048"
+          y2="819"
           stroke="#2b2522"
           stroke-width="1"
           marker-start="url(#uc1contract-diamond-hollow)"
         />
-        <text x="572" y="1052" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="572" y="823" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Aggregation · decorator to the type it wraps
         </text>
         <rect
           x="24"
-          y="1068"
+          y="839"
           width="20"
           height="12"
           rx="2"
@@ -953,24 +886,24 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="56" y="1077" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="56" y="848" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer 2
         </text>
         <rect
           x="264"
-          y="1068"
+          y="839"
           width="28"
           height="12"
           rx="2"
           fill="rgba(106,93,87,0.10)"
           stroke="none"
         />
-        <text x="300" y="1077" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="300" y="848" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Plate · design pattern
         </text>
         <rect
           x="470"
-          y="1068"
+          y="839"
           width="28"
           height="12"
           rx="2"
@@ -978,12 +911,12 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="506" y="1077" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="506" y="848" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <rect
           x="616"
-          y="1068"
+          y="839"
           width="28"
           height="12"
           rx="2"
@@ -992,12 +925,12 @@
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text x="652" y="1077" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="652" y="848" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="24"
-          y="1090"
+          y="861"
           width="28"
           height="12"
           rx="2"
@@ -1005,7 +938,7 @@
           stroke="#a99888"
           stroke-width="1"
         />
-        <text x="60" y="1099" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="870" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view
         </text>
       </svg>

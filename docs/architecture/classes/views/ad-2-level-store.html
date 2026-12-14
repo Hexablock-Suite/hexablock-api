@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 3 · View 2 of 5</p>
       <h1>Level and user store: Drizzle adapters and their row mappers</h1>
       <svg
-        viewBox="0 0 1040 1134"
+        viewBox="0 0 1040 1017"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ad2levelstore-title ad2levelstore-desc"
@@ -191,7 +191,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          PATTERN · ADAPTER · §3.3 · §8 DATABASE ENGINE
+          PATTERN · ADAPTER · DATABASE ENGINE
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- DrizzleLevelRepository uses LevelRowMapper: use with a verb -->
@@ -397,7 +397,7 @@
         <rect x="64" y="140" width="432" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="280"
-          y="106"
+          y="112"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -408,7 +408,7 @@
         </text>
         <text
           x="280"
-          y="124"
+          y="130"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
@@ -417,17 +417,7 @@
         >
           DrizzleLevelRepository
         </text>
-        <text
-          x="280"
-          y="138"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          DS-6 · API-FR-04
-        </text>
+
         <line x1="64" y1="148" x2="496" y2="148" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="80" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - db: PersistenceDatabase
@@ -470,7 +460,7 @@
         />
         <text
           x="724"
-          y="106"
+          y="112"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -481,26 +471,17 @@
         </text>
         <text
           x="724"
-          y="124"
+          y="130"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           DrizzleUserRepository
         </text>
-        <text
-          x="724"
-          y="138"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="560" y1="148" x2="888" y2="148" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="576" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - db: PersistenceDatabase
@@ -540,7 +521,7 @@
         />
         <text
           x="276"
-          y="366"
+          y="372"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -551,7 +532,7 @@
         </text>
         <text
           x="276"
-          y="384"
+          y="390"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
@@ -560,17 +541,7 @@
         >
           LevelRowMapper
         </text>
-        <text
-          x="276"
-          y="398"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          DS-6
-        </text>
+
         <line x1="112" y1="408" x2="440" y2="408" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="128" y="424" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toStoredLevel(row: LevelRow, validators: LevelValidators):
@@ -677,7 +648,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          PART 2 · VIEW 3 · the operations of its four roles · #193
+          PART 2 · VIEW 3 · the operations of its four roles
         </text>
         <line x1="352" y1="632" x2="744" y2="632" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="368" y="648" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -855,48 +826,20 @@
         >
           TSection
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1028" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelRowMapper.toStoredLevel() builds the valid and the broken state of StoredLevel
-          through its factories, and DrizzleLevelRepository builds the absent state (#293).
-        </text>
-        <text x="24" y="932" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          DrizzleLevelRepository is the adapter of the LevelRepository port over the levels table of
-          DS-6 (API-FR-04).
-        </text>
-        <text x="24" y="948" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The levels table keeps one row per gameId and levelId, with order, version, topology and
-          one JSON column for the typed section (DS-6).
-        </text>
-        <text x="24" y="964" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelRowMapper restores each row through the validator that LevelValidators finds for its
-          gameId, so every level that it gives is valid.
-        </text>
-        <text x="24" y="980" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          A row that no validator accepts is a broken row: list() gives it apart, findFor() gives no
-          level for it, and update() passes it to the change as the broken state (#147).
-        </text>
-        <text x="24" y="996" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          update() locks each level in one transaction, as the progress store does, and its change
-          asks decideReplace() of the incoming level (#174).
-        </text>
-        <text x="24" y="1012" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelRepository takes its four operations from its roles LevelLister, LevelHolder,
-          LevelFinder and LevelUpdater, one per use case (Part 2, view 3; decision 23, #193).
-        </text>
-        <!-- Legend: moved down 32 for the footnote lines of #193 and #293 -->
+
+        <!-- Legend -->
         <g transform="translate(0,32)">
           <line
             x1="24"
-            y1="1020"
+            y1="903"
             x2="1016"
-            y2="1020"
+            y2="903"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="1038"
+            y="921"
             fill="#6a5d57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -906,32 +849,32 @@
           </text>
           <line
             x1="24"
-            y1="1056"
+            y1="939"
             x2="52"
-            y2="1056"
+            y2="939"
             stroke="#2b2522"
             stroke-width="1"
             stroke-dasharray="5,4"
             marker-end="url(#ad2levelstore-triangle)"
           />
-          <text x="60" y="1060" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="943" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Realization
           </text>
           <line
             x1="128"
-            y1="1056"
+            y1="939"
             x2="156"
-            y2="1056"
+            y2="939"
             stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#ad2levelstore-open)"
           />
-          <text x="164" y="1060" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="164" y="943" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute across layers, parameter, return, local or new
           </text>
           <rect
             x="480"
-            y="1050"
+            y="933"
             width="28"
             height="12"
             rx="2"
@@ -940,12 +883,12 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="516" y="1060" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="516" y="943" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
           <rect
             x="24"
-            y="1076"
+            y="959"
             width="20"
             height="12"
             rx="2"
@@ -955,7 +898,7 @@
           />
           <rect
             x="48"
-            y="1076"
+            y="959"
             width="20"
             height="12"
             rx="2"
@@ -965,7 +908,7 @@
           />
           <rect
             x="72"
-            y="1076"
+            y="959"
             width="20"
             height="12"
             rx="2"
@@ -973,24 +916,24 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="104" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="104" y="968" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zones · Clean layers, outer on top
           </text>
           <rect
             x="288"
-            y="1076"
+            y="959"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="324" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="324" y="968" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · design pattern
           </text>
           <rect
             x="494"
-            y="1076"
+            y="959"
             width="28"
             height="12"
             rx="2"
@@ -998,12 +941,12 @@
             stroke="#b03a24"
             stroke-width="1"
           />
-          <text x="530" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="530" y="968" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
           <rect
             x="640"
-            y="1076"
+            y="959"
             width="28"
             height="12"
             rx="2"
@@ -1011,7 +954,7 @@
             stroke="#a99888"
             stroke-width="1"
           />
-          <text x="676" y="1085" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="676" y="968" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view
           </text>
         </g>

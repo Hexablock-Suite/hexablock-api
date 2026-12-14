@@ -65,7 +65,7 @@
       <p class="eyebrow">Sequence diagram · Use case 2 of 3</p>
       <h1>Login: one sign-in request through three layers</h1>
       <svg
-        viewBox="0 0 1420 1048"
+        viewBox="0 0 1420 878"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seq2login-title seq2login-desc"
@@ -784,7 +784,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          HTTP 401 · error body (API-FR-06)
+          HTTP 401 · error body
         </text>
         <!-- Message: passwordMatches(attempt, hasher) -->
         <line
@@ -914,7 +914,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          HTTP 401 · error body (API-FR-06)
+          HTTP 401 · error body
         </text>
         <!-- Message: TokenIssuer.issue(user) -->
         <line
@@ -1003,52 +1003,12 @@
         >
           HTTP response · TokenDto
         </text>
-        <!-- Footnote -->
-        <text x="24" y="796" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Time runs down. Each header names the layer of its class, in the zone colors of layers.md.
-          A call through a port names the port, for example
-        </text>
-        <text x="24" y="812" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PasswordHasher.verify(): LoginUseCase holds only the port, and AppModule binds it to
-          ScryptPasswordHasher. The use case never calls an outer
-        </text>
-        <text x="24" y="828" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          layer by name. flows.md holds the class view of this use case with the same names. The
-          sign-in route needs no session, because the player
-        </text>
-        <text x="24" y="844" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          has no token yet. A failure is a Result with LoginProblem (#104), and AuthController
-          answers it with 401 at POST /v1/auth/login.
-        </text>
-        <text x="24" y="860" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The User of layer 1 checks the password itself. LoginUseCase asks passwordMatches(attempt,
-          hasher), and the User passes its own hash to
-        </text>
-        <text x="24" y="876" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PasswordVerifier.verify(), the interface of layer 1 that the PasswordHasher port extends.
-          So the use case reads no field of the User (decision 16).
-        </text>
-        <text x="24" y="892" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          An unknown username costs the same one check, against a dummy hash, and never matches. So
-          the answer time does not tell which usernames exist.
-        </text>
-        <text x="24" y="908" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          TokenIssuer.issue() takes the User, and JwtTokenIssuer receives the id that it delivers.
-          The typed password is a PasswordAttempt (#98):
-        </text>
-        <text x="24" y="924" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthDtoMapper builds it and the UsernameAttempt of the LoginRequest (#105, #332).
-          LoginUseCase fails a username that breaks its rule before any port call.
-        </text>
-        <text x="24" y="940" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          It fails a text longer than any password in the same way. The view draws neither the call
-          to the mapper nor these two checks.
-        </text>
+
         <!-- Legend -->
-        <line x1="24" y1="968" x2="1396" y2="968" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="798" x2="1396" y2="798" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="986"
+          y="816"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1058,44 +1018,44 @@
         </text>
         <line
           x1="24"
-          y1="1004"
+          y1="834"
           x2="52"
-          y2="1004"
+          y2="834"
           stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#seq2login-filled)"
         />
-        <text x="60" y="1008" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="838" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Call · synchronous message
         </text>
         <line
           x1="196"
-          y1="1004"
+          y1="834"
           x2="224"
-          y2="1004"
+          y2="834"
           stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#seq2login-open)"
         />
-        <text x="232" y="1008" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="232" y="838" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Reply · dashed, open arrowhead
         </text>
         <rect
           x="392"
-          y="996"
+          y="826"
           width="10"
           height="16"
           fill="#ffffff"
           stroke="#2b2522"
           stroke-width="1"
         />
-        <text x="410" y="1008" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="410" y="838" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Activation · the object runs
         </text>
         <rect
           x="548"
-          y="998"
+          y="828"
           width="28"
           height="12"
           rx="2"
@@ -1103,13 +1063,13 @@
           stroke="#6a5d57"
           stroke-width="1"
         />
-        <text x="584" y="1008" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="584" y="838" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Fragment · alt with a guard, one operand per branch
         </text>
 
         <rect
           x="24"
-          y="1024"
+          y="854"
           width="20"
           height="12"
           rx="2"
@@ -1119,7 +1079,7 @@
         />
         <rect
           x="48"
-          y="1024"
+          y="854"
           width="20"
           height="12"
           rx="2"
@@ -1129,7 +1089,7 @@
         />
         <rect
           x="72"
-          y="1024"
+          y="854"
           width="20"
           height="12"
           rx="2"
@@ -1137,12 +1097,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="104" y="1033" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="104" y="863" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline header · layer 3, 2 or 1 of its class
         </text>
         <rect
           x="352"
-          y="1024"
+          y="854"
           width="28"
           height="12"
           rx="1"
@@ -1150,7 +1110,7 @@
           stroke="#2b2522"
           stroke-width="1"
         />
-        <text x="388" y="1033" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="388" y="863" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Frame · sd names the interaction; a message on its left edge enters or leaves the API
         </text>
       </svg>
