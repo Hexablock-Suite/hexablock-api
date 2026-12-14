@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The aspects around a use case</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        font-synthesis-weight: none;
+        font-variant-numeric: lining-nums;
+        --color-paper: #f6f2ee;
+        --color-ink: #2b2522;
+        --color-muted: #6a5d57;
+        --font-sans: 'Young Serif', serif;
+        --font-serif: 'Young Serif', serif;
+        --font-mono: 'Young Serif', serif;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--color-paper);
+        color: var(--color-ink);
+        padding: 3rem 2rem;
+      }
+      .frame {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        margin-bottom: 0.5rem;
+      }
+      h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin-bottom: 1.5rem;
+      }
+      svg {
+        width: 100%;
+        min-width: 900px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <p class="eyebrow">Overview · AOP</p>
+      <h1>The aspects around a use case</h1>
+      <svg
+        viewBox="0 0 1040 420"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-labelledby="aspects-title aspects-desc"
+      >
+        <title id="aspects-title">The aspects around a use case</title>
+        <desc id="aspects-desc">
+          LoggingAspect wraps SessionAspect, which wraps AuthorizationAspect, which wraps
+          UpdateLevels. The call of a level editor reaches the use case. The call of another player
+          stops at AuthorizationAspect with 403. A call with no token stops at SessionAspect with
+          401. LoggingAspect writes the three calls in the log.
+        </desc>
+        <defs>
+          <marker
+            id="aspects-arrow"
+            markerWidth="10"
+            markerHeight="10"
+            refX="8"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0,0.5 L9,5 L0,9.5 z" fill="#6a5d57" />
+          </marker>
+          <marker
+            id="aspects-stop"
+            markerWidth="4"
+            markerHeight="16"
+            refX="2"
+            refY="8"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <rect x="0" y="0" width="3" height="16" fill="#b42318" />
+          </marker>
+          <marker
+            id="aspects-triangle"
+            markerWidth="14"
+            markerHeight="12"
+            refX="13"
+            refY="6"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <polygon points="1 1, 13 6, 1 11" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+          </marker>
+          <marker
+            id="aspects-go"
+            markerWidth="10"
+            markerHeight="10"
+            refX="8"
+            refY="5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M0,0.5 L9,5 L0,9.5 z" fill="#15803d" />
+          </marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f6f2ee" />
+        <rect
+          x="236"
+          y="20"
+          width="536"
+          height="380"
+          rx="8"
+          fill="#efe7f8"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text x="252" y="45" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          LoggingAspect
+        </text>
+        <text x="252" y="64" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          writes the name, the outcome and the time
+        </text>
+        <rect
+          x="288"
+          y="78"
+          width="470"
+          height="312"
+          rx="8"
+          fill="#e2d2f3"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text x="304" y="103" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          SessionAspect
+        </text>
+        <text x="304" y="122" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          checks the token
+        </text>
+        <rect
+          x="340"
+          y="136"
+          width="404"
+          height="192"
+          rx="8"
+          fill="#d3bcec"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text x="356" y="161" fill="#2b2522" font-size="16" font-family="'Young Serif', serif">
+          AuthorizationAspect
+        </text>
+        <text x="356" y="180" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          checks the level editor
+        </text>
+        <rect
+          x="584"
+          y="210"
+          width="144"
+          height="44"
+          rx="8"
+          fill="#ffffff"
+          stroke="#7e22ce"
+          stroke-width="1.2"
+        />
+        <text
+          x="656"
+          y="237"
+          fill="#2b2522"
+          font-size="16"
+          font-family="'Young Serif', serif"
+          text-anchor="middle"
+        >
+          UpdateLevels
+        </text>
+        <text x="20" y="229" fill="#2b2522" font-size="15" font-family="'Young Serif', serif">
+          Level editor
+        </text>
+        <text x="20" y="247" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          with a token
+        </text>
+        <path
+          d="M180 232 H582"
+          fill="none"
+          stroke="#15803d"
+          stroke-width="2"
+          marker-end="url(#aspects-go)"
+        />
+        <text x="20" y="291" fill="#2b2522" font-size="15" font-family="'Young Serif', serif">
+          Player
+        </text>
+        <text x="20" y="309" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          with a token
+        </text>
+        <path
+          d="M180 294 H337"
+          fill="none"
+          stroke="#b42318"
+          stroke-width="2"
+          marker-end="url(#aspects-stop)"
+        />
+        <text x="354" y="299" fill="#b42318" font-size="14" font-family="'Young Serif', serif">
+          403 · not a level editor
+        </text>
+        <text x="20" y="353" fill="#2b2522" font-size="15" font-family="'Young Serif', serif">
+          Anyone
+        </text>
+        <text x="20" y="371" fill="#6a5d57" font-size="13" font-family="'Young Serif', serif">
+          with no token
+        </text>
+        <path
+          d="M180 356 H285"
+          fill="none"
+          stroke="#b42318"
+          stroke-width="2"
+          marker-end="url(#aspects-stop)"
+        />
+        <text x="302" y="361" fill="#b42318" font-size="14" font-family="'Young Serif', serif">
+          401 · missing token
+        </text>
+        <path
+          d="M772 213 H810"
+          fill="none"
+          stroke="#6a5d57"
+          stroke-width="1.6"
+          marker-end="url(#aspects-arrow)"
+        />
+        <rect x="812" y="40" width="208" height="346" rx="8" fill="#2b2522" />
+        <text
+          x="828"
+          y="68"
+          fill="#d8ccbf"
+          font-size="12"
+          font-family="'Young Serif', serif"
+          letter-spacing="0.14em"
+        >
+          LOG
+        </text>
+        <text x="828" y="228" fill="#ffffff" font-size="13.5" font-family="'Young Serif', serif">
+          UpdateLevels
+        </text>
+        <text x="828" y="246" fill="#86efac" font-size="13" font-family="'Young Serif', serif">
+          success
+        </text>
+        <text x="828" y="290" fill="#ffffff" font-size="13.5" font-family="'Young Serif', serif">
+          UpdateLevels
+        </text>
+        <text x="828" y="308" fill="#fca5a5" font-size="13" font-family="'Young Serif', serif">
+          failure not-a-level-editor
+        </text>
+        <text x="828" y="352" fill="#ffffff" font-size="13.5" font-family="'Young Serif', serif">
+          UpdateLevels
+        </text>
+        <text x="828" y="370" fill="#fca5a5" font-size="13" font-family="'Young Serif', serif">
+          failure missing-token
+        </text>
+      </svg>
+    </div>
+  </body>
+</html>

@@ -8,6 +8,7 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ### Changed
 
+- Documents ([#509](https://github.com/Hexablock-Suite/hexablock-api/pull/509)): the layer rings show the logos of the main frameworks outside layer 4. The README explains with an image the path of one request and the aspects around a use case, and keeps the list of steps folded below. No file of `src/` changes.
 - Documents ([#508](https://github.com/Hexablock-Suite/hexablock-api/pull/508)): the README is a short guide with a table from question to answer, and its long detail lives in `docs/DEVELOPMENT.md`, `docs/TESTING.md` and `docs/architecture/patterns.md`. The notes of the views moved from the images to `docs/architecture/view-notes.md`, and the layer rings name the main classes of the domain. No file of `src/` changes.
 
 ## [1.0.0] - 2026-12-12

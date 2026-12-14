@@ -55,7 +55,7 @@ Every HTTP error has the same body, [`ErrorDto`](src/adapters/http/error.dto.ts)
 
 The API follows Clean Architecture with four layers. Every source dependency points toward the domain.
 
-<img src="docs/architecture/layers/views/layers-1-rings.png" width="830" alt="The four Clean layers as concentric rings, with each port on the edge of the use cases and the adapter that implements it.">
+<img src="docs/architecture/layers/views/layers-1-rings.png" width="830" alt="The four Clean layers as concentric rings, with each port on the edge of the use cases, the adapter that implements it, and the logos of NestJS, JWT, Swagger, Node.js, Drizzle and PostgreSQL outside.">
 
 | Layer                     | Folder                                     | What lives there                                                                                                               | May import                                         |
 | ------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
@@ -70,11 +70,18 @@ The API follows Clean Architecture with four layers. Every source dependency poi
 
 `POST /v1/progress` syncs the progress of a player:
 
+<img src="docs/architecture/overview/request.png" width="830" alt="The request goes from the app to ProgressController, the aspects, SyncProgressUseCase and PlayerProgress, and DrizzleProgressRepository saves the progress in PostgreSQL.">
+
+<details>
+<summary>The five steps, with their code</summary>
+
 1. **Layer 3:** [`ProgressController`](src/adapters/http/progress.controller.ts) reads the bearer token, and [`ProgressDtoMapper`](src/adapters/http/progress-dto.mapper.ts) turns the body into domain values.
 2. **Layer 2, aspects:** [`LoggingAspect`](src/application/aspects/logging-aspect.ts) times the call, and [`SessionAspect`](src/application/aspects/session-aspect.ts) checks the token and adds the user to the request.
 3. **Layer 2, use case:** [`SyncProgressUseCase`](src/application/progress/sync-progress.use-case.ts) checks each result against its level and asks the `ProgressRepository` port for an update.
 4. **Layer 1:** [`PlayerProgress`](src/domain/progress/player-progress.ts) keeps the best score and the best result of each level.
 5. **Layer 3:** [`DrizzleProgressRepository`](src/adapters/persistence/drizzle-progress-repository.ts) saves the aggregate in one transaction, and the mapper writes the answer.
+
+</details>
 
 [flows.md](docs/architecture/flows.md) draws this flow, the sign-in and the level update as sequence diagrams. [layers.md](docs/architecture/layers.md) gives the place of each piece.
 
@@ -362,6 +369,8 @@ Each principle has one example from the code of the API.
 ## AOP
 
 The aspects are decorators over the `UseCase` port, written without an AOP library. Each aspect implements the same interface as the use case that it wraps, so the use case holds no code of the aspect. The aspects live in [src/application/aspects](src/application/aspects).
+
+<img src="docs/architecture/overview/aspects.png" width="830" alt="LoggingAspect wraps SessionAspect, AuthorizationAspect and UpdateLevels. A player who is no level editor gets 403, a call with no token gets 401, and the log keeps the three calls.">
 
 | Aspect                                                                   | What it does                                                 | Use cases that it wraps   |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------- |
