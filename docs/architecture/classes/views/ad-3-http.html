@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 3 · View 3 of 5</p>
       <h1>HTTP: controllers call input ports, never use case classes</h1>
       <svg
-        viewBox="0 0 1040 982"
+        viewBox="0 0 1040 849"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ad3http-title ad3http-desc"
@@ -262,7 +262,7 @@
         />
         <text
           x="210"
-          y="106"
+          y="112"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -273,26 +273,17 @@
         </text>
         <text
           x="210"
-          y="124"
+          y="130"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           AuthController
         </text>
-        <text
-          x="210"
-          y="138"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="40" y1="148" x2="380" y2="148" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="56" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - register: RegisterUser
@@ -391,8 +382,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-02 · needs a session"
         >
-          API-FR-02 · needs a session
+          needs a session
         </text>
         <line x1="400" y1="148" x2="716" y2="148" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="416" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -463,8 +455,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-04 · update needs a session"
         >
-          API-FR-04 · update needs a session
+          update needs a session
         </text>
         <line x1="736" y1="148" x2="1000" y2="148" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="752" y="164" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -527,8 +520,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-03 · needs a session"
         >
-          API-FR-03 · needs a session
+          needs a session
         </text>
         <line x1="40" y1="432" x2="380" y2="432" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="56" y="448" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -599,7 +593,7 @@
         />
         <text
           x="558"
-          y="390"
+          y="396"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -610,26 +604,17 @@
         </text>
         <text
           x="558"
-          y="408"
+          y="414"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-06"
         >
           HttpErrorFilter
         </text>
-        <text
-          x="558"
-          y="422"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-06
-        </text>
+
         <line x1="400" y1="432" x2="716" y2="432" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="416" y="448" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - logger: Logger
@@ -698,7 +683,7 @@
         />
         <text
           x="868"
-          y="450"
+          y="456"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -709,7 +694,7 @@
         </text>
         <text
           x="868"
-          y="468"
+          y="474"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
@@ -718,17 +703,7 @@
         >
           LevelDto
         </text>
-        <text
-          x="868"
-          y="482"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          DS-6
-        </text>
+
         <line x1="736" y1="492" x2="1000" y2="492" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="752" y="508" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + gameId: string
@@ -749,44 +724,12 @@
         <text x="752" y="596" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + section: FitSectionDto | SortSectionDto
         </text>
-        <!-- Footnote -->
-        <text x="24" y="764" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Each controller holds the input ports of Part 2 as attributes. The Nest and Swagger
-          decorators sit on these classes (API-FR-05).
-        </text>
-        <text x="24" y="780" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          A protected route reads the token with the @BearerToken() decorator of bearer-token.ts and
-          calls a port of protected-ports.ts with the token
-        </text>
-        <text x="24" y="796" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          and the input that its mapper read. SessionAspect of layer 2 checks the token (decision
-          14, #331), on GET /v1/auth/me too:
-        </text>
-        <text x="24" y="812" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthController calls ProtectedGetCurrentUser (#471). LevelDtoMapper builds the common
-          part; the validator of its gameId checks the section (Part 1, view 2).
-        </text>
-        <text x="24" y="828" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthDtoMapper (view 5) and the other DTO mappers translate between DTOs and entities. A
-          controller turns a failed Result into an exception with its status.
-        </text>
-        <text x="24" y="844" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          HttpErrorFilter builds the error body of API-FR-06 for every exception, each HttpException
-          too.
-        </text>
-        <text x="24" y="860" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthDtoMapper builds the RegisterUserRequest and the LoginRequest that RegisterUser and
-          Login take (Part 2, view 4, and the login slice).
-        </text>
-        <text x="24" y="876" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          SessionAspect puts the user of the session in the UpdateLevelsRequest. AuthorizationAspect
-          checks it inside UpdateLevels, and not-a-level-editor becomes a 403 (#180).
-        </text>
+
         <!-- Legend -->
-        <line x1="24" y1="900" x2="1016" y2="900" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
+        <line x1="24" y1="767" x2="1016" y2="767" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="918"
+          y="785"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -796,19 +739,19 @@
         </text>
         <line
           x1="24"
-          y1="936"
+          y1="803"
           x2="52"
-          y2="936"
+          y2="803"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad3http-open)"
         />
-        <text x="60" y="940" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="807" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute across layers, parameter, return, local or new
         </text>
         <rect
           x="24"
-          y="956"
+          y="823"
           width="20"
           height="12"
           rx="2"
@@ -816,12 +759,12 @@
           stroke="rgba(29,78,216,0.40)"
           stroke-width="1"
         />
-        <text x="56" y="965" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="56" y="832" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="166"
-          y="956"
+          y="823"
           width="28"
           height="12"
           rx="2"
@@ -829,12 +772,12 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="202" y="965" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="202" y="832" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <rect
           x="312"
-          y="956"
+          y="823"
           width="28"
           height="12"
           rx="2"
@@ -842,7 +785,7 @@
           stroke="#a99888"
           stroke-width="1"
         />
-        <text x="348" y="965" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="348" y="832" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view
         </text>
       </svg>

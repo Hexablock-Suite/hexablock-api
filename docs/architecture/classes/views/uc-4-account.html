@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 2 · View 4 of 4</p>
       <h1>Account: sign-up, sign-in, token check and current user over three ports</h1>
       <svg
-        viewBox="0 0 1040 1086"
+        viewBox="0 0 1040 905"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uc4account-title uc4account-desc"
@@ -352,7 +352,7 @@
         />
         <text
           x="216"
-          y="122"
+          y="128"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -363,26 +363,17 @@
         </text>
         <text
           x="216"
-          y="140"
+          y="146"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           RegisterUseCase
         </text>
-        <text
-          x="216"
-          y="154"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="64" y1="164" x2="368" y2="164" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="80" y="180" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - users: UserRepository
@@ -487,7 +478,7 @@
         <rect x="64" y="524" width="336" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="232"
-          y="490"
+          y="496"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -498,26 +489,17 @@
         </text>
         <text
           x="232"
-          y="508"
+          y="514"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           LoginUseCase
         </text>
-        <text
-          x="232"
-          y="522"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="64" y1="532" x2="400" y2="532" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="80" y="548" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - users: UserRepository
@@ -639,7 +621,7 @@
         />
         <text
           x="784"
-          y="282"
+          y="288"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -650,26 +632,17 @@
         </text>
         <text
           x="784"
-          y="300"
+          y="306"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01 · decision 14"
         >
           AuthenticateTokenUseCase
         </text>
-        <text
-          x="784"
-          y="314"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01 · decision 14
-        </text>
+
         <line x1="568" y1="324" x2="1000" y2="324" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="584" y="340" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - tokens: TokenIssuer
@@ -731,7 +704,7 @@
         />
         <text
           x="816"
-          y="666"
+          y="672"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -742,7 +715,7 @@
         </text>
         <text
           x="816"
-          y="684"
+          y="690"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
@@ -751,17 +724,7 @@
         >
           GetCurrentUserUseCase
         </text>
-        <text
-          x="816"
-          y="698"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          SES-06 · decision 14
-        </text>
+
         <line x1="640" y1="708" x2="992" y2="708" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <line x1="640" y1="716" x2="992" y2="716" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="656" y="732" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -791,66 +754,12 @@
         <text x="667" y="634" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           GetCurrentUser
         </text>
-        <!-- Footnote -->
-        <text x="24" y="820" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The port names say what the use case asks for, not how it travels, so no port couples a
-          use case to a technology.
-        </text>
-        <text x="24" y="836" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          SessionAspect calls the AuthenticateToken input port and never TokenIssuer (decision 14,
-          #331). A null from verify() becomes a failed Result;
-        </text>
-        <text x="24" y="852" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          a token whose user exists() does not find gets the same failure (#137). The border turns
-          it into a 401. Part 3, view 4, implements the two driver ports.
-        </text>
-        <text x="24" y="868" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PasswordHasher carries domain types (decision 15): hash() takes a Password and gives a
-          PasswordHash. It extends PasswordVerifier, an interface of layer 1, which gives it
-        </text>
-        <text x="24" y="884" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          verify(attempt, hash) (decision 16). LoginUseCase passes the port to
-          User.passwordMatches(), and RegisterUseCase builds the user with User.register(). No use
-          case reads
-        </text>
-        <text x="24" y="900" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          a part of the User: TokenIssuer.issue() takes the User, and its adapter receives the id
-          that the User delivers. The typed password is a PasswordAttempt (Part 1, view 3).
-        </text>
-        <text x="24" y="916" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Each lollipop is an input port that binds UseCase (Part 2, view 1), for example Login =
-          UseCase&lt;LoginRequest, Result&lt;SessionToken, LoginProblem&gt;&gt;.
-        </text>
-        <text x="24" y="932" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Each problem has a kind, so LoggingAspect can wrap each port: LoginProblem is { kind:
-          'invalid-credentials' } and TokenProblem { kind: 'invalid-token' } (#104).
-        </text>
-        <text x="24" y="948" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Each request carries domain values that AuthDtoMapper builds (#105): RegisterUserRequest a
-          Username and a Password, LoginRequest a UsernameAttempt and a PasswordAttempt.
-        </text>
-        <text x="24" y="964" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          At sign-up, a broken value stops in the mapper; at sign-in, LoginUseCase answers for it
-          (#332). So no use case takes a primitive, and RegisterProblem is only { kind:
-          'username-taken' }.
-        </text>
-        <text x="24" y="980" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          GetCurrentUserUseCase holds no port: SessionAspect wraps it on GET /v1/auth/me and gives
-          it the user that the token check found, so the controller decides no session failure
-          (#471).
-        </text>
+
         <!-- Legend -->
-        <line
-          x1="24"
-          y1="1004"
-          x2="1016"
-          y2="1004"
-          stroke="rgba(43,37,34,0.10)"
-          stroke-width="0.8"
-        />
+        <line x1="24" y1="823" x2="1016" y2="823" stroke="rgba(43,37,34,0.10)" stroke-width="0.8" />
         <text
           x="24"
-          y="1022"
+          y="841"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -860,31 +769,31 @@
         </text>
         <line
           x1="24"
-          y1="1040"
+          y1="859"
           x2="52"
-          y2="1040"
+          y2="859"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#uc4account-open)"
         />
-        <text x="60" y="1044" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="863" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute across layers, parameter, return, local or new
         </text>
         <line
           x1="330"
-          y1="1040"
+          y1="859"
           x2="358"
-          y2="1040"
+          y2="859"
           stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#uc4account-triangle)"
         />
-        <text x="366" y="1044" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="366" y="863" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Inheritance
         </text>
         <rect
           x="24"
-          y="1060"
+          y="879"
           width="20"
           height="12"
           rx="2"
@@ -892,12 +801,12 @@
           stroke="rgba(126,34,206,0.40)"
           stroke-width="1"
         />
-        <text x="56" y="1069" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="56" y="888" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="166"
-          y="1060"
+          y="879"
           width="28"
           height="12"
           rx="2"
@@ -905,12 +814,12 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="202" y="1069" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="202" y="888" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
-        <line x1="312" y1="1066" x2="328" y2="1066" stroke="#2b2522" stroke-width="1" />
-        <circle cx="333" cy="1066" r="5" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
-        <text x="348" y="1069" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <line x1="312" y1="885" x2="328" y2="885" stroke="#2b2522" stroke-width="1" />
+        <circle cx="333" cy="885" r="5" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+        <text x="348" y="888" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Lollipop · input port
         </text>
       </svg>

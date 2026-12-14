@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Use case slice 2 of 3</p>
       <h1>Login: one sign-in request through three layers</h1>
       <svg
-        viewBox="0 0 1240 1686"
+        viewBox="0 0 1240 1469"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="flow2login-title flow2login-desc"
@@ -163,7 +163,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          Aggregate · User · decision 16
+          Aggregate · User
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- AuthController uses AuthDtoMapper: use (#105) -->
@@ -590,8 +590,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-01 · src/adapters/jwt/"
         >
-          API-FR-01 · src/adapters/jwt/
+          src/adapters/jwt/
         </text>
         <line x1="900" y1="116" x2="1192" y2="116" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="916" y="132" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -645,8 +646,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-01 · src/adapters/persistence/"
         >
-          API-FR-01 · src/adapters/persistence/
+          src/adapters/persistence/
         </text>
         <line x1="48" y1="300" x2="388" y2="300" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="64" y="316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -686,7 +688,7 @@
         />
         <text
           x="590"
-          y="258"
+          y="264"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -697,26 +699,17 @@
         </text>
         <text
           x="590"
-          y="276"
+          y="282"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           AuthController
         </text>
-        <text
-          x="590"
-          y="290"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="420" y1="300" x2="760" y2="300" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="436" y="316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - register: RegisterUser
@@ -751,7 +744,7 @@
         />
         <text
           x="980"
-          y="258"
+          y="264"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -762,26 +755,17 @@
         </text>
         <text
           x="980"
-          y="276"
+          y="282"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           AuthDtoMapper
         </text>
-        <text
-          x="980"
-          y="290"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="820" y1="300" x2="1140" y2="300" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="836" y="316" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRegisterRequest(body: unknown):
@@ -895,7 +879,7 @@
         <rect x="300" y="688" width="340" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="470"
-          y="654"
+          y="660"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -906,26 +890,17 @@
         </text>
         <text
           x="470"
-          y="672"
+          y="678"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01"
         >
           LoginUseCase
         </text>
-        <text
-          x="470"
-          y="686"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01
-        </text>
+
         <line x1="300" y1="696" x2="640" y2="696" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="316" y="712" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - users: UserRepository
@@ -1338,71 +1313,19 @@
         <text x="958" y="1332" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           ValueReceiver&lt;string&gt;): void
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1384" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          One sign-in request crosses the layers from the top down. The sign-in route needs no
-          session, because the player has no token yet (API-FR-01).
-        </text>
-        <text x="24" y="1400" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthController asks AuthDtoMapper for a LoginRequest: a UsernameAttempt and a
-          PasswordAttempt that the mapper builds from the body (#105).
-        </text>
-        <text x="24" y="1416" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthController calls the Login input port. LoginUseCase asks the username attempt for the
-          Username with toUsername().
-        </text>
-        <text x="24" y="1432" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          A name that breaks its rule, or a password attempt that isLongerThanAnyPassword(), gets
-          the 401 of a wrong password before any port call (#332).
-        </text>
-        <text x="24" y="1448" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Then it finds the User by username through UserRepository and asks it passwordMatches()
-          with the attempt and the PasswordHasher port.
-        </text>
-        <text x="24" y="1464" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The User passes the attempt and its own hash to verify(), so the use case reads no field
-          of the User. PasswordVerifier is an interface of the domain;
-        </text>
-        <text x="24" y="1480" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PasswordHasher extends it, so verify() shows only there (decision 16). Then the use case
-          gives the User to TokenIssuer.issue(), and JwtTokenIssuer receives
-        </text>
-        <text x="24" y="1496" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          the id that the User delivers. The use case holds only the three ports; AppModule binds
-          them to the three adapters (Part 3, views 2 and 4). The register
-        </text>
-        <text x="24" y="1512" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          attribute serves RegisterUseCase, and currentUser serves GET /v1/auth/me («Other use
-          cases» in flows.md). A wrong password gives a failed Result.
-        </text>
-        <text x="24" y="1528" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          findByUsername() also returns a User, issue() takes one, and passwordMatches() and
-          verify() take the PasswordAttempt; the view draws no extra line for them.
-        </text>
-        <text x="24" y="1544" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          View 3 of Part 1 draws the UserReceiver of the delivery and the lines of the
-          PasswordAttempt. The sequence diagram of this use case is in flows.md.
-        </text>
-        <text x="24" y="1560" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Login binds UseCase&lt;LoginRequest, Result&lt;SessionToken, LoginProblem&gt;&gt;
-          (decision 7), and LoginProblem is { kind: 'invalid-credentials' } for a broken or unknown
-          username and a wrong password (#104, #332).
-        </text>
-        <text x="24" y="1576" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The dashed Aggregate frame marks the boundary of User. View 3 of Part 1 draws its members.
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1604"
+          y1="1387"
           x2="1216"
-          y2="1604"
+          y2="1387"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1622"
+          y="1405"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1412,45 +1335,45 @@
         </text>
         <line
           x1="24"
-          y1="1640"
+          y1="1423"
           x2="52"
-          y2="1640"
+          y2="1423"
           stroke="#2b2522"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#flow2login-triangle)"
         />
-        <text x="60" y="1644" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1427" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Realization
         </text>
         <line
           x1="128"
-          y1="1640"
+          y1="1423"
           x2="156"
-          y2="1640"
+          y2="1423"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#flow2login-open)"
         />
-        <text x="164" y="1644" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="164" y="1427" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
         <line
           x1="400"
-          y1="1640"
+          y1="1423"
           x2="428"
-          y2="1640"
+          y2="1423"
           stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#flow2login-triangle)"
         />
-        <text x="436" y="1644" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="436" y="1427" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Inheritance
         </text>
 
         <rect
           x="24"
-          y="1660"
+          y="1443"
           width="20"
           height="12"
           rx="2"
@@ -1460,7 +1383,7 @@
         />
         <rect
           x="48"
-          y="1660"
+          y="1443"
           width="20"
           height="12"
           rx="2"
@@ -1470,7 +1393,7 @@
         />
         <rect
           x="72"
-          y="1660"
+          y="1443"
           width="20"
           height="12"
           rx="2"
@@ -1478,12 +1401,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="104" y="1669" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="104" y="1452" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · Clean layers 3, 2 and 1, outer on top
         </text>
         <rect
           x="352"
-          y="1660"
+          y="1443"
           width="28"
           height="12"
           rx="2"
@@ -1491,12 +1414,12 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="388" y="1669" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="388" y="1452" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <rect
           x="520"
-          y="1660"
+          y="1443"
           width="28"
           height="12"
           rx="2"
@@ -1505,7 +1428,7 @@
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
-        <text x="556" y="1669" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="556" y="1452" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Aggregate frame · root and its members
         </text>
       </svg>

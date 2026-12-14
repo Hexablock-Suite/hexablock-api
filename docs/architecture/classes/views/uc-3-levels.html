@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 2 · View 3 of 4</p>
       <h1>Levels: read them, and check every level before an update</h1>
       <svg
-        viewBox="0 0 1040 1108"
+        viewBox="0 0 1040 959"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="uc3levels-title uc3levels-desc"
@@ -90,12 +90,12 @@
           (#182), wraps UpdateLevels and holds the LevelEditors value object of layer 1, the user
           ids of the configuration; it fails with not-a-level-editor for any other user id of the
           request before the use case runs, so an empty list lets no account update (#145, #180). A
-          footnote names LevelDtoMapper, which builds the levels of the UpdateLevelsRequest,
-          SessionAspect, which adds the user id (#331), and LevelRowMapper, which restores each
-          stored row through LevelValidators. The footnote says that the stored state decides the
-          version rule through replaceWith(), which gives older-version or changed-content, and that
-          a batch with one level twice gives repeated-level to each entry after the first (#293,
-          #305).
+          note of view-notes.md names LevelDtoMapper, which builds the levels of the
+          UpdateLevelsRequest, SessionAspect, which adds the user id (#331), and LevelRowMapper,
+          which restores each stored row through LevelValidators. A note of view-notes.md says that
+          the stored state decides the version rule through replaceWith(), which gives older-version
+          or changed-content, and that a batch with one level twice gives repeated-level to each
+          entry after the first (#293, #305).
         </desc>
         <defs>
           <marker
@@ -189,7 +189,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          OUTPUT PORTS · §3.4 · Q10
+          OUTPUT PORTS
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- GetLevelsUseCase holds LevelLister: use (#193) -->
@@ -451,7 +451,7 @@
         />
         <text
           x="252"
-          y="138"
+          y="144"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -462,26 +462,17 @@
         </text>
         <text
           x="252"
-          y="156"
+          y="162"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-04"
         >
           GetLevelsUseCase
         </text>
-        <text
-          x="252"
-          y="170"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-04
-        </text>
+
         <line x1="64" y1="180" x2="440" y2="180" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="80" y="196" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levels: LevelLister
@@ -505,7 +496,7 @@
         <rect x="64" y="356" width="464" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="296"
-          y="322"
+          y="328"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -516,26 +507,17 @@
         </text>
         <text
           x="296"
-          y="340"
+          y="346"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-04 · Q4"
         >
           UpdateLevelsUseCase
         </text>
-        <text
-          x="296"
-          y="354"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-04 · Q4
-        </text>
+
         <line x1="64" y1="364" x2="528" y2="364" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="80" y="380" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - levels: LevelUpdater
@@ -665,8 +647,9 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
           letter-spacing="0.08em"
+          data-requirement="API-FR-04 · DS-6 · one per aggregate · four roles · #193"
         >
-          API-FR-04 · DS-6 · one per aggregate · four roles · #193
+          one per aggregate · four roles
         </text>
         <!-- Class: LevelHolder (PART 2 · VIEW 2): the role of a use case of view 2.2 -->
         <rect
@@ -747,26 +730,17 @@
         />
         <text
           x="412"
-          y="494"
+          y="500"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-04 · API-FR-06"
         >
           Result
         </text>
-        <text
-          x="412"
-          y="508"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-04 · API-FR-06
-        </text>
+
         <line x1="300" y1="524" x2="524" y2="524" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="316" y="540" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + ok: boolean
@@ -906,7 +880,7 @@
           text-anchor="middle"
           letter-spacing="0.08em"
         >
-          #180 · wraps UpdateLevels · Q4
+          wraps UpdateLevels
         </text>
         <line x1="560" y1="544" x2="900" y2="544" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="576" y="560" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
@@ -932,7 +906,7 @@
         />
         <text
           x="552"
-          y="706"
+          y="712"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -943,7 +917,7 @@
         </text>
         <text
           x="552"
-          y="724"
+          y="730"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
@@ -952,17 +926,7 @@
         >
           LevelEditors
         </text>
-        <text
-          x="552"
-          y="738"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          #145 · Q4
-        </text>
+
         <line x1="416" y1="748" x2="688" y2="748" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="432" y="764" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           - ids: readonly UserId[]
@@ -1068,57 +1032,20 @@
         <text x="91" y="286" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           UpdateLevels
         </text>
-        <!-- Footnote -->
-        <text x="24" y="852" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          UpdateLevelsUseCase checks every level before it saves any. A level that fails its check,
-          such as a Fit level that fails A5, leaves the stored levels unchanged (API-FR-04).
-        </text>
-        <text x="24" y="868" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          It returns InvalidLevels in a failed Result, never as an exception: one problem per broken
-          level, with its gameId and levelId. LevelsController turns it into a 400 (API-FR-06).
-        </text>
-        <text x="24" y="884" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Q4 (#145, #180): AuthorizationAspect wraps UpdateLevels and lets only a user id in
-          LevelEditors reach it; an empty list lets no one. Another account gets not-a-level-editor.
-        </text>
-        <text x="24" y="900" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelUpdater.update() saves one level per transaction, under a lock of its gameId and
-          levelId.
-        </text>
-        <text x="24" y="916" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Its LevelChange gets the stored level, absent, valid or broken (#147), and the incoming
-          level runs decideReplace(), the version rule of S3-10 (#174).
-        </text>
-        <text x="24" y="932" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          In layer 3, LevelDtoMapper builds the levels of the UpdateLevelsRequest (Part 3, view 5),
-          SessionAspect adds the UserId, and LevelRowMapper restores each stored row (Part 3, view
-          2).
-        </text>
-        <text x="24" y="948" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelRepository is the one repository of the LevelDefinition aggregate. It extends one
-          role per use case, so no use case sees an operation it does not call (decision 23, #193).
-        </text>
-        <text x="24" y="964" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The stored state decides through replaceWith(): a lower version gives older-version, and
-          an equal version with other content gives changed-content (#293, #305).
-        </text>
-        <text x="24" y="980" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          A batch that holds one level twice gives repeated-level to each entry after the first, and
-          no level of that batch is saved (API-FR-04, #305).
-        </text>
-        <!-- Legend: moved down 64 for the footnote lines of #193 and #305 -->
+
+        <!-- Legend -->
         <g transform="translate(0,64)">
           <line
             x1="24"
-            y1="940"
+            y1="791"
             x2="1016"
-            y2="940"
+            y2="791"
             stroke="rgba(43,37,34,0.10)"
             stroke-width="0.8"
           />
           <text
             x="24"
-            y="958"
+            y="809"
             fill="#6a5d57"
             font-size="8"
             font-family="'Young Serif', serif"
@@ -1128,19 +1055,19 @@
           </text>
           <line
             x1="24"
-            y1="976"
+            y1="827"
             x2="52"
-            y2="976"
+            y2="827"
             stroke="#6a5d57"
             stroke-width="1"
             marker-end="url(#uc3levels-open)"
           />
-          <text x="60" y="980" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="831" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Use · attribute across layers, parameter, return, local or new
           </text>
           <rect
             x="24"
-            y="996"
+            y="847"
             width="20"
             height="12"
             rx="2"
@@ -1150,7 +1077,7 @@
           />
           <rect
             x="48"
-            y="996"
+            y="847"
             width="20"
             height="12"
             rx="2"
@@ -1158,24 +1085,24 @@
             stroke="rgba(180,83,9,0.45)"
             stroke-width="1"
           />
-          <text x="80" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="80" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Zones · Clean layers, outer on top
           </text>
           <rect
             x="264"
-            y="996"
+            y="847"
             width="28"
             height="12"
             rx="2"
             fill="rgba(106,93,87,0.10)"
             stroke="none"
           />
-          <text x="300" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="300" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Plate · group
           </text>
           <rect
             x="470"
-            y="996"
+            y="847"
             width="28"
             height="12"
             rx="2"
@@ -1183,12 +1110,12 @@
             stroke="#b03a24"
             stroke-width="1"
           />
-          <text x="506" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="506" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Red · focal class
           </text>
           <rect
             x="616"
-            y="996"
+            y="847"
             width="28"
             height="12"
             rx="2"
@@ -1197,17 +1124,17 @@
             stroke-width="0.8"
             stroke-dasharray="4,3"
           />
-          <text x="652" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="652" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Corner box · type parameters
           </text>
-          <line x1="808" y1="1002" x2="824" y2="1002" stroke="#2b2522" stroke-width="1" />
-          <circle cx="829" cy="1002" r="5" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
-          <text x="844" y="1005" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <line x1="808" y1="853" x2="824" y2="853" stroke="#2b2522" stroke-width="1" />
+          <circle cx="829" cy="853" r="5" fill="#ffffff" stroke="#2b2522" stroke-width="1" />
+          <text x="844" y="856" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Lollipop · input port
           </text>
           <rect
             x="24"
-            y="1018"
+            y="869"
             width="28"
             height="12"
             rx="2"
@@ -1215,20 +1142,20 @@
             stroke="#a99888"
             stroke-width="1"
           />
-          <text x="60" y="1027" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="60" y="878" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Reference box · detailed in another view
           </text>
           <!-- Legend: generalization (#193) -->
           <line
             x1="248"
-            y1="1024"
+            y1="875"
             x2="280"
-            y2="1024"
+            y2="875"
             stroke="#2b2522"
             stroke-width="1"
             marker-end="url(#uc3levels-triangle)"
           />
-          <text x="288" y="1027" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+          <text x="288" y="878" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
             Hollow triangle · generalization, a port extends a role
           </text>
         </g>

@@ -65,7 +65,7 @@
       <p class="eyebrow">Sequence diagram · Use case 3 of 3</p>
       <h1>Update levels: one guarded request and the section factories</h1>
       <svg
-        viewBox="0 0 1240 1696"
+        viewBox="0 0 1240 1495"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="seq3updatelevels-title seq3updatelevels-desc"
@@ -94,11 +94,12 @@
           gives the Fit path: FitLevelValidator finds the Topology of the level in Topologies, and
           FitSection checks A5 on it; a topology with no entry gives unknown-topology. The same note
           gives the Sort path: SortLevelValidator asks SortSection.of(raw) to check the radius, the
-          goals, the source and the stars. The footnote names the LevelOrder, LevelVersion and
-          Coordinate values that the request carries, and GetLevels, which only calls
-          LevelLister.list(). The footnote also says that LevelDefinition is an entity and the
-          aggregate root of one level with private fields, that FitSection and SortSection are value
-          objects, and that LevelValidator and its validators form a Factory Method.
+          goals, the source and the stars. A note of view-notes.md names the LevelOrder,
+          LevelVersion and Coordinate values that the request carries, and GetLevels, which only
+          calls LevelLister.list(). A note of view-notes.md also says that LevelDefinition is an
+          entity and the aggregate root of one level with private fields, that FitSection and
+          SortSection are value objects, and that LevelValidator and its validators form a Factory
+          Method.
         </desc>
         <defs>
           <marker
@@ -1064,7 +1065,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          HTTP 401 · error body (API-FR-06)
+          HTTP 401 · error body
         </text>
         <!-- Reply: invalid-input -->
         <line
@@ -1108,7 +1109,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          HTTP 400 · error body (API-FR-06)
+          HTTP 400 · error body
         </text>
         <!-- Message: UpdateLevels.execute(request), from SessionAspect, which adds the userId -->
         <line
@@ -1226,7 +1227,7 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          HTTP 403 · ErrorDto (API-FR-06)
+          HTTP 403 · ErrorDto
         </text>
         <!-- Message: execute(request), from the aspect to the use case (#180) -->
         <line
@@ -1340,7 +1341,7 @@
           then FitSection.of(raw,
         </text>
         <text x="1089.5" y="783" fill="#2b2522" font-size="7.5" font-family="'Young Serif', serif">
-          topology) checks A5.
+          topology) checks the witness.
         </text>
         <text x="1089.5" y="794" fill="#6a5d57" font-size="7.5" font-family="'Young Serif', serif">
           no entry: unknown-topology
@@ -1680,70 +1681,21 @@
           font-family="'Young Serif', serif"
           text-anchor="middle"
         >
-          HTTP 400 · ErrorDto (API-FR-06)
+          HTTP 400 · ErrorDto
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1412" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Time runs down. Each header names the layer of its class, in the zone colors of layers.md.
-          A call through a port names the port, for example
-        </text>
-        <text x="24" y="1428" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelUpdater.update(): UpdateLevelsUseCase holds only LevelUpdater, its role of the
-          LevelRepository port (#193), and AppModule binds that port to DrizzleLevelRepository. The
-          LevelValidator lifeline is
-        </text>
-        <text x="24" y="1444" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          the validator that LevelValidators finds with GameId.equals() for the gameId of the level:
-          FitLevelValidator or SortLevelValidator. It creates the
-        </text>
-        <text x="24" y="1460" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          section, the section checks its own shape and holds its rules, and LevelValidators builds
-          the level with LevelDefinition.of(), so no unchecked level exists.
-        </text>
-        <text x="24" y="1476" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The use case saves nothing while any level has a problem (API-FR-04). Then it calls
-          update() once per level, and each level is saved in its own transaction (#80).
-        </text>
-        <text x="24" y="1492" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          A lower version fails in update() with older-version, and the 400 lists it. flows.md holds
-          the class view with the same names and the routes.
-        </text>
-        <text x="24" y="1508" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelDtoMapper builds the LevelOrder and the LevelVersion of each level, and
-          FitSection.of() builds one Coordinate per cell. Part 1, view 5 draws these value objects.
-        </text>
-        <text x="24" y="1524" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          GetLevels has no sequence of its own: GetLevelsUseCase only calls LevelLister.list()
-          («Other use cases» in flows.md).
-        </text>
-        <text x="24" y="1540" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelDefinition is an «entity» and the «aggregate root» of one level, and it keeps its
-          fields private. FitSection and SortSection are value objects.
-        </text>
-        <text x="24" y="1556" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelValidator and its validators (FitLevelValidator, SortLevelValidator) form a Factory
-          Method.
-        </text>
-        <text x="24" y="1572" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          AuthorizationAspect checks the UserId of the request before the use case runs; an account
-          outside LevelEditors gets a 403, and the API saves nothing (#145, #180, decision 18).
-        </text>
-        <text x="24" y="1588" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          SessionAspect checks the session first (#331), then a malformed body gets a 400.
-          LoggingAspect wraps SessionAspect and is not drawn (Part 3, view 4).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1616"
+          y1="1415"
           x2="1216"
-          y2="1616"
+          y2="1415"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1634"
+          y="1433"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1753,44 +1705,44 @@
         </text>
         <line
           x1="24"
-          y1="1652"
+          y1="1451"
           x2="52"
-          y2="1652"
+          y2="1451"
           stroke="#2b2522"
           stroke-width="1"
           marker-end="url(#seq3updatelevels-filled)"
         />
-        <text x="60" y="1656" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1455" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Call · synchronous message
         </text>
         <line
           x1="196"
-          y1="1652"
+          y1="1451"
           x2="224"
-          y2="1652"
+          y2="1451"
           stroke="#6a5d57"
           stroke-width="1"
           stroke-dasharray="5,4"
           marker-end="url(#seq3updatelevels-open)"
         />
-        <text x="232" y="1656" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="232" y="1455" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Reply · dashed, open arrowhead
         </text>
         <rect
           x="392"
-          y="1644"
+          y="1443"
           width="10"
           height="16"
           fill="#ffffff"
           stroke="#2b2522"
           stroke-width="1"
         />
-        <text x="410" y="1656" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="410" y="1455" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Activation · the object runs
         </text>
         <rect
           x="548"
-          y="1646"
+          y="1445"
           width="28"
           height="12"
           rx="2"
@@ -1798,12 +1750,12 @@
           stroke="#6a5d57"
           stroke-width="1"
         />
-        <text x="584" y="1656" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="584" y="1455" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Fragment · alt, loop or break with a guard; ref · a flow that another view details
         </text>
         <rect
           x="24"
-          y="1672"
+          y="1471"
           width="20"
           height="12"
           rx="2"
@@ -1813,7 +1765,7 @@
         />
         <rect
           x="48"
-          y="1672"
+          y="1471"
           width="20"
           height="12"
           rx="2"
@@ -1823,7 +1775,7 @@
         />
         <rect
           x="72"
-          y="1672"
+          y="1471"
           width="20"
           height="12"
           rx="2"
@@ -1831,12 +1783,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="104" y="1681" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="104" y="1480" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Lifeline header · layer 3, 2 or 1 of its class
         </text>
         <rect
           x="352"
-          y="1672"
+          y="1471"
           width="28"
           height="12"
           rx="1"
@@ -1844,16 +1796,16 @@
           stroke="#2b2522"
           stroke-width="1"
         />
-        <text x="388" y="1681" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="388" y="1480" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Frame · sd names the interaction; a message on its left edge enters or leaves the API
         </text>
         <path
-          d="M788 1672 L804 1672 L808 1676 L808 1684 L788 1684 Z"
+          d="M788 1471 L804 1471 L808 1475 L808 1483 L788 1483 Z"
           fill="#ffffff"
           stroke="#6a5d57"
           stroke-width="1"
         />
-        <text x="816" y="1681" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="816" y="1480" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Note · a comment on a lifeline
         </text>
       </svg>

@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 1 · View 3 of 5</p>
       <h1>User: one aggregate root and its credential values</h1>
       <svg
-        viewBox="0 0 1040 1458"
+        viewBox="0 0 1040 1197"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="domain3user-title domain3user-desc"
@@ -146,7 +146,7 @@
           font-family="'Young Serif', serif"
           letter-spacing="0.14em"
         >
-          Aggregate · User · decision 16
+          Aggregate · User
         </text>
         <!-- Relationships (drawn before boxes) -->
         <!-- User holds id: UserId: use with role and multiplicity, no diamond, because a value object is no internal entity (decision 13) -->
@@ -848,7 +848,7 @@
         />
         <text
           x="188"
-          y="558"
+          y="564"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -859,26 +859,17 @@
         </text>
         <text
           x="188"
-          y="576"
+          y="582"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01 · decision 16"
         >
           UserReceiver
         </text>
-        <text
-          x="188"
-          y="590"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01 · decision 16
-        </text>
+
         <line x1="56" y1="600" x2="320" y2="600" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="72" y="616" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + receive(id: UserId, username: Username,
@@ -1215,84 +1206,19 @@
         >
           T extends Ordered&lt;T&gt;
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1112" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          User is an aggregate root (decision 16): an account signs in only with its own
-          credentials. Two users are the same user when they have the same UserId. Its three fields
-          are private
-        </text>
-        <text x="24" y="1128" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          value objects, equal by value. The constructor is private: register() creates a new user,
-          and restore() builds a stored one again. deliverTo() gives the three values to a
-          UserReceiver, and
-        </text>
-        <text x="24" y="1144" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          restore() takes them back. Only the border receives them: UserRowMapper for the row,
-          JwtTokenIssuer for the token subject. passwordMatches() passes the hash of the user to a
-        </text>
-        <text x="24" y="1160" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PasswordVerifier, so no use case reads the hash. PasswordVerifier is an interface of the
-          domain. The PasswordHasher port of layer 2 extends it (Part 2, view 4), and its adapter
-          does
-        </text>
-        <text x="24" y="1176" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          the check. Username.key is the name in lower case; collidesWith() tells if two names have
-          the same key (#100). Username and Password check their own limits in create(). Password
-        </text>
-        <text x="24" y="1192" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          is the plain text that a new user chooses. AuthDtoMapper creates it, and RegisterUseCase
-          hashes it through PasswordHasher, and User keeps only the PasswordHash.
-        </text>
-        <text x="24" y="1208" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          PasswordAttempt is the text that a player types at sign-in: it has no length rule, so a
-          wrong password of any length costs one check. Sign-in asks isLongerThanAnyPassword()
-        </text>
-        <text x="24" y="1224" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          before any hash work. Its text is an ECMAScript private field, so no log and no JSON shows
-          it. Each value is private (decision 15): deliverTo() and deliverKeyTo() deliver it to a
-        </text>
-        <text x="24" y="1240" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          mapper, a repository or an adapter. No operation returns it. Each factory returns a Result
-          with the code of a broken rule; PasswordAttempt.of() cannot fail, so it returns the value
-        </text>
-        <text x="24" y="1256" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          itself. Each length limit is a Range&lt;CharacterCount&gt; (#99): USERNAME_LENGTH (3 to
-          32) and PASSWORD_LENGTH (8 to 128). The bound class binds T of the template
-        </text>
-        <text x="24" y="1272" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          Range&lt;T&gt; to CharacterCount. Range&lt;T&gt; asks its values isAfter() and equals() of
-          Ordered&lt;T&gt;, which CharacterCount implements, so no number order crosses the range.
-          Range.of()
-        </text>
-        <text x="24" y="1288" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          takes only the two bounds. CharacterCount counts code points, so an emoji is one
-          character. Username, Password and PasswordAttempt count their text with
-        </text>
-        <text x="24" y="1304" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          CharacterCount.ofText(); the view draws no line for it. No use line joins Range and
-          CharacterCount: range.ts does not import CharacterCount, and the «bind» caption names it
-          as
-        </text>
-        <text x="24" y="1320" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          the type argument of T (#224). UsernameAttempt is the text that a player types as the
-          username at sign-in (#332). It can break the rule of Username, so its factory cannot fail
-        </text>
-        <text x="24" y="1336" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          either. toUsername() asks Username.create(), the one home of the rule, and LoginUseCase
-          answers invalid-credentials for a broken one.
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1376"
+          y1="1115"
           x2="1016"
-          y2="1376"
+          y2="1115"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1394"
+          y="1133"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -1302,22 +1228,22 @@
         </text>
         <line
           x1="24"
-          y1="1412"
+          y1="1151"
           x2="52"
-          y2="1412"
+          y2="1151"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#domain3user-open)"
         />
-        <text x="60" y="1416" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1155" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute, parameter, return, local or new
         </text>
-        <text x="300" y="1416" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="300" y="1155" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Underlined member · static
         </text>
         <rect
           x="24"
-          y="1432"
+          y="1171"
           width="20"
           height="12"
           rx="2"
@@ -1325,12 +1251,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="56" y="1441" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="56" y="1180" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zone · Clean layer
         </text>
         <rect
           x="166"
-          y="1432"
+          y="1171"
           width="28"
           height="12"
           rx="2"
@@ -1338,12 +1264,12 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="202" y="1441" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="202" y="1180" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <rect
           x="332"
-          y="1432"
+          y="1171"
           width="28"
           height="12"
           rx="2"
@@ -1352,12 +1278,12 @@
           stroke-width="0.8"
           stroke-dasharray="4,3"
         />
-        <text x="368" y="1441" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="368" y="1180" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Corner box · type parameters
         </text>
         <rect
           x="520"
-          y="1432"
+          y="1171"
           width="28"
           height="12"
           rx="2"
@@ -1366,7 +1292,7 @@
           stroke-width="1.25"
           stroke-dasharray="9,4"
         />
-        <text x="556" y="1441" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="556" y="1180" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Aggregate frame · root and its members
         </text>
       </svg>

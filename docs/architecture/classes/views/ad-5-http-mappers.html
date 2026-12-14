@@ -65,7 +65,7 @@
       <p class="eyebrow">Class diagram · Part 3 · View 5 of 5</p>
       <h1>HTTP mappers: the controllers translate between DTOs and entities</h1>
       <svg
-        viewBox="0 0 1040 1386"
+        viewBox="0 0 1040 1269"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-labelledby="ad5httpmappers-title ad5httpmappers-desc"
@@ -417,7 +417,7 @@
         />
         <text
           x="772"
-          y="90"
+          y="96"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -428,26 +428,17 @@
         </text>
         <text
           x="772"
-          y="108"
+          y="114"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-01 · API-FR-06"
         >
           AuthDtoMapper
         </text>
-        <text
-          x="772"
-          y="122"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-01 · API-FR-06
-        </text>
+
         <line x1="560" y1="132" x2="984" y2="132" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="576" y="148" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRegisterRequest(body: unknown):
@@ -548,7 +539,7 @@
         <rect x="64" y="428" width="376" height="8" fill="rgba(176,58,36,0.10)" />
         <text
           x="252"
-          y="394"
+          y="400"
           fill="#2b2522"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -559,26 +550,17 @@
         </text>
         <text
           x="252"
-          y="412"
+          y="418"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-02"
         >
           ProgressDtoMapper
         </text>
-        <text
-          x="252"
-          y="426"
-          fill="#2b2522"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-02
-        </text>
+
         <line x1="64" y1="436" x2="440" y2="436" stroke="rgba(176,58,36,0.40)" stroke-width="1" />
         <text x="80" y="452" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRequest(body: unknown):
@@ -614,7 +596,7 @@
         />
         <text
           x="772"
-          y="394"
+          y="400"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -625,26 +607,17 @@
         </text>
         <text
           x="772"
-          y="412"
+          y="418"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-04 · API-FR-06"
         >
           LevelDtoMapper
         </text>
-        <text
-          x="772"
-          y="426"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-04 · API-FR-06
-        </text>
+
         <line x1="560" y1="436" x2="984" y2="436" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="576" y="452" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toRequest(body: unknown): Result&lt;UpdateLevelsInput, InvalidInput&gt;
@@ -704,7 +677,7 @@
         />
         <text
           x="828"
-          y="658"
+          y="664"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -715,26 +688,17 @@
         </text>
         <text
           x="828"
-          y="676"
+          y="682"
           fill="#2b2522"
           font-size="12"
           font-weight="600"
           font-family="'Young Serif', serif"
           text-anchor="middle"
+          data-requirement="API-FR-03 · API-FR-06"
         >
           LeaderboardDtoMapper
         </text>
-        <text
-          x="828"
-          y="690"
-          fill="#6a5d57"
-          font-size="8"
-          font-family="'Young Serif', serif"
-          text-anchor="middle"
-          letter-spacing="0.08em"
-        >
-          API-FR-03 · API-FR-06
-        </text>
+
         <line x1="672" y1="700" x2="984" y2="700" stroke="rgba(0,0,0,0.22)" stroke-width="1" />
         <text x="688" y="716" fill="#2b2522" font-size="9" font-family="'Young Serif', serif">
           + toGlobalQuery(gameId: string):
@@ -887,49 +851,19 @@
         >
           TSection
         </text>
-        <!-- Footnote -->
-        <text x="24" y="1184" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          The controllers hold no translation code. These mappers translate between DTOs and
-          entities, as the row mappers do for persistence (views 3.1, 3.2). AuthDtoMapper builds the
-        </text>
-        <text x="24" y="1200" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          domain values of the account requests, from a Username and a Password to the two attempts
-          of sign-in, and writes the rule messages (#105, #332). ProgressDtoMapper builds the
-        </text>
-        <text x="24" y="1216" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          domain values of a request. toDto() takes the ProgressView, which only delivers, and
-          receives its parts through PlayerProgressReceiver (#396). LevelDtoMapper keeps the section
-          as
-        </text>
-        <text x="24" y="1232" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          it arrives; the validator of the gameId checks it in the use case. toLevelsDto() writes
-          the LevelsDto, with unavailable for broken rows (#147). A failed Result becomes the lines
-          of the
-        </text>
-        <text x="24" y="1248" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          API-FR-06 body through toDetails() or toProblemDetails(); the controller picks the status
-          (#215). The mappers hold no state. LeaderboardDtoMapper builds the GameId or the
-        </text>
-        <text x="24" y="1264" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          LevelBoardQuery of each board port (#218), and receives the Score, the LevelResult or the
-          four totals of a Standing to build each row (#83). A mapper gives an input that it cannot
-        </text>
-        <text x="24" y="1280" fill="#6a5d57" font-size="11" font-family="'Young Serif', serif">
-          read as a failed Result, InvalidInput, and takes no userId: SessionAspect adds the user of
-          the session (#331).
-        </text>
+
         <!-- Legend -->
         <line
           x1="24"
-          y1="1304"
+          y1="1187"
           x2="1016"
-          y2="1304"
+          y2="1187"
           stroke="rgba(43,37,34,0.10)"
           stroke-width="0.8"
         />
         <text
           x="24"
-          y="1322"
+          y="1205"
           fill="#6a5d57"
           font-size="8"
           font-family="'Young Serif', serif"
@@ -939,19 +873,19 @@
         </text>
         <line
           x1="24"
-          y1="1340"
+          y1="1223"
           x2="52"
-          y2="1340"
+          y2="1223"
           stroke="#6a5d57"
           stroke-width="1"
           marker-end="url(#ad5httpmappers-open)"
         />
-        <text x="60" y="1344" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="60" y="1227" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Use · attribute across layers, parameter, return, local or new
         </text>
         <rect
           x="24"
-          y="1360"
+          y="1243"
           width="20"
           height="12"
           rx="2"
@@ -961,7 +895,7 @@
         />
         <rect
           x="48"
-          y="1360"
+          y="1243"
           width="20"
           height="12"
           rx="2"
@@ -971,7 +905,7 @@
         />
         <rect
           x="72"
-          y="1360"
+          y="1243"
           width="20"
           height="12"
           rx="2"
@@ -979,12 +913,12 @@
           stroke="rgba(180,83,9,0.45)"
           stroke-width="1"
         />
-        <text x="104" y="1369" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="104" y="1252" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Zones · Clean layers, outer on top
         </text>
         <rect
           x="470"
-          y="1360"
+          y="1243"
           width="28"
           height="12"
           rx="2"
@@ -992,12 +926,12 @@
           stroke="#b03a24"
           stroke-width="1"
         />
-        <text x="506" y="1369" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="506" y="1252" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Red · focal class
         </text>
         <rect
           x="616"
-          y="1360"
+          y="1243"
           width="28"
           height="12"
           rx="2"
@@ -1005,7 +939,7 @@
           stroke="#a99888"
           stroke-width="1"
         />
-        <text x="652" y="1369" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
+        <text x="652" y="1252" fill="#6a5d57" font-size="8.5" font-family="'Young Serif', serif">
           Reference box · detailed in another view
         </text>
       </svg>
