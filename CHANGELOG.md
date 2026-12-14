@@ -6,6 +6,10 @@ Each sprint of the plan in [`hexablock-app/docs/ROADMAP.md`](https://github.com/
 
 ## [Unreleased]
 
+### Changed
+
+- Documents ([#508](https://github.com/Hexablock-Suite/hexablock-api/pull/508)): the README is a short guide with a table from question to answer, and its long detail lives in `docs/DEVELOPMENT.md`, `docs/TESTING.md` and `docs/architecture/patterns.md`. The notes of the views moved from the images to `docs/architecture/view-notes.md`, and the layer rings name the main classes of the domain. No file of `src/` changes.
+
 ## [1.0.0] - 2026-12-12
 
 The final delivery. It holds the work of Sprints 3 to 5: this repository has no tag `v0.3.0` and no tag `v0.4.0` (decision of 2026-12-12 on [#25](https://github.com/Hexablock-Suite/hexablock-api/issues/25)).
